@@ -1,8 +1,8 @@
-const CACHE_NAME = "buyaka-puma-app-v140-global-black-red-v2";
+const CACHE_NAME = "buyaka-puma-app-v141-puma-textwhite-headred";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./style.css?v=20261128-global-black-red-v2",
+  "./style.css?v=20261128-puma-textwhite-headred-v3",
   "./performance-league.js?v=20261102-excel-source",
   "./store-management.js?v=20261109-period-aware-comment-v3",
   "./weekly-champions.js?v=20261106-californian-champion-v5",
