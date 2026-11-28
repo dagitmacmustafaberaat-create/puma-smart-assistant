@@ -28,7 +28,7 @@ function overview(){
 var s=sh("Uygulama Verileri.xlsx","2025 2026 Karşılaştırma"),R=37;
 if(!s)return '<div class="pr-dashboard">Karşılaştırma tablosu bulunamadı.</div>';
 var lastDay=0;
-for(var rr=5;rr<=35;rr++){var has26=[4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,39,41,43,45,47,49,51,53,55,57,59,61].some(function(c){return n(s,rr,c)!=null;});if(cell(s,rr,1)&&has26)lastDay=rr;}
+for(var rr=5;rr<=35;rr++){var has26=[6,10,14,18,26,30,34,39,41,43,45,47,49,51,53,55,57,59,61].some(function(c){return (n(s,rr,c)||0)>0;});if(cell(s,rr,1)&&has26)lastDay=rr;}
 if(!lastDay){for(var rr=5;rr<=35;rr++)if(cell(s,rr,1))lastDay=rr;}
 var sumCol=function(col){var z=0,found=false;for(var rr=5;rr<=(lastDay||4);rr++){var q=n(s,rr,col);if(q!=null){z+=q;found=true;}}return found?z:null;};
 var v=function(col,row){if(row)return n(s,row,col);var rev=sumCol(col===5||col===6?col:col===29?5:6),inv=sumCol(col===9||col===10?col:col===21?9:10),units=sumCol(col===13||col===14?col:col===33?13:14),traffic=sumCol(col===17||col===18?col:col===25?17:18);if([3,4,5,6,9,10,13,14,17,18,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61].indexOf(col)>=0)return sumCol(col);if(col===21||col===22)return inv&&units!=null?units/inv:null;if(col===25||col===26)return traffic&&inv!=null?inv/traffic:null;if(col===29||col===30)return inv&&rev!=null?rev/inv:null;if(col===33||col===34)return units&&rev!=null?rev/units:null;return sumCol(col);},actual26=function(col){var z=v(col);return z===0?null:z;},money=function(x){return x==null?"—":tl(x);},pctv=function(x){return x==null?"—":"%"+f(x*100,1);},ratio=function(x){return x==null?"—":f(x,2);};
