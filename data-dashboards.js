@@ -151,7 +151,123 @@ async function loadDashboardSources(){
  return data;
 }
 window.reloadDataDashboardSources=async function(){data=null;stock=null;await loadDashboardSources();var area=$("dataDashboardArea");if(area&&area.style.display!=="none"&&area.innerHTML.indexOf("Veriler yükleniyor")<0)render();return data.sources.map(function(s){return {source:s.source,sheets:s.sheets.map(function(x){return {name:x.name,rows:x.max_row,originalName:x.originalName};})};});};
-window.showDataDashboard=async function(which){mode=which||"overview";window.__activeDataDashboard=mode;hidePages();var r=root();r.style.display="block";document.body.classList.add("app-module-open");var nav=$("appSideNav");if(nav){nav.classList.add("is-hidden");nav.style.setProperty("display","none","important");}r.innerHTML='<div style="padding:24px;text-align:center;color:#222">Veriler yükleniyor…</div>';try{if(mode==="stock")await load();else if(mode!=="workbook")await loadDashboardSources();render();}catch(e){r.innerHTML='<div style="padding:25px;color:#222;background:#fff">Veri yüklenemedi: '+esc(e.message)+'</div>';console.error(e);}};
+window.showDataDashboard=async function(which){mode=which||"overview";window.__activeDataDashboard=mode;hidePages();var r=root();r.style.display="block";document.body.classList.add("app-module-open");var nav=$("appSideNav");if(nav){nav.classList.add("is-hidden");nav.style.setProperty("display","none","important");}r.innerHTML='<div style="padding:24px;text-align:center;color:#222">Veriler yükleniyor…</div>';try{if(mode==="stock"||mode==="kpi"||mode==="overview"||mode==="coach")await Promise.all([load(),loadDashboardSources()]);else if(mode!=="workbook")await loadDashboardSources();render();}catch(e){r.innerHTML='<div style="padding:25px;color:#222;background:#fff">Veri yüklenemedi: '+esc(e.message)+'</div>';console.error(e);}};
 window.closeDataDashboard=function(){var r=$("dataDashboardArea");if(r)r.style.display="none";if(window.showMainMenu)window.showMainMenu();else if($("mainMenu"))$("mainMenu").style.display="block";};
+
+/* Premium nine-section Store Performance Intelligence dashboard */
+function piPremiumStyles(){
+ if($("piPremiumStyles"))return;
+ var s=document.createElement("style");s.id="piPremiumStyles";
+ s.textContent=\`
+ #dataDashboardArea{background:#070809!important;color:#fff!important;padding:0 0 36px!important;font-family:Arial,sans-serif!important}
+ #dataDashboardArea .pi-wrap{max-width:1500px;margin:auto;padding:18px clamp(10px,2vw,28px)}
+ #dataDashboardArea .pi-hero{position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:end;gap:15px;padding:26px;border:1px solid #333;border-bottom:4px solid #d5001c;border-radius:16px;background:radial-gradient(ellipse at 85% 15%,#d5001c44,transparent 35%),linear-gradient(120deg,#191b1e,#08090a);box-shadow:0 16px 40px #0008}
+ #dataDashboardArea .pi-hero:after{content:"PUMA";position:absolute;right:16px;top:-25px;color:#ffffff09;font-size:clamp(90px,15vw,180px);font-weight:1000;font-style:italic;letter-spacing:-12px}
+ #dataDashboardArea .pi-eyebrow{color:#ff4057;font-size:10px;font-weight:900;letter-spacing:2.5px}
+ #dataDashboardArea .pi-hero h1{position:relative;z-index:1;margin:8px 0 3px;color:#fff;font-size:clamp(25px,4vw,42px);font-weight:950}
+ #dataDashboardArea .pi-hero p{margin:0;color:#aaa;font-size:10px;letter-spacing:1px}
+ #dataDashboardArea .pi-live{position:relative;z-index:1;padding:8px 11px;border:1px solid #54212a;border-radius:99px;background:#240d12;color:#ff6678;font-size:9px;font-weight:900;white-space:nowrap}
+ #dataDashboardArea .pi-live:before{content:"●";margin-right:7px;color:#e31b35}
+ #dataDashboardArea .pi-periods{display:flex;gap:7px;flex-wrap:wrap;margin:13px 0}
+ #dataDashboardArea .pi-periods button{border:1px solid #383838;border-radius:7px;padding:9px 16px;background:#151719;color:#aaa;font-size:10px;font-weight:900}
+ #dataDashboardArea .pi-periods button.active{background:#d5001c;border-color:#d5001c;color:white}
+ #dataDashboardArea .pi-sec{display:flex;justify-content:space-between;align-items:end;gap:10px;margin:23px 0 11px}
+ #dataDashboardArea .pi-sec b{color:#fff;font-size:14px;letter-spacing:.8px}
+ #dataDashboardArea .pi-sec em{color:#e31b35;font-style:normal;margin-right:8px}
+ #dataDashboardArea .pi-sec small{color:#777;font-size:9px}
+ #dataDashboardArea .pi-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+ #dataDashboardArea .pi-card{position:relative;overflow:hidden;padding:15px;border:1px solid #303236;border-radius:11px;background:linear-gradient(145deg,#191b1e,#0d0e10);min-width:0}
+ #dataDashboardArea .pi-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:#d5001c}
+ #dataDashboardArea .pi-card small{display:block;color:#aaa;font-size:9px;font-weight:900;letter-spacing:1px}
+ #dataDashboardArea .pi-card strong{display:block;margin:8px 0 5px;color:#fff;font-size:clamp(19px,2vw,29px);font-weight:950;white-space:nowrap}
+ #dataDashboardArea .pi-card span{color:#888;font-size:9px}
+ #dataDashboardArea .pi-delta{display:inline-block;margin-top:9px;padding:5px 8px;border-radius:5px;background:#292b2e;color:#aaa;font-size:9px;font-weight:900}
+ #dataDashboardArea .pi-up{background:#103522;color:#6ce49c}.pi-down{background:#3b1119;color:#ff7888}
+ #dataDashboardArea .pi-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:11px}
+ #dataDashboardArea .pi-panel{min-width:0;padding:15px;border:1px solid #303236;border-radius:11px;background:linear-gradient(145deg,#17191b,#0d0e10)}
+ #dataDashboardArea .pi-panel h3{margin:0 0 12px;color:#eee;font-size:11px;letter-spacing:.7px}
+ #dataDashboardArea .pi-panel h3 i{color:#e31b35;font-style:normal;margin-right:7px}
+ #dataDashboardArea .pi-table-wrap{overflow:auto;border:1px solid #303236;border-radius:8px}
+ #dataDashboardArea .pi-table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:10px}
+ #dataDashboardArea .pi-table th{padding:9px;background:#26282b;color:#fff;text-align:left;font-size:9px}
+ #dataDashboardArea .pi-table td{padding:8px 9px;border-top:1px solid #292b2e;color:#ddd}
+ #dataDashboardArea .pi-table tr:nth-child(even) td{background:#111315}
+ #dataDashboardArea .pi-bars{display:grid;gap:11px}
+ #dataDashboardArea .pi-bar{display:grid;grid-template-columns:minmax(75px,1fr) 2fr 55px;align-items:center;gap:9px;color:#bbb;font-size:9px}
+ #dataDashboardArea .pi-track{height:8px;border-radius:20px;background:#303236;overflow:hidden}
+ #dataDashboardArea .pi-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#8d0017,#f32643)}
+ #dataDashboardArea .pi-donuts{display:flex;align-items:center;gap:15px;flex-wrap:wrap}
+ #dataDashboardArea .pi-donut{width:132px;height:132px;flex:0 0 132px;border-radius:50%;position:relative}
+ #dataDashboardArea .pi-donut:after{content:"";position:absolute;inset:25px;border-radius:50%;background:#111315}
+ #dataDashboardArea .pi-donut-center{position:absolute;z-index:1;inset:0;display:grid;place-content:center;text-align:center;color:#fff;font-weight:900;font-size:13px}
+ #dataDashboardArea .pi-donut-center small{color:#888;font-size:8px}
+ #dataDashboardArea .pi-legend{flex:1;min-width:130px}
+ #dataDashboardArea .pi-legend div{display:flex;justify-content:space-between;gap:8px;margin:7px 0;color:#bbb;font-size:9px}
+ #dataDashboardArea .pi-gauges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ #dataDashboardArea .pi-gauge{display:grid;justify-items:center;gap:6px;padding:11px 4px;border-radius:8px;background:#101214}
+ #dataDashboardArea .pi-ring{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;position:relative;background:conic-gradient(#e31b35 calc(var(--v)*1%),#333 0)}
+ #dataDashboardArea .pi-ring:before{content:"";position:absolute;inset:7px;border-radius:50%;background:#101214}
+ #dataDashboardArea .pi-ring b{position:relative;color:#fff;font-size:13px}
+ #dataDashboardArea .pi-gauge strong{color:#ddd;font-size:9px}
+ #dataDashboardArea .pi-gauge small{color:#888;font-size:8px}
+ #dataDashboardArea .pi-insights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+ #dataDashboardArea .pi-insight{padding:13px;border:1px solid #393034;border-top:3px solid #d5001c;border-radius:9px;background:#171416}
+ #dataDashboardArea .pi-insight b{color:#ff5c70;font-size:9px;letter-spacing:1px}
+ #dataDashboardArea .pi-insight strong{display:block;margin:8px 0;color:#fff;font-size:15px}
+ #dataDashboardArea .pi-insight p{margin:0;color:#aaa;font-size:10px;line-height:1.5}
+ #dataDashboardArea .pi-note{margin-top:14px;padding:11px;border:1px solid #3d292e;border-radius:8px;background:#170e11;color:#c7b9bc;font-size:9px}
+ @media(max-width:850px){#dataDashboardArea .pi-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#dataDashboardArea .pi-grid{grid-template-columns:1fr}#dataDashboardArea .pi-insights{grid-template-columns:repeat(2,minmax(0,1fr))}}
+ @media(max-width:560px){#dataDashboardArea .pi-wrap{padding:9px}#dataDashboardArea .pi-hero{padding:19px 15px;align-items:flex-start;flex-direction:column}#dataDashboardArea .pi-periods button{flex:1;padding:10px 7px}#dataDashboardArea .pi-card{padding:11px}#dataDashboardArea .pi-card strong{font-size:19px}#dataDashboardArea .pi-panel{padding:10px}#dataDashboardArea .pi-insights{grid-template-columns:1fr}#dataDashboardArea .pi-ring{width:66px;height:66px}}
+ \`;
+ document.head.appendChild(s);
+}
+function piV(v,t){if(v==null)return "—";if(t==="tl")return tl(v);if(t==="pct")return "%"+f(v*100,1);if(t==="ratio")return f(v,2);return f(v);}
+function piCh(a,b){return a==null||b==null||!a?null:(b-a)/Math.abs(a)*100;}
+function piMetricCard(label,a,b,t){var d=piCh(a,b);return '<article class="pi-card"><small>'+label+'</small><strong>'+piV(b,t)+'</strong><span>2025 · '+piV(a,t)+'　 /　 2026 ACTUAL</span><br><b class="pi-delta '+(d==null?'':d>=0?'pi-up':'pi-down')+'">'+(d==null?'DEĞİŞİM —':(d>=0?'▲ ':'▼ ')+pct(d))+'</b></article>';}
+function piTbl(h,rows){return '<div class="pi-table-wrap"><table class="pi-table"><thead><tr>'+h.map(function(x){return '<th>'+x+'</th>';}).join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>';}
+function piSec(n,t,sub){return '<div class="pi-sec" id="pi-sec-'+n+'"><b><em>'+n+' /</em> '+t+'</b><small>'+sub+'</small></div>';}
+function piDonut(items,total){var colors=['#d5001c','#f04b60','#85888d','#c3c5c8','#74202d','#4a4c50'];var p=0,parts=items.map(function(x,i){var q=total?x.v/total*100:0,a=p;p+=q;return colors[i%colors.length]+' '+a+'% '+p+'%';});return '<div class="pi-donuts"><div class="pi-donut" style="background:conic-gradient('+parts.join(',')+')"><div class="pi-donut-center">'+tl(total)+'<small>NET CİRO</small></div></div><div class="pi-legend">'+items.slice(0,7).map(function(x,i){return '<div><span><i style="display:inline-block;width:7px;height:7px;background:'+colors[i%colors.length]+';margin-right:6px"></i>'+esc(x.n)+'</span><b>%'+f(total?x.v/total*100:0,1)+'</b></div>';}).join('')+'</div></div>';}
+function piGauge(label,v){var x=v==null?0:Math.max(0,Math.min(100,v));return '<div class="pi-gauge"><div class="pi-ring" style="--v:'+x+'"><b>'+(v==null?'—':f(v,0)+'%')+'</b></div><strong>'+label+'</strong><small>LY / TARGET INDEX</small></div>';}
+function piView(coach){
+ piPremiumStyles();
+ var s=sh("Uygulama Verileri.xlsx","2025 2026 Karşılaştırma"),m=sh("Aylık Satış Verileri.xlsx","Sayfa1"),p=sh("Uygulama Verileri.xlsx","Personel");
+ if(!s)return '<div class="pi-wrap">Karşılaştırma tablosu bulunamadı.</div>';
+ var k=[["CİRO",5,6,"tl"],["FATURA",9,10,"num"],["ÜRÜN",13,14,"num"],["TRAFİK",17,18,"num"],["UPT",21,22,"ratio"],["CR",25,26,"pct"],["ATV",29,30,"tl"],["ASP",33,34,"tl"]].map(function(x){return {name:x[0],a:n(s,37,x[1]),b:n(s,37,x[2])||null,type:x[3]};});
+ var target=n(s,37,4),rev25=n(s,37,5),rev26=n(s,37,6),att=target&&rev26!=null?rev26/target*100:null;
+ var cats=[["FTW",38,39,42,43],["APP",46,47,50,51],["ACC",54,55,58,59]].map(function(x){return {name:x[0],a:n(s,37,x[1]),b:n(s,37,x[2]),qty:n(s,37,x[4]),delta:piCh(n(s,37,x[1]),n(s,37,x[2]))};});
+ var rows=[],gender={},bu={},products={},total=0,stockTotal=Array.isArray(stock)?stock.reduce(function(t,x){return t+(Number(x.stock)||0);},0):null,stockCats={};
+ if(m)for(var r=3;r<=m.max_row;r++){var code=cell(m,r,4),name=cell(m,r,5);if(code==null||name==null)continue;var g=String(cell(m,r,1)||"Belirsiz"),c=String(cell(m,r,2)||"Diğer"),b=String(cell(m,r,3)||"Diğer"),q=n(m,r,6)||0,a=n(m,r,7)||0;total+=a;gender[g]=(gender[g]||0)+a;bu[b]=(bu[b]||0)+a;products[code]=products[code]||{code:code,name:name,cat:c,qty:0,amount:0};products[code].qty+=q;products[code].amount+=a;}
+ if(Array.isArray(stock))stock.forEach(function(x){var c=x.category||"Diğer";stockCats[c]=(stockCats[c]||0)+(Number(x.stock)||0);});
+ var groupList=Object.keys(bu).map(function(x){return {n:x,v:bu[x]};}).sort(function(a,b){return b.v-a.v;}),genderList=Object.keys(gender).map(function(x){return {n:x,v:gender[x]};}).sort(function(a,b){return b.v-a.v;});
+ var prod=Object.keys(products).map(function(x){return products[x];}).sort(function(a,b){return b.amount-a.amount;}),topRows=prod.slice(0,10).map(function(x,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(x.code)+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.cat)+'</td><td>'+f(x.qty)+'</td><td>'+tl(x.amount)+'</td></tr>';});
+ var staff=[];if(p)for(var z=5;z<=Math.min(9,p.max_row);z++){var nm=cell(p,z,1)||cell(p,z,2)||("Personel "+(z-4));var rev=n(p,z,3),inv=n(p,z,4),qty=n(p,z,5);if(rev!=null||inv!=null||qty!=null)staff.push('<tr><td>'+esc(nm)+'</td><td>'+tl(rev)+'</td><td>'+f(inv)+'</td><td>'+f(qty)+'</td><td>'+(inv&&qty!=null?f(qty/inv,2):"—")+'</td></tr>');}
+ var stockRows=Object.keys(stockCats).map(function(x){return '<tr><td>'+esc(x)+'</td><td>'+f(stockCats[x])+'</td><td>%'+f(stockTotal?stockCats[x]/stockTotal*100:0,1)+'</td></tr>';});
+ var catRows=cats.map(function(x){return '<tr><td><b>'+x.name+'</b></td><td>'+tl(x.b)+'</td><td>'+tl(x.a)+'</td><td>%'+f(cats.reduce(function(t,y){return t+(y.b||0);},0)?x.b/cats.reduce(function(t,y){return t+(y.b||0);},0)*100:0,1)+'</td><td>'+(x.delta==null?'—':pct(x.delta))+'</td><td>'+f(x.qty)+'</td></tr>';});
+ var insight=function(title,value,desc){return '<article class="pi-insight"><b>'+title+'</b><strong>'+esc(value||"—")+'</strong><p>'+desc+'</p></article>';};
+ var daily=[];for(var d=5;d<=35;d++){var dt=cell(s,d,1),a=n(s,d,5),b=n(s,d,6);if(dt)daily.push({day:String(dt).slice(8,10),a:a,b:b});}
+ var max=Math.max(1,...daily.map(function(x){return Math.max(x.a||0,x.b||0);}));
+ var bars=daily.map(function(x){return '<div class="pi-bar"><span>'+x.day+'</span><div class="pi-track"><div class="pi-fill" style="width:'+Math.max(0,(x.b||0)/max*100)+'%"></div></div><b>'+tl(x.b)+'</b></div>';}).join('');
+ var insights=insight("EN GÜÇLÜ KPI",k.filter(function(x){return x.a!=null&&x.b!=null;}).sort(function(a,b){return piCh(b.a,b.b)-piCh(a.a,a.b);})[0]?.name,"Yıllık KPI değişiminde en yüksek artış.")+insight("EN ZAYIF KPI",k.filter(function(x){return x.a!=null&&x.b!=null;}).sort(function(a,b){return piCh(a.a,a.b)-piCh(b.a,b.b);})[0]?.name,"Yıllık KPI değişiminde en yüksek gerileme.")+insight("EN ÇOK BÜYÜYEN KATEGORİ",cats.slice().sort(function(a,b){return (b.delta||-999)-(a.delta||-999);})[0]?.name,"Kategori ciro büyümesi.")+insight("SATIŞ KARMASI",groupList[0]?.n,"En yüksek ciro katkısı sağlayan ürün grubu.")+insight("TOPLAM STOK",stockTotal==null?"—":f(stockTotal)+" ADET","GitHub stok kaynağından okunan toplam.")+insight("FORECAST","—","Dönem sonu tahmini için kalan gün ve günlük hedef temposu gerekir.");
+ var html='<div class="pi-wrap"><header class="pi-hero"><div><div class="pi-eyebrow">PUMA · BUYAKA / INTELLIGENCE CENTER 2026</div><h1>STORE PERFORMANCE</h1><p>MAĞAZA PERFORMANS ANALİZİ · '+(coach?"EXECUTIVE COACH":"LIVE KPI DASHBOARD")+'</p></div><div class="pi-live">DATA CONNECTED</div></header><nav class="pi-periods"><button class="active" type="button">YILLIK</button><button type="button" onclick="alert(\\'Aylık kaynak veri görünümü bağlandığında etkinleşecek.\\')">AYLIK</button><button type="button" onclick="alert(\\'Haftalık kaynak veri görünümü bağlandığında etkinleşecek.\\')">HAFTALIK</button><button type="button" onclick="alert(\\'Günlük kaynak veri görünümü bağlandığında etkinleşecek.\\')">GÜNLÜK</button></nav>';
+ if(coach){
+ html+=piSec("01","EXECUTIVE INSIGHTS","Otomatik yönetici değerlendirmesi")+'<div class="pi-insights">'+insights+'</div>';
+ html+=piSec("02","KPI PERFORMANCE","Hedef / gerçekleşen / LY")+'<div class="pi-kpis">'+k.map(function(x){return piMetricCard(x.name,x.a,x.b,x.type);}).join('')+'</div>';
+ html+=piSec("03","COACHING PRIORITIES","Öncelikli performans alanları")+'<div class="pi-grid"><article class="pi-panel"><h3><i>↗</i> KPI DEĞİŞİM GÖSTERGELERİ</h3><div class="pi-bars">'+k.map(function(x){var d=piCh(x.a,x.b);return '<div class="pi-bar"><span>'+x.name+'</span><div class="pi-track"><div class="pi-fill" style="width:'+Math.min(100,Math.abs(d||0))+'%"></div></div><b>'+(d==null?'—':pct(d))+'</b></div>';}).join('')+'</div></article><article class="pi-panel"><h3><i>◎</i> HEDEF VE LY GÖSTERGELERİ</h3><div class="pi-gauges"><div class="pi-gauge"><div class="pi-ring" style="--v:'+Math.min(100,Math.max(0,att||0))+'"><b>'+(att==null?'—':f(att,0)+'%')+'</b></div><strong>CİRO HEDEFİ</strong></div><div class="pi-gauge"><div class="pi-ring" style="--v:'+Math.min(100,Math.max(0,100+(piCh(k[4].a,k[4].b)||0)))+'"><b>'+(k[4].a==null?'—':f(100+(piCh(k[4].a,k[4].b)||0),0)+'%')+'</b></div><strong>UPT LY INDEX</strong></div><div class="pi-gauge"><div class="pi-ring" style="--v:'+Math.min(100,Math.max(0,100+(piCh(k[5].a,k[5].b)||0)))+'"><b>'+(k[5].a==null?'—':f(100+(piCh(k[5].a,k[5].b)||0),0)+'%')+'</b></div><strong>CR LY INDEX</strong></div></div></article></div>';
+ }else{
+ html+=piSec("01","GENEL PERFORMANS","Hedef · actual · geçen yıl")+'<div class="pi-kpis">'+piMetricCard("TOPLAM CİRO",rev25,rev26,"tl")+piMetricCard("HEDEF GERÇEKLEŞME",target&&rev25!=null?rev25/target:null,target&&rev26!=null?rev26/target:null,"ratio")+piMetricCard("GEÇEN YIL CİRO",rev25,rev26,"tl")+piMetricCard("FORECAST",null,null,"tl")+'</div>';
+ html+=piSec("02","KPI PERFORMANCE","Hedef / actual / fark / LY değişimi")+'<div class="pi-kpis">'+k.map(function(x){return piMetricCard(x.name,x.a,x.b,x.type);}).join('')+'</div><div class="pi-grid" style="margin-top:11px"><article class="pi-panel"><h3><i>◎</i> PERFORMANS GÖSTERGELERİ</h3><div class="pi-gauges"><div class="pi-gauge"><div class="pi-ring" style="--v:'+Math.min(100,Math.max(0,att||0))+'"><b>'+(att==null?'—':f(att,0)+'%')+'</b></div><strong>CİRO HEDEFİ</strong></div><div class="pi-gauge"><div class="pi-ring" style="--v:'+Math.min(100,Math.max(0,100+(piCh(k[4].a,k[4].b)||0)))+'"><b>'+(k[4].a==null?'—':f(100+(piCh(k[4].a,k[4].b)||0),0)+'%')+'</b></div><strong>UPT LY INDEX</strong></div><div class="pi-gauge"><div class="pi-ring" style="--v:'+Math.min(100,Math.max(0,100+(piCh(k[5].a,k[5].b)||0)))+'"><b>'+(k[5].a==null?'—':f(100+(piCh(k[5].a,k[5].b)||0),0)+'%')+'</b></div><strong>CR LY INDEX</strong></div></div></article><article class="pi-panel"><h3><i>↗</i> KPI TREND</h3><div class="pi-bars">'+k.map(function(x){var d=piCh(x.a,x.b);return '<div class="pi-bar"><span>'+x.name+'</span><div class="pi-track"><div class="pi-fill" style="width:'+Math.min(100,Math.abs(d||0))+'%"></div></div><b>'+(d==null?'—':pct(d))+'</b></div>';}).join('')+'</div></article></div>';
+ }
+ html+=piSec("03","CATEGORY PERFORMANCE","Kategori ciro / pay / büyüme")+'<div class="pi-panel">'+piTbl(["KATEGORİ","2026 CİRO","2025 CİRO","2026 PAY","LY Δ","ADET"],catRows)+'</div>';
+ html+=piSec("04","GENDER & PRODUCT ANALYSIS","Cinsiyet ve ürün grubu dağılımı")+'<div class="pi-grid"><article class="pi-panel"><h3><i>◉</i> GENDER MIX</h3>'+piDonut(genderList,total)+'</article><article class="pi-panel"><h3><i>◉</i> BUSINESS UNIT / COLLECTION</h3>'+piDonut(groupList,total)+'</article></div>';
+ html+=piSec("05","PERSONNEL PERFORMANCE","Kişi bazlı satış katkısı")+'<div class="pi-panel">'+piTbl(["PERSONEL","CİRO","FATURA","ÜRÜN","UPT"],staff)+'</div>';
+ html+=piSec("06","STOCK INTELLIGENCE","Stok sağlığı ve kategori dağılımı")+'<div class="pi-grid"><article class="pi-panel"><h3><i>▦</i> TOPLAM STOK</h3><div style="font-size:30px;font-weight:900;margin:8px 0">'+(stockTotal==null?'—':f(stockTotal))+' <small style="font-size:10px;color:#888">ADET</small></div>'+piTbl(["KATEGORİ","STOK","PAY"],stockRows)+'</article><article class="pi-panel"><h3><i>✦</i> STOK SAĞLIĞI</h3><p style="color:#aaa;font-size:11px;line-height:1.7">Stok devir hızı, stok günü ve beden eksikleri için tarihsel stok hareketi gerekir. Mevcut stok verisinden bu değerler uydurulmaz.</p></article></div>';
+ html+=piSec("07","TOP 10 & PRODUCT RANKING","Ciroya göre ilk 10 ürün")+'<div class="pi-panel">'+piTbl(["SIRA","ÜRÜN KODU","ÜRÜN","KATEGORİ","ADET","CİRO"],topRows)+'</div>';
+ html+=piSec("08","TRAFFIC & CONVERSION","Ziyaretçi ve dönüşüm karşılaştırması")+'<div class="pi-grid"><article class="pi-panel"><h3><i>▥</i> GÜNLÜK CİRO TRENDİ</h3><div class="pi-bars">'+bars+'</div><p style="color:#888;font-size:9px">Gri: 2025 · Kırmızı: 2026</p></article><article class="pi-panel"><h3><i>◎</i> TRAFİK / DÖNÜŞÜM</h3>'+piTbl(["KPI","2025","2026","LY Δ"],k.filter(function(x){return ["TRAFİK","CR","FATURA"].indexOf(x.name)>=0;}).map(function(x){return '<tr><td>'+x.name+'</td><td>'+piV(x.a,x.type)+'</td><td>'+piV(x.b,x.type)+'</td><td>'+pct(piCh(x.a,x.b))+'</td></tr>';}))+'</article></div>';
+ html+=piSec("09","EXECUTIVE INSIGHTS","Otomatik mağaza değerlendirmesi")+'<div class="pi-insights">'+insights+'</div><div class="pi-note"><b>DATA STATUS</b> · GitHub Excel ve stok kaynakları okundu. Dosyada bulunmayan günlük trafik kırılımı, forecast, multis, detaylı stok yaşlandırma ve ürün bazlı LY verileri boş bırakılır.</div></div>';
+ return html;
+}
+overview=function(){return piView(false);};
+coachDashboard=function(){return piView(true);};
+
 })();
 
