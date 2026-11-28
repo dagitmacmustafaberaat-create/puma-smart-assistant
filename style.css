@@ -5525,3 +5525,33 @@ body :is(.pr-dashboard,.pdx,.personnel-management-area,
   .store-status-panel,.store-tracking-dashboard){
   background:#050505!important;
 }
+
+
+/* FINAL CONTRAST FIX: dashboard table values and chart bars */
+body .pr-dashboard .pr-panel table tbody td,
+body .pr-dashboard .pr-panel table tbody td *,
+body #dataDashboardArea .pdx-table tbody td,
+body #dataDashboardArea .pdx-table tbody td *,
+body .pr-panel table tbody td{
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  background-color:transparent!important;
+}
+body .pr-dashboard .pr-panel table thead th,
+body #dataDashboardArea .pdx-table thead th{
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  background:#171717!important;
+}
+body .pr-dashboard svg rect[fill="#171717"],
+body .pr-dashboard svg rect[fill="#080808"],
+body #dataDashboardArea svg rect[fill="#171717"],
+body #dataDashboardArea svg rect[fill="#080808"]{
+  fill:#fff!important;
+}
+body .pr-dashboard svg rect[fill="#d5001c"],
+body #dataDashboardArea svg rect[fill="#d5001c"]{
+  fill:#d5001c!important;
+}
+body .pr-dashboard svg line{stroke:#666!important}
+body .pr-dashboard svg text{fill:#fff!important}
