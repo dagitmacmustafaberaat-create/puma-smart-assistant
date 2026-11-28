@@ -115,25 +115,37 @@ window.setReferenceMetric=function(v){refMetric=v;render();};
 window.setCoach=function(v){coach=!!v;render();};
 window.setStockQuery=function(v){stockQ=v;var count=0;document.querySelectorAll("#dataDashboardArea .pdx-tablebox tbody tr[data-q]").forEach(function(tr){var show=tr.dataset.q.indexOf(norm(v))>=0;tr.style.display=show?"":"none";if(show)count++;});var meta=document.querySelector("#dataDashboardArea .pdx-panel .pdx-foot");if(meta)meta.textContent=f(count)+" / "+f(stock.length)+" beden kaydı";};
 window.setStockCategory=function(v){stockCat=v;render();};
+async function ensureXLSX(){
+ if(window.XLSX)return;
+ var urls=["https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js","https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"];
+ for(var i=0;i<urls.length;i++){
+  try{await new Promise(function(resolve,reject){var script=document.createElement("script");script.src=urls[i];script.onload=resolve;script.onerror=function(){script.remove();reject(Error("CDN yüklenemedi"));};document.head.appendChild(script);});if(window.XLSX)return;}catch(e){}
+ }
+ throw Error("Excel okuma kütüphanesi iki kaynaktan da yüklenemedi. İnternet/CDN erişimini kontrol edin.");
+}
+async function fetchWorkbook(){
+ var urls=[BASE+encodeURIComponent("GÜNCEL UYGULAMA TABLOLARI.xlsx")+"?v="+Date.now(),"https://github.com/dagitmacmustafaberaat-create/puma-smart-assistant/raw/refs/heads/main/G%C3%9CNCEL%20UYGULAMA%20TABLOLARI.xlsx?raw=1"];
+ var lastError=null;
+ for(var i=0;i<urls.length;i++){
+  try{var response=await fetch(urls[i],{cache:"no-store"});if(!response.ok)throw Error("HTTP "+response.status);var buffer=await response.arrayBuffer();if(buffer&&buffer.byteLength>100)return buffer;throw Error("Dosya boş döndü");}catch(e){lastError=e;}
+ }
+ throw Error("GitHub'daki GÜNCEL UYGULAMA TABLOLARI.xlsx indirilemedi: "+(lastError?lastError.message:"Bilinmeyen ağ hatası"));
+}
 async function loadDashboardSources(){
-if(!window.XLSX)throw Error('Excel okuma kütüphanesi yüklenemedi. Excel kütüphanesi yüklenmeden dashboard açılamaz.');
-var response=await fetch(BASE+encodeURIComponent('GÜNCEL UYGULAMA TABLOLARI.xlsx')+'?v='+Date.now(),{cache:'no-store'});
-if(!response.ok)throw Error('GÜNCEL UYGULAMA TABLOLARI.xlsx bulunamadı. GitHub deposundaki GÜNCEL UYGULAMA TABLOLARI.xlsx dosyasına erişilemiyor. Dosyanın main dalında bulunduğunu kontrol edin.');
-var buffer=await response.arrayBuffer();
-if(!buffer||buffer.byteLength<100)throw Error('GitHub üzerindeki Excel dosyası boş veya okunamadı.');
-var book=window.XLSX.read(buffer,{type:'array',cellDates:true});
-var sheets=book.SheetNames.map(function(sheetName){
-var matrix=window.XLSX.utils.sheet_to_json(book.Sheets[sheetName],{header:1,defval:null,raw:true});
-var cleanName=String(sheetName).trim();
-var alias=keyName(cleanName)==='20252026geneltablo'?'2025 2026 Karşılaştırma':keyName(cleanName)==='ayliksatisverileri'?'Sayfa1':cleanName;
-return {name:alias,originalName:cleanName,max_row:matrix.length,rows:matrix.map(function(row,index){return {row:index+1,cells:row.map(function(value,column){return {column:column+1,value:value instanceof Date?(value.getFullYear()+'-'+String(value.getMonth()+1).padStart(2,'0')+'-'+String(value.getDate()).padStart(2,'0')):value};}).filter(function(cell){return cell.value!==null&&cell.value!=='';})};})};
-});
-var required=['2025 2026 Karşılaştırma','Personel','Haftalık Karşılaştırma','Sayfa1'];
-var found=sheets.map(function(x){return keyName(x.name);});
-var missing=required.filter(function(x){return found.indexOf(keyName(x))<0;});
-if(missing.length)throw Error('Excel açıldı ancak beklenen sayfalar bulunamadı: '+missing.join(', ')+'. Dosyada bulunan sayfalar: '+book.SheetNames.join(', '));
-data={sources:[{source:'Uygulama Verileri.xlsx',sheets:sheets.filter(function(x){return ['2025 2026 Karşılaştırma','Personel','Haftalık Karşılaştırma'].indexOf(x.name)>=0;})},{source:'Aylık Satış Verileri.xlsx',sheets:sheets.filter(function(x){return x.name==='Sayfa1';})}]};
-return data;
+ await ensureXLSX();
+ var buffer=await fetchWorkbook();
+ var book=window.XLSX.read(buffer,{type:"array",cellDates:true});
+ var sheets=book.SheetNames.map(function(sheetName){
+  var matrix=window.XLSX.utils.sheet_to_json(book.Sheets[sheetName],{header:1,defval:null,raw:true});
+  var cleanName=String(sheetName).trim(),normalized=keyName(cleanName);
+  var alias=normalized==="20252026geneltablo"?"2025 2026 Karşılaştırma":normalized==="ayliksatisverileri"?"Sayfa1":cleanName;
+  return {name:alias,originalName:cleanName,max_row:matrix.length,rows:matrix.map(function(row,index){return {row:index+1,cells:row.map(function(value,column){return {column:column+1,value:value instanceof Date?(value.getFullYear()+"-"+String(value.getMonth()+1).padStart(2,"0")+"-"+String(value.getDate()).padStart(2,"0")):value};}).filter(function(cell){return cell.value!==null&&cell.value!=="";})};})};
+ });
+ var required=["2025 2026 Karşılaştırma","Personel","Haftalık Karşılaştırma","Sayfa1"],found=sheets.map(function(x){return keyName(x.name);});
+ var missing=required.filter(function(x){return found.indexOf(keyName(x))<0;});
+ if(missing.length)throw Error("GitHub Excel dosyası açıldı fakat şu sayfalar bulunamadı: "+missing.join(", ")+". Dosyadaki sayfalar: "+book.SheetNames.join(" | "));
+ data={sources:[{source:"Uygulama Verileri.xlsx",sheets:sheets.filter(function(x){return ["2025 2026 Karşılaştırma","Personel","Haftalık Karşılaştırma"].indexOf(x.name)>=0;})},{source:"Aylık Satış Verileri.xlsx",sheets:sheets.filter(function(x){return x.name==="Sayfa1";})}]};
+ return data;
 }
 window.reloadDataDashboardSources=async function(){data=null;stock=null;await loadDashboardSources();var area=$("dataDashboardArea");if(area&&area.style.display!=="none"&&area.innerHTML.indexOf("Veriler yükleniyor")<0)render();return data.sources.map(function(s){return {source:s.source,sheets:s.sheets.map(function(x){return {name:x.name,rows:x.max_row,originalName:x.originalName};})};});};
 window.showDataDashboard=async function(which){mode=which||"overview";window.__activeDataDashboard=mode;hidePages();var r=root();r.style.display="block";document.body.classList.add("app-module-open");var nav=$("appSideNav");if(nav){nav.classList.add("is-hidden");nav.style.setProperty("display","none","important");}r.innerHTML='<div style="padding:24px;text-align:center;color:#222">Veriler yükleniyor…</div>';try{if(mode==="stock")await load();else if(mode!=="workbook")await loadDashboardSources();render();}catch(e){r.innerHTML='<div style="padding:25px;color:#222;background:#fff">Veri yüklenemedi: '+esc(e.message)+'</div>';console.error(e);}};
