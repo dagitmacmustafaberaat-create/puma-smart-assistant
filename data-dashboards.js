@@ -11,7 +11,7 @@ var f=function(v,d){return v==null?"—":Number(v).toLocaleString("tr-TR",{minim
 var tl=function(v){return v==null?"—":f(v)+" TL";};
 var change=function(a,b){return a==null||b==null||!a?null:(b-a)/Math.abs(a)*100;};
 var pct=function(v){return v==null?"—":(v>0?"+":"")+f(v,1)+"%";};
-function keyName(v){return String(v==null?"":v).normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/ı/g,"i").toLocaleLowerCase("tr-TR").replace(/\\s*\\(\\d+\\)$/,"").replace(/[^a-z0-9]/g,"");}
+function keyName(v){return String(v==null?"":v).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ı/g,"i").toLocaleLowerCase("tr-TR").replace(/\s*\(\d+\)$/,"").replace(/[^a-z0-9]/g,"");}
 function source(file){if(!data)return null;var wanted=keyName(file);return data.sources.find(function(s){return keyName(s.source)===wanted;})||null;}
 function sh(file,name){var s=source(file);if(!s)return null;var wanted=keyName(name);return s.sheets.find(function(x){return keyName(x.name)===wanted;})||null;}
 function cell(sheet,row,col){if(!sheet)return null;var r=sheet.rows.find(function(x){return x.row===row;});if(!r)return null;var c=r.cells.find(function(x){return x.column===col;});return c?c.value:null;}
