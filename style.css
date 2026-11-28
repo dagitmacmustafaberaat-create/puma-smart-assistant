@@ -5435,3 +5435,93 @@ main *,
 [role="dialog"] * {
   font-family: Tahoma, Arial, sans-serif !important;
 }
+
+
+/* =========================================================
+   PUMA GLOBAL BLACK / WHITE / RED THEME — ALL APP MODULES
+   ========================================================= */
+:root{
+  color-scheme:dark;
+  --puma-black:#050505;
+  --puma-panel:#0b0b0b;
+  --puma-red:#d5001c;
+  --puma-white:#ffffff;
+}
+html,body{
+  background:#050505!important;
+  background-image:none!important;
+  color:#fff!important;
+}
+body *{
+  color:#fff!important;
+}
+body :is(h1,h2,h3,h4,h5,h6,
+  .dashboard-eyebrow,.dashboard-kicker,.personnel-hub-kicker,
+  .pr-title,.pdx-head h1,.pdx-panel h2,.performance-group-heading h3,
+  .pmx-hero h1,.pmx-panel h2,.wc-panel-heading h2,
+  .education-heading h1,.education-heading h2){
+  color:#d5001c!important;
+}
+body :is(main,section,article,nav,header,footer,
+  .pr-dashboard,.pr-panel,.pr-kpi,.pdx,.pdx-card,.pdx-panel,
+  .pmx-panel,.pmx-hero,.pmx-stat,.wc-winner-panel,
+  .store-status-panel,.metric-card,.kpi-row-card,.comparison-card,
+  .product-card,.education-heading,.today-training,.calendar-day,
+  .topic-card,.calendar-topic,.store-kpi-compare-card,.store-compare-card,
+  .personnel-hub-intro,.personnel-hub-card,.service-plan-gate,
+  .performance-league-area,.sd-karne-area,.shift-program-area){
+  background-color:#090909!important;
+  background-image:none!important;
+  color:#fff!important;
+  border-color:#333!important;
+}
+body :is(.pdx-head,.pr-header,.pr-tabs,.pdx-tabs,
+  .pr-panel thead,.pdx-table thead,.pmx-tabs){
+  background:#050505!important;
+  color:#fff!important;
+  border-color:#d5001c!important;
+}
+body :is(table,thead,tbody,tr,th,td){
+  color:#fff!important;
+  border-color:#333!important;
+}
+body :is(th,.pr-panel th,.pdx-table th){
+  background:#171717!important;
+  color:#fff!important;
+  border-bottom:2px solid #d5001c!important;
+}
+body :is(td,.pr-panel td,.pdx-table td){
+  background:#090909!important;
+  color:#fff!important;
+}
+body :is(tr:nth-child(even) td){
+  background:#111!important;
+}
+body :is(input,select,textarea){
+  background:#111!important;
+  color:#fff!important;
+  border:1px solid #555!important;
+}
+body :is(input,select,textarea)::placeholder{color:#aaa!important}
+body :is(button,.menu-button,.module-card,.pdx-tab,.pr-tabs button){
+  background:#111!important;
+  color:#fff!important;
+  border-color:#444!important;
+}
+body :is(button:hover,.menu-button:hover,.module-card:hover,.pdx-tab.active,.pr-tabs button.active){
+  background:#d5001c!important;
+  color:#fff!important;
+  border-color:#d5001c!important;
+}
+body :is(.pdx-back,.pr-head-actions button,.service-plan-gate-button,
+  .company-links-trigger,.module-card-grid .menu-button:active){
+  background:#d5001c!important;
+  color:#fff!important;
+  border-color:#d5001c!important;
+}
+body a{color:#ff334d!important}
+body :is(.pr-up,.pr-down,.pdx-up,.pdx-down){color:#fff!important}
+body :is(.pr-dashboard,.pdx,.personnel-management-area,
+  .store-status-panel,.store-tracking-dashboard){
+  background:#050505!important;
+}
