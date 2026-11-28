@@ -120,7 +120,7 @@ if(!window.XLSX)throw Error('Excel okuma kütüphanesi yüklenemedi. Excel küt�
 var response=await fetch(BASE+encodeURIComponent('GÜNCEL UYGULAMA TABLOLARI.xlsx')+'?v='+Date.now(),{cache:'no-store'});
 if(!response.ok)throw Error('GÜNCEL UYGULAMA TABLOLARI.xlsx bulunamadı. GitHub deposundaki GÜNCEL UYGULAMA TABLOLARI.xlsx dosyasına erişilemiyor. Dosyanın main dalında bulunduğunu kontrol edin.');
 var buffer=await response.arrayBuffer();
-if(!buffer||buffer.byteLength<100)throw Error('GitHub'daki Excel dosyası boş veya okunamadı.');
+if(!buffer||buffer.byteLength<100)throw Error('GitHub üzerindeki Excel dosyası boş veya okunamadı.');
 var book=window.XLSX.read(buffer,{type:'array',cellDates:true});
 var sheets=book.SheetNames.map(function(sheetName){
 var matrix=window.XLSX.utils.sheet_to_json(book.Sheets[sheetName],{header:1,defval:null,raw:true});
