@@ -158,7 +158,7 @@ window.closeDataDashboard=function(){var r=$("dataDashboardArea");if(r)r.style.d
 function piPremiumStyles(){
  if($("piPremiumStyles"))return;
  var s=document.createElement("style");s.id="piPremiumStyles";
- s.textContent=\`
+ s.textContent=`
  #dataDashboardArea{background:#070809!important;color:#fff!important;padding:0 0 36px!important;font-family:Arial,sans-serif!important}
  #dataDashboardArea .pi-wrap{max-width:1500px;margin:auto;padding:18px clamp(10px,2vw,28px)}
  #dataDashboardArea .pi-hero{position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:end;gap:15px;padding:26px;border:1px solid #333;border-bottom:4px solid #d5001c;border-radius:16px;background:radial-gradient(ellipse at 85% 15%,#d5001c44,transparent 35%),linear-gradient(120deg,#191b1e,#08090a);box-shadow:0 16px 40px #0008}
@@ -218,7 +218,7 @@ function piPremiumStyles(){
  #dataDashboardArea .pi-note{margin-top:14px;padding:11px;border:1px solid #3d292e;border-radius:8px;background:#170e11;color:#c7b9bc;font-size:9px}
  @media(max-width:850px){#dataDashboardArea .pi-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#dataDashboardArea .pi-grid{grid-template-columns:1fr}#dataDashboardArea .pi-insights{grid-template-columns:repeat(2,minmax(0,1fr))}}
  @media(max-width:560px){#dataDashboardArea .pi-wrap{padding:9px}#dataDashboardArea .pi-hero{padding:19px 15px;align-items:flex-start;flex-direction:column}#dataDashboardArea .pi-periods button{flex:1;padding:10px 7px}#dataDashboardArea .pi-card{padding:11px}#dataDashboardArea .pi-card strong{font-size:19px}#dataDashboardArea .pi-panel{padding:10px}#dataDashboardArea .pi-insights{grid-template-columns:1fr}#dataDashboardArea .pi-ring{width:66px;height:66px}}
- \`;
+ `;
  document.head.appendChild(s);
 }
 function piV(v,t){if(v==null)return "—";if(t==="tl")return tl(v);if(t==="pct")return "%"+f(v*100,1);if(t==="ratio")return f(v,2);return f(v);}
