@@ -118,6 +118,6 @@ window.renderStoreManagement=function(){
  const root=document.getElementById("storeManagementContent");
  if(!root)return;
  root.innerHTML="";
- if(typeof window.renderPumaDataHub==="function")window.renderPumaDataHub();
+ root.innerHTML='<div style="padding:20px;border:1px solid #ddd;border-left:4px solid #d5001c;border-radius:12px;background:#fff;color:#222"><b>MAĞAZA YÖNETİMİ</b><p style="margin:8px 0 0;color:#666">Veri kaynağı GitHub deposundaki güncel uygulama tablolarına taşınıyor. Excel Veri Merkezi devre dışı bırakıldı.</p></div>';
 };
 })();
