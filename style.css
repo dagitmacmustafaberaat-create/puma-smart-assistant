@@ -5469,7 +5469,7 @@ body :is(button,.menu-button,.module-card,[role="button],
   border-color:#444!important;
 }
 /* Topic headings remain red even when placed inside a button/card. */
-body :is(button,.menu-button,.module-card,[role="button]) :is(h1,h2,h3,h4,h5,h6),
+body :is(button,.menu-button,.module-card,[role="button"]) :is(h1,h2,h3,h4,h5,h6),
 body :is(.dashboard-eyebrow,.dashboard-kicker,.personnel-hub-kicker,
   .pr-title,.pdx-head h1,.pdx-panel h2,.performance-group-heading h3,
   .pmx-hero h1,.pmx-panel h2,.wc-panel-heading h2,
