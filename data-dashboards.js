@@ -218,6 +218,76 @@ function piPremiumStyles(){
  #dataDashboardArea .pi-note{margin-top:14px;padding:11px;border:1px solid #3d292e;border-radius:8px;background:#170e11;color:#c7b9bc;font-size:9px}
  @media(max-width:850px){#dataDashboardArea .pi-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#dataDashboardArea .pi-grid{grid-template-columns:1fr}#dataDashboardArea .pi-insights{grid-template-columns:repeat(2,minmax(0,1fr))}}
  @media(max-width:560px){#dataDashboardArea .pi-wrap{padding:9px}#dataDashboardArea .pi-hero{padding:19px 15px;align-items:flex-start;flex-direction:column}#dataDashboardArea .pi-periods button{flex:1;padding:10px 7px}#dataDashboardArea .pi-card{padding:11px}#dataDashboardArea .pi-card strong{font-size:19px}#dataDashboardArea .pi-panel{padding:10px}#dataDashboardArea .pi-insights{grid-template-columns:1fr}#dataDashboardArea .pi-ring{width:66px;height:66px}}
+
+ /* KPI DASHBOARD REDESIGN · executive presentation */
+ #dataDashboardArea .pi-wrap{max-width:1600px;padding:20px clamp(12px,2.4vw,36px) 48px}
+ #dataDashboardArea .pi-hero{min-height:166px;padding:30px 34px;border:1px solid #292929;border-bottom:5px solid #d5001c;border-radius:4px;background:linear-gradient(105deg,#050505 0%,#101010 58%,#24070c 100%);box-shadow:0 18px 45px #0009}
+ #dataDashboardArea .pi-hero:after{right:28px;top:-44px;color:#ffffff0b;font-size:clamp(120px,19vw,230px);letter-spacing:-16px}
+ #dataDashboardArea .pi-eyebrow{color:#d5001c;font-size:11px;letter-spacing:3px}
+ #dataDashboardArea .pi-hero h1{font-size:clamp(30px,4.6vw,54px);letter-spacing:-1.6px}
+ #dataDashboardArea .pi-hero p{color:#fff;font-size:11px;font-weight:700;letter-spacing:1.4px}
+ #dataDashboardArea .pi-live{border-color:#555;background:#111;color:#fff}
+ #dataDashboardArea .pi-live:before{color:#d5001c}
+ #dataDashboardArea .pi-periods{padding:0 0 12px;border-bottom:1px solid #333}
+ #dataDashboardArea .pi-periods button{min-width:100px;border-radius:2px;background:#111;color:#fff;border:1px solid #333;letter-spacing:1px}
+ #dataDashboardArea .pi-periods button.active{background:#d5001c;border-color:#d5001c;color:#fff}
+ #dataDashboardArea .pi-sec{margin:30px 0 13px;padding:0 0 9px;border-bottom:1px solid #383838;align-items:center}
+ #dataDashboardArea .pi-sec b{color:#d5001c;font-size:15px;font-weight:950;letter-spacing:1.1px}
+ #dataDashboardArea .pi-sec em{color:#fff;font-size:11px}
+ #dataDashboardArea .pi-sec small{color:#fff;font-size:10px}
+ #dataDashboardArea .pi-kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+ #dataDashboardArea .pi-card{min-height:132px;padding:17px 18px;border:1px solid #333;border-radius:3px;background:#101010;box-shadow:inset 0 3px 0 #d5001c}
+ #dataDashboardArea .pi-card:before{display:none}
+ #dataDashboardArea .pi-card small{color:#fff;font-size:10px;letter-spacing:1.2px}
+ #dataDashboardArea .pi-card strong{margin:13px 0 8px;font-size:clamp(20px,2.1vw,30px);color:#fff}
+ #dataDashboardArea .pi-card span{color:#fff;font-size:10px}
+ #dataDashboardArea .pi-delta{border:1px solid #444;border-radius:2px;background:#181818;color:#fff}
+ #dataDashboardArea .pi-up,#dataDashboardArea .pi-down{background:#181818;color:#fff;border-color:#555}
+ #dataDashboardArea .pi-panel{padding:18px;border:1px solid #333;border-radius:3px;background:#0d0d0d}
+ #dataDashboardArea .pi-panel h3{padding-bottom:10px;border-bottom:1px solid #333;color:#d5001c;font-size:12px;letter-spacing:1px}
+ #dataDashboardArea .pi-panel h3 i{color:#fff}
+ #dataDashboardArea .pi-table-wrap{border-color:#333;border-radius:2px}
+ #dataDashboardArea .pi-table{font-size:11px}
+ #dataDashboardArea .pi-table th{padding:11px 10px;background:#1c1c1c;color:#fff;border-bottom:2px solid #d5001c;font-size:10px}
+ #dataDashboardArea .pi-table td{padding:10px;color:#fff;border-top:1px solid #292929}
+ #dataDashboardArea .pi-table tr:nth-child(even) td{background:#151515}
+ #dataDashboardArea .pi-bars{gap:14px}
+ #dataDashboardArea .pi-bar{grid-template-columns:minmax(85px,1fr) 2.2fr 72px;color:#fff;font-size:10px}
+ #dataDashboardArea .pi-track{height:10px;background:#292929;border-radius:0}
+ #dataDashboardArea .pi-fill{border-radius:0;background:#d5001c}
+ #dataDashboardArea .pi-legend div{color:#fff;font-size:10px}
+ #dataDashboardArea .pi-donut-center{color:#fff}
+ #dataDashboardArea .pi-gauge{background:#151515;border:1px solid #333;border-radius:2px}
+ #dataDashboardArea .pi-gauge strong,#dataDashboardArea .pi-gauge small{color:#fff}
+ #dataDashboardArea .pi-insight{padding:16px;border:1px solid #333;border-top:3px solid #d5001c;border-radius:2px;background:#111}
+ #dataDashboardArea .pi-insight b{color:#d5001c}
+ #dataDashboardArea .pi-insight strong,#dataDashboardArea .pi-insight p{color:#fff}
+ #dataDashboardArea .pi-note{border-color:#444;border-radius:2px;background:#111;color:#fff}
+ @media(max-width:850px){#dataDashboardArea .pi-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+ @media(max-width:560px){
+  #dataDashboardArea .pi-wrap{padding:9px 9px 30px}
+  #dataDashboardArea .pi-hero{min-height:145px;padding:22px 17px;border-radius:2px}
+  #dataDashboardArea .pi-hero h1{font-size:30px;letter-spacing:-.8px}
+  #dataDashboardArea .pi-hero:after{right:8px;top:-12px;font-size:100px}
+  #dataDashboardArea .pi-sec{margin:24px 0 10px;align-items:flex-start;flex-direction:column;gap:4px}
+  #dataDashboardArea .pi-sec b{font-size:13px}
+  #dataDashboardArea .pi-sec small{font-size:9px}
+  #dataDashboardArea .pi-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  #dataDashboardArea .pi-card{min-height:116px;padding:12px 10px}
+  #dataDashboardArea .pi-card small{font-size:9px}
+  #dataDashboardArea .pi-card strong{font-size:17px;white-space:normal;overflow-wrap:anywhere}
+  #dataDashboardArea .pi-card span{font-size:8px;line-height:1.4}
+  #dataDashboardArea .pi-panel{padding:10px}
+  #dataDashboardArea .pi-table{font-size:9px}
+  #dataDashboardArea .pi-table th,#dataDashboardArea .pi-table td{padding:8px 7px}
+  #dataDashboardArea .pi-bars{gap:12px}
+  #dataDashboardArea .pi-bar{grid-template-columns:65px minmax(55px,1fr) 58px;gap:6px;font-size:9px}
+  #dataDashboardArea .pi-gauges{gap:5px}
+  #dataDashboardArea .pi-ring{width:62px;height:62px}
+  #dataDashboardArea .pi-ring b{font-size:11px}
+ }
+ @media(max-width:360px){#dataDashboardArea .pi-kpis{grid-template-columns:1fr}#dataDashboardArea .pi-card{min-height:0}}
+
  `;
  document.head.appendChild(s);
 }
