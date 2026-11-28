@@ -221,6 +221,8 @@ function piPremiumStyles(){
 
  /* KPI DASHBOARD REDESIGN · executive presentation */
  #dataDashboardArea .pi-wrap{max-width:1600px;padding:20px clamp(12px,2.4vw,36px) 48px}
+ #dataDashboardArea .pi-back{display:inline-flex;align-items:center;gap:8px;margin:0 0 14px;padding:11px 16px;border:1px solid #444;border-left:3px solid #d5001c;border-radius:3px;background:#111;color:#fff;font:800 11px Arial,sans-serif;letter-spacing:1px;cursor:pointer}
+ #dataDashboardArea .pi-back:hover{background:#d5001c;border-color:#d5001c}
  #dataDashboardArea .pi-hero{min-height:166px;padding:30px 34px;border:1px solid #292929;border-bottom:5px solid #d5001c;border-radius:4px;background:linear-gradient(105deg,#050505 0%,#101010 58%,#24070c 100%);box-shadow:0 18px 45px #0009}
  #dataDashboardArea .pi-hero:after{right:28px;top:-44px;color:#ffffff0b;font-size:clamp(120px,19vw,230px);letter-spacing:-16px}
  #dataDashboardArea .pi-eyebrow{color:#d5001c;font-size:11px;letter-spacing:3px}
@@ -318,7 +320,7 @@ function piView(coach){
  var max=Math.max(1,...daily.map(function(x){return Math.max(x.a||0,x.b||0);}));
  var bars=daily.map(function(x){return '<div class="pi-bar"><span>'+x.day+'</span><div class="pi-track"><div class="pi-fill" style="width:'+Math.max(0,(x.b||0)/max*100)+'%"></div></div><b>'+tl(x.b)+'</b></div>';}).join('');
  var insights=insight("EN GÜÇLÜ KPI",k.filter(function(x){return x.a!=null&&x.b!=null;}).sort(function(a,b){return piCh(b.a,b.b)-piCh(a.a,a.b);})[0]?.name,"Yıllık KPI değişiminde en yüksek artış.")+insight("EN ZAYIF KPI",k.filter(function(x){return x.a!=null&&x.b!=null;}).sort(function(a,b){return piCh(a.a,a.b)-piCh(b.a,b.b);})[0]?.name,"Yıllık KPI değişiminde en yüksek gerileme.")+insight("EN ÇOK BÜYÜYEN KATEGORİ",cats.slice().sort(function(a,b){return (b.delta||-999)-(a.delta||-999);})[0]?.name,"Kategori ciro büyümesi.")+insight("SATIŞ KARMASI",groupList[0]?.n,"En yüksek ciro katkısı sağlayan ürün grubu.")+insight("TOPLAM STOK",stockTotal==null?"—":f(stockTotal)+" ADET","GitHub stok kaynağından okunan toplam.")+insight("FORECAST","—","Dönem sonu tahmini için kalan gün ve günlük hedef temposu gerekir.");
- var html='<div class="pi-wrap"><header class="pi-hero"><div><div class="pi-eyebrow">PUMA · BUYAKA / INTELLIGENCE CENTER 2026</div><h1>STORE PERFORMANCE</h1><p>MAĞAZA PERFORMANS ANALİZİ · '+(coach?"EXECUTIVE COACH":"LIVE KPI DASHBOARD")+'</p></div><div class="pi-live">DATA CONNECTED</div></header><nav class="pi-periods"><button class="active" type="button">YILLIK</button><button type="button" disabled>AYLIK</button><button type="button" disabled>HAFTALIK</button><button type="button" disabled>GÜNLÜK</button></nav>';
+ var html='<div class="pi-wrap"><button class="pi-back" type="button" onclick="window.closeDataDashboard()">← ANA MENÜ</button><header class="pi-hero"><div><div class="pi-eyebrow">PUMA · BUYAKA / INTELLIGENCE CENTER 2026</div><h1>STORE PERFORMANCE</h1><p>MAĞAZA PERFORMANS ANALİZİ · '+(coach?"EXECUTIVE COACH":"LIVE KPI DASHBOARD")+'</p></div><div class="pi-live">DATA CONNECTED</div></header><nav class="pi-periods"><button class="active" type="button">YILLIK</button><button type="button" disabled>AYLIK</button><button type="button" disabled>HAFTALIK</button><button type="button" disabled>GÜNLÜK</button></nav>';
  if(coach){
  html+=piSec("01","EXECUTIVE INSIGHTS","Otomatik yönetici değerlendirmesi")+'<div class="pi-insights">'+insights+'</div>';
  html+=piSec("02","KPI PERFORMANCE","Hedef / gerçekleşen / LY")+'<div class="pi-kpis">'+k.map(function(x){return piMetricCard(x.name,x.a,x.b,x.type);}).join('')+'</div>';
@@ -336,8 +338,7 @@ function piView(coach){
  html+=piSec("09","EXECUTIVE INSIGHTS","Otomatik mağaza değerlendirmesi")+'<div class="pi-insights">'+insights+'</div><div class="pi-note"><b>DATA STATUS</b> · GitHub Excel ve stok kaynakları okundu. Dosyada bulunmayan günlük trafik kırılımı, forecast, multis, detaylı stok yaşlandırma ve ürün bazlı LY verileri boş bırakılır.</div></div>';
  return html;
 }
-overview=function(){return piView(false);};
-coachDashboard=function(){return piView(true);};
+// KPI Dashboard piView(false) olarak kalır. Akıllı Mağaza Koçu kendi aksiyon odaklı coachDashboard() görünümünü kullanır.
 
 })();
 
