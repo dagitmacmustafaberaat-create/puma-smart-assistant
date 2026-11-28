@@ -1,4 +1,4 @@
-const CACHE_NAME = "buyaka-puma-app-v134-pwa-background-fit";
+const CACHE_NAME = "buyaka-puma-app-v135-github-workbook";
 const APP_SHELL = [
   "./",
   "./index.html",
