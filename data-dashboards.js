@@ -55,12 +55,76 @@ return '<main class="pr-dashboard"><header class="pr-header"><div><b class="pr-l
 }
 
 function weekly(){
-var s=sh("Uygulama Verileri.xlsx","Haftalık Karşılaştırma"),starts=[3,14,25,36,47],out="";
-starts.forEach(function(b){var name=cell(s,1,b);if(!name)return;var arr=[];for(var r=5;r<=11;r++){var date=cell(s,r,b-2);if(date)arr.push([date,cell(s,r,b-1),n(s,r,b),n(s,r,b+1),n(s,r,b+2),n(s,r,b+3),n(s,r,b+4),n(s,r,b+5),n(s,r,b+6),n(s,r,b+7),n(s,r,b+8)]);}
-var sum=function(i){var vals=arr.map(function(x){return x[i];}).filter(function(v){return v!=null;});return vals.length?vals.reduce(function(a,v){return a+v;},0):null;};var inv=sum(4),qty=sum(5),traffic=sum(6),rev=sum(3);
-out+='<section class="pdx-panel" style="margin:12px 0"><h2><i>▥</i> '+esc(name)+' · HAFTALIK ÖZET</h2><div class="pdx-kpis">'+[["CİRO",tl(rev)],["FATURA",f(inv)],["ADET",f(qty)],["TRAFİK",f(traffic)],["UPT",f(inv?qty/inv:null,2)],["CR",inv&&traffic?"%"+f(inv/traffic*100,1):"—"],["ATV",tl(inv?rev/inv:null)],["ASP",tl(qty?rev/qty:null)]].map(function(x){return '<article class="pdx-card"><span>'+x[0]+'</span><h2 style="margin:10px 0 0;font-size:18px">'+x[1]+'</h2></article>';}).join("")+'</div><div class="pdx-tablebox"><table class="pdx-table"><thead><tr><th>Tarih</th><th>Gün</th><th>Hedef</th><th>Ciro</th><th>Fatura</th><th>Adet</th><th>Trafik</th><th>UPT</th><th>CR</th><th>ATV</th><th>ASP</th></tr></thead><tbody>'+arr.map(function(x){return '<tr><td>'+esc(String(x[0]).slice(0,10))+'</td><td>'+esc(x[1])+'</td><td>'+tl(x[2])+'</td><td>'+tl(x[3])+'</td><td>'+f(x[4])+'</td><td>'+f(x[5])+'</td><td>'+f(x[6])+'</td><td>'+f(x[7],2)+'</td><td>'+(x[8]==null?"—":"%"+f(x[8]*100,1))+'</td><td>'+tl(x[9])+'</td><td>'+tl(x[10])+'</td></tr>';}).join("")+'</tbody></table></div></section>';
+var shw=sh("Uygulama Verileri.xlsx","Haftalık Karşılaştırma"),starts=[3,14,25,36,47],weeks=[];
+if(!shw)return header("HAFTALIK KARŞILAŞTIRMA","W48 – W52")+ '<section class="pdx-panel"><h2>Haftalık veri tablosu bulunamadı</h2></section></div>';
+function weekData(start){
+ var name=String(cell(shw,1,start)||("W"+(48+weeks.length))),days=[];
+ for(var r=5;r<=11;r++){
+  var date=cell(shw,r,start-2);if(!date)continue;
+  var vals=[];for(var c=0;c<9;c++)vals.push(n(shw,r,start+c));
+  days.push({date:date,day:cell(shw,r,start-1),v:vals});
+ }
+ var populated=days.filter(function(d){return d.v.some(function(x){return x!=null&&x!==0;});});
+ return {name:name,days:days,populated:populated};
+}
+starts.forEach(function(st){var w=weekData(st);weeks.push(w);});
+var active=weeks.filter(function(w){return w.populated.length>0;}),last=active.length?active[active.length-1]:null,prev=last?weeks[weeks.indexOf(last)-1]:null;
+var metrics=[
+ {name:"Hedef",idx:0,type:"tl",sum:true},{name:"Ciro",idx:1,type:"tl",sum:true},
+ {name:"Hedef Gerçekleşme",calc:"att",type:"pct"},{name:"Fatura",idx:2,type:"num",sum:true},
+ {name:"Adet",idx:3,type:"num",sum:true},{name:"Trafik",idx:4,type:"num",sum:true},
+ {name:"UPT",calc:"upt",type:"ratio"},{name:"CR (Dönüşüm)",calc:"cr",type:"pct"},
+ {name:"ATV",calc:"atv",type:"tl"},{name:"ASP",calc:"asp",type:"tl"}
+];
+function aggregate(w,count){
+ if(!w)return null;var rows=w.populated.slice(0,count==null?7:count),sums=[0,0,0,0,0,0,0,0,0],seen=[false,false,false,false,false,false,false,false,false];
+ rows.forEach(function(d){d.v.forEach(function(v,i){if(v!=null){sums[i]+=v;seen[i]=true;}});});
+ var v=sums.map(function(x,i){return seen[i]?x:null;}),rev=v[1],inv=v[2],qty=v[3],traffic=v[4];
+ return {rows:rows,v:v,metric:function(m){
+  if(m.idx!=null)return v[m.idx];
+  if(m.calc==="att")return v[0]&&rev!=null?rev/v[0]:null;
+  if(m.calc==="upt")return inv&&qty!=null?qty/inv:null;
+  if(m.calc==="cr")return traffic&&inv!=null?inv/traffic:null;
+  if(m.calc==="atv")return inv&&rev!=null?rev/inv:null;
+  if(m.calc==="asp")return qty&&rev!=null?rev/qty:null;
+  return null;
+ }};
+}
+function fmt(v,t){if(v==null)return "–";if(t==="tl")return tl(v);if(t==="pct")return "%"+f(v*100,1);if(t==="ratio")return f(v,2);return f(v);}
+function diff(a,b,t){if(a==null||b==null)return "–";var d=b-a;if(t==="pct")return (d>=0?"+":"")+f(d*100,1)+" puan";return (d>=0?"+":"")+fmt(d,t);}
+function growth(a,b){return a==null||b==null||a===0?null:(b-a)/Math.abs(a);}
+var latestCount=last?last.populated.length:0,priorCount=prev?Math.min(latestCount,prev.populated.length):0;
+var latest=aggregate(last),previous=aggregate(prev,priorCount);
+var latestValues=metrics.map(function(m){return latest?latest.metric(m):null;}),prevValues=metrics.map(function(m){return previous?previous.metric(m):null;});
+var validWeeks=active.length,weekNames=weeks.map(function(w){return w.name;});
+var cards=[
+ ["VERİ GİRİLEN HAFTA",validWeeks+" / "+weeks.length,weekNames[0]+" – "+weekNames[weeks.length-1]],
+ ["SON HAFTA CİRO",fmt(latestValues[1],"tl"),last?last.name:"—"],
+ ["SON HAFTA HEDEF GERÇEKLEŞME",fmt(latestValues[2],"pct"),"Hedef: "+fmt(latestValues[0],"tl")],
+ ["SON HAFTA UPT",fmt(latestValues[6],"ratio"),last?last.name:"—"],
+ ["SON HAFTA CR",fmt(latestValues[7],"pct"),last?last.name:"—"]
+].map(function(x){return '<article class="pdx-card"><span>'+x[0]+'</span><h2 style="margin:9px 0 4px;font-size:20px">'+x[1]+'</h2><small>'+x[2]+'</small></article>';}).join("");
+var matrix='<div class="pdx-tablebox"><table class="pdx-table"><thead><tr><th>Parametre / KPI</th>'+weeks.map(function(w){return '<th>'+esc(w.name)+'</th>';}).join("")+'<th>Son hafta Fark</th><th>Son hafta Büyüme</th></tr></thead><tbody>';
+metrics.forEach(function(m,i){
+ var vals=weeks.map(function(w){var ag=aggregate(w);return ag?ag.metric(m):null;}),g=growth(prevValues[i],latestValues[i]),isUp=g!=null&&g>0;
+ matrix+='<tr><td><b>'+m.name+'</b></td>'+vals.map(function(v){return '<td>'+fmt(v,m.type)+'</td>';}).join("")+'<td><b>'+diff(prevValues[i],latestValues[i],m.type)+'</b></td><td>'+(g==null?"–":(g>0?"▲ +":g<0?"▼ ":"● ")+pct(g*100))+'</td></tr>';
 });
-return header("HAFTALIK KARŞILAŞTIRMA","W48 – W52 · ARALIK 2026")+out+'<p class="pdx-foot">Kaynak: Uygulama Verileri.xlsx · Haftalık Karşılaştırma</p></div>';
+matrix+='</tbody></table></div>';
+var trend='<div class="pdx-tablebox"><table class="pdx-table"><thead><tr><th>Parametre / KPI</th>'+weeks.slice(1).map(function(w){return '<th>'+esc(w.name)+' / '+esc(weeks[weeks.indexOf(w)-1].name)+'</th>';}).join("")+'</tr></thead><tbody>';
+metrics.forEach(function(m){trend+='<tr><td><b>'+m.name+'</b></td>'+weeks.slice(1).map(function(w){var i=weeks.indexOf(w),a=aggregate(weeks[i-1],Math.min(weeks[i].populated.length,weeks[i-1].populated.length)),b=aggregate(w,Math.min(weeks[i].populated.length,weeks[i-1].populated.length)),g=growth(a?a.metric(m):null,b?b.metric(m):null);return '<td>'+(g==null?"–":(g>0?"▲ +":g<0?"▼ ":"● ")+pct(g*100))+'</td>';}).join("")+'</tr>';});
+trend+='</tbody></table></div>';
+var chart='<div class="pdx-bars">';
+weeks.forEach(function(w){var ag=aggregate(w),val=ag?ag.metric(metrics[1]):null,max= Math.max(1,...weeks.map(function(x){var z=aggregate(x);return z?z.metric(metrics[1])||0:0;}));chart+='<div class="pdx-barline"><span>'+esc(w.name)+'</span><div class="pdx-bartrack"><div class="pdx-barfill" style="width:'+Math.max(0,(val||0)/max*100)+'%"></div></div><b>'+fmt(val,"tl")+'</b></div>';});
+chart+='</div>';
+var dayTable=function(metricIndex){
+ var m=metrics[metricIndex]||metrics[1],out='<div class="pdx-tablebox"><table class="pdx-table"><thead><tr><th>Gün</th>'+weeks.map(function(w){return '<th>'+esc(w.name)+'</th>';}).join("")+'</tr></thead><tbody>';
+ var dayNames=["Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi","Pazar"];
+ for(var d=0;d<7;d++){out+='<tr><td><b>'+dayNames[d]+'</b></td>'+weeks.map(function(w){var row=w.populated[d];if(!row)return '<td>–</td>';var ag=aggregate({populated:[row]});return '<td>'+fmt(ag.metric(m),m.type)+'</td>';}).join("")+'</tr>';}
+ return out+'</tbody></table></div>';
+};
+var dayFilter='<div class="pdx-toolbar"><label style="font-weight:800">GÖSTERGE</label><select class="pdx-select" id="pdxWeekMetric" onchange="window.changeWeekMetric(this.value)">'+metrics.map(function(m,i){return '<option value="'+i+'" '+(i===1?"selected":"")+'>'+m.name+'</option>';}).join("")+'</select></div><div id="pdxWeekDayTable">'+dayTable(1)+'</div>';
+window.changeWeekMetric=function(v){var el=$("pdxWeekDayTable");if(el)el.innerHTML=dayTable(Number(v));};
+return header("HAFTALIK KARŞILAŞTIRMA","HAFTA HAFTA KPI · AYNI GÜN SAYISI")+ '<section class="pdx-kpis">'+cards+'</section><section class="pdx-panel"><h2><i>▥</i> HAFTALIK KPI MATRİSİ · SON HAFTA / ÖNCEKİ HAFTA</h2><p class="pdx-foot" style="margin:0 0 10px">Verisi girilmiş hafta: <b>'+validWeeks+'/'+weeks.length+'</b>. Son hafta ile önceki hafta farkı aynı sayıda gün üzerinden hesaplanır.</p>'+matrix+'</section><section class="pdx-panel" style="margin-top:12px"><h2><i>↗</i> HAFTADAN HAFTAYA DEĞİŞİM (%)</h2>'+trend+'</section><section class="pdx-panel" style="margin-top:12px"><h2><i>▥</i> HAFTA BAZINDA HEDEF VE CİRO</h2><p class="pdx-foot">Haftalık hedef ve ciro karşılaştırması</p>'+chart+'</section><section class="pdx-panel" style="margin-top:12px"><h2><i>▤</i> GÜN BAZINDA HAFTA KARŞILAŞTIRMASI</h2><p class="pdx-foot">Göstergeyi seçerek haftaları aynı haftanın günleri üzerinden karşılaştır.</p>'+dayFilter+'</section><p class="pdx-foot">Kaynak: Uygulama Verileri.xlsx · Haftalık Karşılaştırma. UPT = Adet/Fatura · CR = Fatura/Trafik · ATV = Ciro/Fatura · ASP = Ciro/Adet.</p></div>';
 }
 function yearly(){
 var y26=sh("Mağaza Datası.xlsx","2026 yıllık"),y25=sh("Mağaza Datası.xlsx","2025 yıllık");
