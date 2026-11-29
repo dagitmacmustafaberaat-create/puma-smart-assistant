@@ -192,7 +192,7 @@ function personnel(){
  ];
  var highlights=spotlight.map(function(x){
   var p=x.person;
-  return '<article class="pc-spotlight pc-'+x.kind+'"><header><span>'+iconSvg(x.icon)+'</span><b>'+x.label+'</b></header><div class="pc-spot-body">'+(p?mascot(p.name):'<div class="pc-no-mascot">🏆</div>')+'<div class="pc-spot-copy"><h3>'+ (p?esc(p.name):"Veri bekleniyor")+'</h3><small>'+x.metric+'</small><strong>'+x.value+'</strong><p>'+(p?esc(x.detail):"")+'</p>'+(x.kind==="overall"&&p?'<div class="pc-chips"><i>★ KPI LİDERİ</i><i>🏆 EKİP ŞAMPİYONU</i></div>':"")+'</div></div></article>';
+  return '<article class="pc-spotlight pc-'+x.kind+'"><header><span>'+iconSvg(x.icon)+'</span><b>'+x.label+'</b></header><div class="pc-spot-body">'+(p?mascot(x.kind,p.name):'<div class="pc-no-mascot">🏆</div>')+'<div class="pc-spot-copy"><h3>'+ (p?esc(p.name):"Veri bekleniyor")+'</h3><small>'+x.metric+'</small><strong>'+x.value+'</strong><p>'+(p?esc(x.detail):"")+'</p>'+(x.kind==="overall"&&p?'<div class="pc-chips"><i>★ KPI LİDERİ</i><i>🏆 EKİP ŞAMPİYONU</i></div>':"")+'</div></div></article>';
  }).join("");
  var maxAchievement=people.reduce(function(m,p){return p.achievement!=null?Math.max(m,p.achievement):m;},0);
  var teamRevenue=people.reduce(function(t,p){return t+(p.revenue||0);},0);
