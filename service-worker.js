@@ -1,4 +1,4 @@
-const CACHE_NAME = "buyaka-puma-app-v149-personnel-coaching-white-text";
+const CACHE_NAME = "buyaka-puma-app-v150-personnel-five-staff-white";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -11,7 +11,7 @@ const APP_SHELL = [
   "./shift-program.js?v=20261113-w47-schedule-v1",
   "./sd-karne.js?v=20261113-dynamic-header-detect-v3",
   "./personnel-management.js?v=20261113-personnel-hub-v2",
-  "./data-dashboards.js?v=20261129-personnel-coaching-white-text-v9",
+  "./data-dashboards.js?v=20261129-personnel-five-staff-white-v10",
   "./education.js?v=20261113-november-calendar-v2",
   "./Buyaka%20Puma%20%C5%9Eampiyonlar%20Kul%C3%BCb%C3%BC%20Kutlamas%C4%B1.png?v=20261106-champions-background",
   "./K%C4%B1rm%C4%B1z%C4%B1%20I%C5%9F%C4%B1kl%C4%B1%20Puma%20%C5%9Eampiyonluk%20Kupas%C4%B1.png?v=20261106-single-trophy",
