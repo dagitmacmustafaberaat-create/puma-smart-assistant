@@ -111,11 +111,11 @@ var cards=[
 var matrix='<div class="pdx-tablebox"><table class="pdx-table"><thead><tr><th>Parametre / KPI</th>'+weeks.map(function(w){return '<th>'+esc(w.name)+'</th>';}).join("")+'<th>Son hafta Fark</th><th>Son hafta Büyüme</th></tr></thead><tbody>';
 metrics.forEach(function(m,i){
  var vals=weeks.map(function(w){var ag=aggregate(w);return ag?ag.metric(m):null;}),g=growth(prevValues[i],latestValues[i]),isUp=g!=null&&g>0;
- matrix+='<tr><td><b>'+m.name+'</b></td>'+vals.map(function(v){return '<td>'+fmt(v,m.type)+'</td>';}).join("")+'<td><b>'+diff(prevValues[i],latestValues[i],m.type)+'</b></td><td>'+(g==null?"–":f(Math.abs(g*100),1)+"%")+'</td></tr>';
+ matrix+='<tr><td><b>'+m.name+'</b></td>'+vals.map(function(v){return '<td>'+fmt(v,m.type)+'</td>';}).join("")+'<td><b>'+diff(prevValues[i],latestValues[i],m.type)+'</b></td><td class="'+(g==null?"pdx-neutral":g>0?"pdx-up":g<0?"pdx-down":"pdx-neutral")+'">'+(g==null?"–":f(Math.abs(g*100),1)+"%")+'</td></tr>';
 });
 matrix+='</tbody></table></div>';
 var trend='<div class="pdx-tablebox"><table class="pdx-table"><thead><tr><th>Parametre / KPI</th>'+weeks.slice(1).map(function(w){return '<th>'+esc(w.name)+' / '+esc(weeks[weeks.indexOf(w)-1].name)+'</th>';}).join("")+'</tr></thead><tbody>';
-metrics.forEach(function(m){trend+='<tr><td><b>'+m.name+'</b></td>'+weeks.slice(1).map(function(w){var i=weeks.indexOf(w),a=aggregate(weeks[i-1],Math.min(weeks[i].populated.length,weeks[i-1].populated.length)),b=aggregate(w,Math.min(weeks[i].populated.length,weeks[i-1].populated.length)),g=growth(a?a.metric(m):null,b?b.metric(m):null);return '<td>'+(g==null?"–":f(Math.abs(g*100),1)+"%")+'</td>';}).join("")+'</tr>';});
+metrics.forEach(function(m){trend+='<tr><td><b>'+m.name+'</b></td>'+weeks.slice(1).map(function(w){var i=weeks.indexOf(w),a=aggregate(weeks[i-1],Math.min(weeks[i].populated.length,weeks[i-1].populated.length)),b=aggregate(w,Math.min(weeks[i].populated.length,weeks[i-1].populated.length)),g=growth(a?a.metric(m):null,b?b.metric(m):null);return '<td class="'+(g==null?"pdx-neutral":g>0?"pdx-up":g<0?"pdx-down":"pdx-neutral")+'">'+(g==null?"–":f(Math.abs(g*100),1)+"%")+'</td>';}).join("")+'</tr>';});
 trend+='</tbody></table></div>';
 var chart='<div class="pdx-bars">';
 weeks.forEach(function(w){var ag=aggregate(w),val=ag?ag.metric(metrics[1]):null,max= Math.max(1,...weeks.map(function(x){var z=aggregate(x);return z?z.metric(metrics[1])||0:0;}));chart+='<div class="pdx-barline"><span>'+esc(w.name)+'</span><div class="pdx-bartrack"><div class="pdx-barfill" style="width:'+Math.max(0,(val||0)/max*100)+'%"></div></div><b>'+fmt(val,"tl")+'</b></div>';});
