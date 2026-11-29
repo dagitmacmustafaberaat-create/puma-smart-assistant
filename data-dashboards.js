@@ -181,6 +181,7 @@ function personnel(){
  }).sort(function(a,b){return b.score-a.score;})[0];
  var bestRevenue=people.filter(function(p){return p.revenue!=null;}).sort(function(a,b){return b.revenue-a.revenue;})[0];
  var bestUpt=people.filter(function(p){return p.upt!=null;}).sort(function(a,b){return b.upt-a.upt;})[0];
+ var teamRevenue=people.reduce(function(t,p){return t+(p.revenue||0);},0);
  var spotlight=[
   {label:"En Başarılı Ekip Üyesi",person:bestOverall&&bestOverall.person,metric:"PERSONEL KPI SKORU",value:bestOverall?fmt(bestOverall.score,1)+" / 100":"—",pie:bestOverall?bestOverall.score:0,detail:"Personel KPI sıralamalarındaki ortalama başarı",icon:"trophy",kind:"overall"},
   {label:"En Yüksek Ciro",person:bestRevenue,metric:"PERSONEL CİRO PAYI",value:bestRevenue?money(bestRevenue.revenue):"—",pie:bestRevenue&&teamRevenue?bestRevenue.revenue/teamRevenue*100:0,detail:bestRevenue&&bestRevenue.achievement!=null?"Hedef gerçekleşme "+percent(bestRevenue.achievement):"Ciro lideri",icon:"trend",kind:"revenue"},
