@@ -1,4 +1,4 @@
-const CACHE_NAME = "buyaka-puma-app-v153-personnel-all-white";
+const CACHE_NAME = "buyaka-puma-app-v154-personnel-rank-text-white";
 const APP_SHELL = [
   "./",
   "./index.html",
