@@ -50,7 +50,7 @@
       #annualDash td{padding:9px;border-bottom:1px solid #292929;background:#101010;color:#fff}
       #annualDash tbody tr:nth-child(even) td{background:#171717}
       #annualDash .an-barline{display:grid;grid-template-columns:78px minmax(60px,1fr) 84px;align-items:center;gap:9px;margin:11px 0;color:#fff;font-size:10px}
-      #annualDash .an-track{height:13px;display:flex;overflow:hidden;background:#292929}
+      #annualDash .an-track{height:18px;display:flex;flex-direction:column;gap:2px;overflow:visible;background:none}#annualDash .an-track i{height:8px;flex:0 0 8px;max-width:100%}
       #annualDash .an-track i{display:block;height:100%}
       #annualDash .an-track .y25{background:#858585}
       #annualDash .an-track .y26{background:#d5001c}
