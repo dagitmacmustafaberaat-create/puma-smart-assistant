@@ -310,7 +310,7 @@ async function loadDashboardSources(){
  var required=["2025 2026 Karşılaştırma","Personel","Haftalık Karşılaştırma","Aylık Satış Verileri","Haftalık Satış Verileri"],found=sheets.map(function(x){return keyName(x.name);});
  var missing=required.filter(function(x){return found.indexOf(keyName(x))<0;});
  if(missing.length)throw Error("GitHub Excel dosyası açıldı fakat şu sayfalar bulunamadı: "+missing.join(", ")+". Dosyadaki sayfalar: "+book.SheetNames.join(" | "));
- data={sources:[{source:"Uygulama Verileri.xlsx",sheets:sheets.filter(function(x){return ["2025 2026 Karşılaştırma","Personel","Haftalık Karşılaştırma","Aylık Satış Verileri","Haftalık Satış Verileri"].indexOf(x.name)>=0;})}]]};
+ data={sources:[{source:"Uygulama Verileri.xlsx",sheets:sheets.filter(function(x){return ["2025 2026 Karşılaştırma","Personel","Haftalık Karşılaştırma","Aylık Satış Verileri","Haftalık Satış Verileri"].indexOf(x.name)>=0;})}]};
 // Yıllık karşılaştırma dosyası ayrı kaynaktan yüklenir; eski ekranın Mağaza Datası.xlsx
 // kaynağına verdiği ad korunur, böylece mevcut yearly() veri erişimi de çalışır.
 var annualUrls=[BASE+encodeURIComponent("2025-2026 Yıllık Karşılaştırma.xlsx")+"?v="+Date.now(),"https://github.com/dagitmacmustafaberaat-create/puma-smart-assistant/raw/refs/heads/main/2025-2026%20Y%C4%B1ll%C4%B1k%20Kar%C5%9F%C4%B1la%C5%9Ft%C4%B1rma.xlsx?raw=1"];
