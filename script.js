@@ -506,8 +506,9 @@ function searchProducts(text) {
     if (!results) return;
     const search = String(text || "").trim().toLocaleLowerCase("tr-TR");
     const selectedCategory = document.getElementById("productCategoryFilter")?.value || "";
+    const selectedGender = document.getElementById("productGenderFilter")?.value || "";
     const selectedSize = (document.getElementById("productSizeFilter")?.value || "").trim().toLocaleLowerCase("tr-TR");
-    if (!search && !selectedCategory && !selectedSize) {
+    if (!search && !selectedCategory && !selectedGender && !selectedSize) {
         results.innerHTML = "";
         return;
     }
@@ -518,6 +519,16 @@ function searchProducts(text) {
     const filtered = products.filter(function (item) {
         if (getStok(item) <= 0) return false;
         if (selectedCategory && getKategori(item) !== selectedCategory) return false;
+        if (selectedGender) {
+            const gender = getCinsiyet(item).toLocaleLowerCase("tr-TR").trim();
+            const isMale = gender === "erkek" || gender === "erkek çocuk" || gender === "erkek cocuk";
+            const isFemale = gender === "kadın" || gender === "kadin" || gender === "kız" || gender === "kiz" ||
+                gender === "kadın-kız" || gender === "kadin-kiz" || gender === "kız çocuk" || gender === "kiz cocuk" ||
+                gender === "kadın çocuk" || gender === "kadin cocuk";
+            if (selectedGender === "erkek" && !isMale) return false;
+            if (selectedGender === "kadin" && !isFemale) return false;
+            if (selectedGender === "unisex" && gender !== "unisex") return false;
+        }
         if (selectedSize && getBeden(item).trim().toLocaleLowerCase("tr-TR") !== selectedSize) return false;
         if (!search) return true;
         const barkod = getBarkod(item).toLocaleLowerCase("tr-TR");
