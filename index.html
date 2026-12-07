@@ -545,6 +545,7 @@
         >
         <div class="stock-filter-row">
           <select id="productCategoryFilter" class="stock-filter" aria-label="Kategoriye göre filtrele" onchange="searchProducts(document.getElementById('searchInput').value)"><option value="">Tüm kategoriler</option></select>
+          <select id="productGenderFilter" class="stock-filter" aria-label="Cinsiyete göre filtrele" onchange="searchProducts(document.getElementById('searchInput').value)"><option value="">Tüm cinsiyetler</option><option value="erkek">Erkek</option><option value="kadin">Kadın / Kız</option><option value="unisex">Unisex</option></select>
           <select id="productSizeFilter" class="stock-filter" aria-label="Bedene göre filtrele" onchange="searchProducts(document.getElementById('searchInput').value)"><option value="">Tüm bedenler</option></select>
         </div>
         <div id="results" class="results"></div>
