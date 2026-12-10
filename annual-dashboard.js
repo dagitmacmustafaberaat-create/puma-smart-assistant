@@ -90,9 +90,9 @@
     annualCache={y25:y25,y26:y26,months25:d25,months26:d26,div25:div25,div26:div26};
     return annualCache;
   }
-  function annualSummary(ws){
-    var r=22,target=num(cell(ws,r,4))||0,revenue=num(cell(ws,r,5)),invoices=num(cell(ws,r,6)),multiCount=num(cell(ws,r,7)),units=num(cell(ws,r,8)),visitors=num(cell(ws,r,9));
-    return {target:target,revenue:revenue,invoices:invoices,multiCount:multiCount,units:units,visitors:visitors,achievement:(num(cell(ws,r,10))||0)*100,upt:num(cell(ws,r,13)),cr:(num(cell(ws,r,14))||0)*100,atv:num(cell(ws,r,15)),multis:(num(cell(ws,r,16))||0)*100,asp:units?revenue/units:null};
+  function annualSummary(monthRows){
+    // Yıllık KPI'ları tek bir Excel satırından okumak yerine Ocak–Aralık aylarını topla.
+    return aggregate(monthRows);
   }
   function aggregate(rows){
     var target=sum(rows,"target"),revenue=sum(rows,"revenue"),invoices=sum(rows,"invoices"),units=sum(rows,"units"),visitors=sum(rows,"visitors"),multi=sum(rows,"multiCount");
@@ -104,7 +104,7 @@
     return '<article class="an-card"><label>'+label+'</label><div class="an-values"><div><small>2025 · OCAK–ARALIK</small><b>'+v(a)+'</b></div><div><small>2026 · OCAK–ARALIK</small><b>'+v(b)+'</b></div></div><span class="an-growth '+cls+'">'+(g==null?"BÜYÜME —":percent(g))+'</span></article>';
   }
   function dashboard(d){
-    var a=annualSummary(d.y25),b=annualSummary(d.y26);
+    var a=annualSummary(d.months25),b=annualSummary(d.months26);
     var metrics=[
       ["CİRO",a.revenue,b.revenue,"money"],["HEDEF",a.target,b.target,"money"],["HEDEF GERÇEKLEŞME",a.achievement,b.achievement,"percent"],
       ["FATURA",a.invoices,b.invoices,"number"],["ÜRÜN ADEDİ",a.units,b.units,"number"],["TRAFİK",a.visitors,b.visitors,"number"],
