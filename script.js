@@ -1156,3 +1156,145 @@ function updateVmProgress() {
   boxes.forEach(x=>x.closest(".work-task")?.classList.toggle("done",x.checked));
 }
 
+
+
+/* ======================================================
+   KAMERA İLE ÜRÜN KODU OKUMA · iOS SAFARI / ANDROID
+   Barkod değil, ayakkabı üzerindeki basılı 8 haneli ürün kodu.
+   ====================================================== */
+(function initProductCodeCamera(){
+  "use strict";
+  let cameraStream=null, ocrWorker=null, busy=false;
+  const $cam=id=>document.getElementById(id);
+  function addCameraStyles(){
+    if($cam("productCameraStyles")) return;
+    const style=document.createElement("style"); style.id="productCameraStyles";
+    style.textContent=`
+      #productCameraTools{margin:0 0 16px;padding:15px;border:1px solid #5a1720;border-left:4px solid #d5001c;border-radius:12px;background:linear-gradient(135deg,#111,#1b090c);color:#fff}
+      #productCameraTools .pc-title{font-size:13px;font-weight:900;letter-spacing:.6px;margin-bottom:6px}
+      #productCameraTools .pc-help{font-size:11px;line-height:1.5;color:#c9c9c9;margin-bottom:12px}
+      #productCameraTools .pc-actions{display:flex;gap:9px;flex-wrap:wrap}
+      #productCameraTools button{min-height:43px;padding:10px 14px;border:1px solid #d5001c;border-radius:9px;background:#d5001c;color:#fff;font-weight:800;font-size:12px;cursor:pointer}
+      #productCameraTools button.pc-secondary{background:#171717;border-color:#555}
+      #productCameraTools button:disabled{opacity:.55;cursor:wait}
+      #productCameraStatus{margin-top:10px;color:#eee;font-size:12px;line-height:1.5}
+      #productCameraModal{position:fixed;inset:0;z-index:20000;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(0,0,0,.88)}
+      #productCameraModal.pc-open{display:flex}
+      #productCameraModal .pc-dialog{width:min(100%,560px);padding:14px;border:1px solid #4b2228;border-radius:15px;background:#101010;color:#fff}
+      #productCameraModal video{display:block;width:100%;max-height:58vh;min-height:220px;object-fit:cover;border-radius:10px;background:#000}
+      #productCameraModal .pc-guide{margin:10px 0;color:#ddd;font-size:11px;line-height:1.5}
+      #productCameraModal .pc-modal-actions{display:flex;gap:8px;flex-wrap:wrap}
+      #productCameraModal .pc-modal-actions button{flex:1;min-width:110px;min-height:44px;border:1px solid #d5001c;border-radius:8px;background:#d5001c;color:#fff;font-weight:800}
+      #productCameraModal .pc-modal-actions .pc-cancel{background:#222;border-color:#555}
+      #productCameraCode{width:100%;margin:10px 0;padding:12px;border:1px solid #666;border-radius:8px;background:#fff;color:#111;font-size:19px;font-weight:800;letter-spacing:2px;text-align:center}
+      @media(max-width:520px){#productCameraTools{padding:12px}#productCameraTools .pc-actions button{flex:1}#productCameraModal{padding:8px}#productCameraModal .pc-dialog{padding:11px}}
+    `;
+    document.head.appendChild(style);
+  }
+  function stopCamera(){
+    if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;}
+    const video=$cam("productCameraVideo"); if(video) video.srcObject=null;
+  }
+  function setStatus(message){const el=$cam("productCameraStatus");if(el)el.textContent=message;}
+  function closeModal(){stopCamera();const modal=$cam("productCameraModal");if(modal)modal.classList.remove("pc-open");}
+  function searchCode(code){
+    const clean=String(code||"").replace(/[^0-9]/g,"").trim();
+    if(clean.length<6||clean.length>14){setStatus("Kod okunamadı. Ayakkabı üzerindeki ürün kodunu netleştirip tekrar deneyin.");return;}
+    const input=$cam("searchInput");
+    if(input)input.value=clean;
+    ["productCategoryFilter","productGenderFilter","productSizeFilter"].forEach(id=>{const e=$cam(id);if(e)e.value="";});
+    if(typeof window.searchProducts==="function")window.searchProducts(clean);
+    else if(typeof searchProducts==="function")searchProducts(clean);
+    setStatus("Okunan ürün kodu: "+clean+" · Ürün stoğu aranıyor.");
+    closeModal();
+  }
+  function loadTesseract(){
+    if(window.Tesseract)return Promise.resolve(window.Tesseract);
+    if(window.__pumaTesseractLoading)return window.__pumaTesseractLoading;
+    window.__pumaTesseractLoading=new Promise((resolve,reject)=>{
+      const s=document.createElement("script");
+      s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+      s.async=true;s.onload=()=>window.Tesseract?resolve(window.Tesseract):reject(new Error("OCR kütüphanesi yüklenemedi."));
+      s.onerror=()=>reject(new Error("OCR kütüphanesi indirilemedi. İnternet bağlantısını kontrol edin."));
+      document.head.appendChild(s);
+    });
+    return window.__pumaTesseractLoading;
+  }
+  async function recognizeImage(source){
+    if(busy)return;busy=true;
+    const capture=$cam("productCameraCapture"), status=$cam("productCameraStatus");
+    if(capture)capture.disabled=true;
+    if(status)status.textContent="Ürün kodu görüntüden okunuyor…";
+    try{
+      const T=await loadTesseract();
+      if(!ocrWorker)ocrWorker=await T.createWorker("eng");
+      const result=await ocrWorker.recognize(source,{});
+      const text=String(result.data&&result.data.text||"");
+      const matches=text.match(/(?<![0-9])[0-9][0-9\s.-]{5,14}[0-9](?![0-9])/g)||[];
+      const codes=matches.map(v=>v.replace(/\D/g,"")).filter(v=>v.length>=7&&v.length<=10);
+      const exact=codes.find(v=>v.length===8)||codes[0]||"";
+      const field=$cam("productCameraCode");if(field)field.value=exact;
+      if(exact){if(status)status.textContent="Kod algılandı. Doğruysa ÜRÜNÜ BUL'a dokunun; değilse kodu düzenleyin.";}
+      else if(status)status.textContent="Net bir ürün kodu seçilemedi. Görüntüyü yakınlaştırıp tekrar deneyin veya kodu elle yazın.";
+      const actions=$cam("productCameraConfirm");if(actions)actions.style.display=exact?"block":"none";
+    }catch(e){if(status)status.textContent="Kod okunamadı: "+(e.message||"Tekrar deneyin.");}
+    finally{busy=false;if(capture)capture.disabled=false;}
+  }
+  async function startCamera(){
+    const modal=$cam("productCameraModal"),video=$cam("productCameraVideo");
+    if(!modal||!video)return;
+    modal.classList.add("pc-open");
+    setStatus("Kamera izni bekleniyor…");
+    try{
+      if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error("Bu tarayıcı kamera erişimini desteklemiyor. Fotoğraf seçme seçeneğini kullanın.");
+      try{cameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}}});}
+      catch(firstError){cameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:true});}
+      video.setAttribute("playsinline","");video.setAttribute("webkit-playsinline","");video.muted=true;video.srcObject=cameraStream;
+      await video.play();
+      setStatus("Ayakkabı üzerindeki 8 haneli ürün kodunu kadrajın ortasına alın ve FOTOĞRAFI OKU'ya dokunun.");
+    }catch(e){
+      stopCamera();
+      setStatus(e.name==="NotAllowedError"?"Kamera izni verilmedi. Safari ayarlarından bu site için kameraya izin verin.":(e.message||"Kamera açılamadı."));
+    }
+  }
+  function captureFrame(){
+    const video=$cam("productCameraVideo");
+    if(!video||!video.videoWidth){setStatus("Kamera görüntüsü hazır değil. Birkaç saniye bekleyin.");return;}
+    const canvas=document.createElement("canvas");
+    const scale=Math.min(1,1800/video.videoWidth);
+    canvas.width=Math.round(video.videoWidth*scale);canvas.height=Math.round(video.videoHeight*scale);
+    const ctx=canvas.getContext("2d",{willReadFrequently:true});
+    ctx.drawImage(video,0,0,canvas.width,canvas.height);
+    stopCamera();
+    recognizeImage(canvas);
+  }
+  function pickPhoto(file){
+    if(!file)return;
+    const img=new Image();const url=URL.createObjectURL(file);
+    img.onload=()=>{recognizeImage(img).finally(()=>URL.revokeObjectURL(url));};
+    img.onerror=()=>{URL.revokeObjectURL(url);setStatus("Fotoğraf açılamadı.");};
+    img.src=url;
+  }
+  function mount(){
+    const area=$cam("productSearchArea"),input=$cam("searchInput");
+    if(!area||!input||$cam("productCameraTools"))return;
+    addCameraStyles();
+    const tools=document.createElement("section");tools.id="productCameraTools";
+    tools.innerHTML='<div class="pc-title">📷 KAMERA İLE ÜRÜN KODU TARA</div><div class="pc-help">Barkod gerekmez. Ayakkabının üzerinde yazan 31135311 gibi ürün kodunu kameraya gösterin.</div><div class="pc-actions"><button type="button" id="productCameraOpen">KAMERAYI AÇ</button><button type="button" class="pc-secondary" id="productCameraPhoto">FOTOĞRAF ÇEK / SEÇ</button></div><div id="productCameraStatus" role="status" aria-live="polite">Kamera ile kod okuyabilir veya ürün kodunu aşağıdaki arama alanına yazabilirsiniz.</div><input id="productCameraFile" type="file" accept="image/*" capture="environment" hidden>';
+    input.insertAdjacentElement("afterend",tools);
+    const modal=document.createElement("div");modal.id="productCameraModal";
+    modal.innerHTML='<div class="pc-dialog"><video id="productCameraVideo" autoplay muted playsinline webkit-playsinline></video><p class="pc-guide">Ürün kodunu net, iyi ışıkta ve kameraya paralel tutun. Barkod değil, basılı ürün kodu okunur.</p><input id="productCameraCode" type="text" inputmode="numeric" maxlength="14" placeholder="Örn. 31135311" aria-label="Okunan ürün kodu"><div class="pc-modal-actions"><button type="button" id="productCameraCapture">FOTOĞRAFI OKU</button><button type="button" id="productCameraConfirm" style="display:none">ÜRÜNÜ BUL</button><button type="button" class="pc-cancel" id="productCameraClose">KAPAT</button></div></div>';
+    document.body.appendChild(modal);
+    $cam("productCameraOpen").addEventListener("click",startCamera);
+    $cam("productCameraPhoto").addEventListener("click",()=>{$cam("productCameraFile").click();});
+    $cam("productCameraFile").addEventListener("change",e=>{const file=e.target.files&&e.target.files[0];if(file)pickPhoto(file);e.target.value="";});
+    $cam("productCameraCapture").addEventListener("click",captureFrame);
+    $cam("productCameraConfirm").addEventListener("click",()=>searchCode($cam("productCameraCode").value));
+    $cam("productCameraClose").addEventListener("click",closeModal);
+    modal.addEventListener("click",e=>{if(e.target===modal)closeModal();});
+    $cam("productCameraCode").addEventListener("keydown",e=>{if(e.key==="Enter")searchCode(e.target.value);});
+    document.addEventListener("visibilitychange",()=>{if(document.hidden)stopCamera();});
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount,{once:true});else mount();
+  window.addEventListener("pagehide",stopCamera);
+})();
