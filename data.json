@@ -2886,7 +2886,7 @@
     "productCode": "63673501",
     "productName": "T7 Track Jacket",
     "size": "M",
-    "stock": 2,
+    "stock": 1,
     "gender": "Erkek",
     "category": "TEKSTİL",
     "season": "AW26",
@@ -3139,7 +3139,7 @@
     "productCode": "63663301",
     "productName": "T7 Barrel Track Pants",
     "size": "M",
-    "stock": 2,
+    "stock": 1,
     "gender": "Kadın",
     "category": "TEKSTİL",
     "season": "AW26",
@@ -3419,17 +3419,6 @@
     "category": "TEKSTİL",
     "season": "AW26",
     "image": "https://fastspor.istecdn.com/File/Images/Product/7fdaa860-fd94-4639-a0b4-caa3d1e51622.png?f=jpeg&h=150"
-  },
-  {
-    "barcode": "4070033273883",
-    "productCode": "31349709",
-    "productName": "MaxStride Lite",
-    "size": "39",
-    "stock": 1,
-    "gender": "Unisex",
-    "category": "AYAKKABI",
-    "season": "AW26",
-    "image": "https://fastspor.istecdn.com/File/Images/Product/fa341084-3394-4d0d-bc98-d57ae8775ded.png?f=jpeg&h=150"
   },
   {
     "barcode": "4070033273906",
@@ -5570,7 +5559,7 @@
     "productCode": "78499101",
     "productName": "GSK Home Jersey Replica",
     "size": "L",
-    "stock": 19,
+    "stock": 18,
     "gender": "Erkek",
     "category": "TEKSTİL",
     "season": "AW26",
@@ -5702,7 +5691,7 @@
     "productCode": "78680507",
     "productName": "GSK Training Jersey",
     "size": "S",
-    "stock": 3,
+    "stock": 2,
     "gender": "Erkek",
     "category": "TEKSTİL",
     "season": "AW26",
@@ -6726,17 +6715,6 @@
     "productName": "GSK Training Jersey",
     "size": "S",
     "stock": 2,
-    "gender": "Erkek",
-    "category": "TEKSTİL",
-    "season": "AW26",
-    "image": "https://fastspor.istecdn.com/File/Images/Product/c04ea3d3-7f90-4d80-b661-258491940dc9.jpg?f=jpeg&h=150"
-  },
-  {
-    "barcode": "4070034272236",
-    "productCode": "78680501",
-    "productName": "GSK Training Jersey",
-    "size": "L",
-    "stock": 1,
     "gender": "Erkek",
     "category": "TEKSTİL",
     "season": "AW26",
@@ -11895,7 +11873,7 @@
     "productCode": "68837001",
     "productName": "Mono Jacket",
     "size": "L",
-    "stock": 2,
+    "stock": 1,
     "gender": "Erkek",
     "category": "TEKSTİL",
     "season": "AW26",
@@ -12885,7 +12863,7 @@
     "productCode": "09115321",
     "productName": "PUMA BUZZ Backpack",
     "size": "Standart",
-    "stock": 2,
+    "stock": 1,
     "gender": "Erkek",
     "category": "AKSESUAR",
     "season": "AW26",
@@ -12929,17 +12907,6 @@
     "productCode": "40291624",
     "productName": "RS Surge",
     "size": "44",
-    "stock": 1,
-    "gender": "Unisex",
-    "category": "AYAKKABI",
-    "season": "AW26",
-    "image": "https://fastspor.istecdn.com/File/Images/Product/87b54546-82b9-47f9-9bab-a59f44a58b2e.png?f=jpeg&h=150"
-  },
-  {
-    "barcode": "4070032574950",
-    "productCode": "40291624",
-    "productName": "RS Surge",
-    "size": "37",
     "stock": 1,
     "gender": "Unisex",
     "category": "AYAKKABI",
@@ -13028,6 +12995,17 @@
     "productCode": "40291625",
     "productName": "RS Surge",
     "size": "37",
+    "stock": 1,
+    "gender": "Unisex",
+    "category": "AYAKKABI",
+    "season": "AW26",
+    "image": "https://fastspor.istecdn.com/File/Images/Product/ccabca0a-49c1-4ffb-9f61-6548eba47711.png?f=jpeg&h=150"
+  },
+  {
+    "barcode": "4070032575155",
+    "productCode": "40291625",
+    "productName": "RS Surge",
+    "size": "38",
     "stock": 1,
     "gender": "Unisex",
     "category": "AYAKKABI",
@@ -13728,11 +13706,22 @@
     "image": "https://fastspor.istecdn.com/File/Images/Product/51a49a2a-7b53-4432-8a0d-cf87ededed31.png?f=jpeg&h=150"
   },
   {
+    "barcode": "4067983103896",
+    "productCode": "62958801",
+    "productName": "T7 ALWAYS ON Track Pants",
+    "size": "L",
+    "stock": 5,
+    "gender": "Erkek",
+    "category": "TEKSTİL",
+    "season": "AW26",
+    "image": "https://fastspor.istecdn.com/File/Images/Product/ec8037b1-ffd9-40ab-a83f-d29e7bbe3d09.png?f=jpeg&h=150"
+  },
+  {
     "barcode": "4067983103902",
     "productCode": "62958801",
     "productName": "T7 ALWAYS ON Track Pants",
     "size": "M",
-    "stock": 6,
+    "stock": 5,
     "gender": "Erkek",
     "category": "TEKSTİL",
     "season": "AW26",
@@ -14399,17 +14388,6 @@
     "image": "https://fastspor.istecdn.com/File/Images/Product/d3e81d62-c632-4205-8679-226f3caa76a9.jpeg?f=jpeg&h=150"
   },
   {
-    "barcode": "4067983845123",
-    "productCode": "40036803",
-    "productName": "Court Lally Skye",
-    "size": "37",
-    "stock": 1,
-    "gender": "Kadın",
-    "category": "AYAKKABI",
-    "season": "AW26",
-    "image": "https://fastspor.istecdn.com/File/Images/Product/1d1ade50-64da-4963-94b6-105fd7bfb7b9.png?f=jpeg&h=150"
-  },
-  {
     "barcode": "4065449324236",
     "productCode": "38584904W",
     "productName": "Carina 2.0",
@@ -14788,7 +14766,7 @@
     "productCode": "39978101",
     "productName": "Suede Classic",
     "size": "42",
-    "stock": 2,
+    "stock": 1,
     "gender": "Unisex",
     "category": "AYAKKABI",
     "season": "AW26",
@@ -15008,7 +14986,7 @@
     "productCode": "62958701",
     "productName": "T7 ALWAYS ON Track Jacket",
     "size": "S",
-    "stock": 2,
+    "stock": 1,
     "gender": "Erkek",
     "category": "TEKSTİL",
     "season": "AW26",
@@ -15030,7 +15008,7 @@
     "productCode": "62958701",
     "productName": "T7 ALWAYS ON Track Jacket",
     "size": "M",
-    "stock": 2,
+    "stock": 1,
     "gender": "Erkek",
     "category": "TEKSTİL",
     "season": "AW26",
@@ -15052,7 +15030,7 @@
     "productCode": "62958801",
     "productName": "T7 ALWAYS ON Track Pants",
     "size": "S",
-    "stock": 5,
+    "stock": 4,
     "gender": "Erkek",
     "category": "TEKSTİL",
     "season": "AW26",
@@ -15070,15 +15048,15 @@
     "image": "https://fastspor.istecdn.com/File/Images/Product/ec8037b1-ffd9-40ab-a83f-d29e7bbe3d09.png?f=jpeg&h=150"
   },
   {
-    "barcode": "4067983103896",
-    "productCode": "62958801",
-    "productName": "T7 ALWAYS ON Track Pants",
-    "size": "L",
-    "stock": 5,
-    "gender": "Erkek",
-    "category": "TEKSTİL",
+    "barcode": "4069156731684",
+    "productCode": "40251003",
+    "productName": "Park Luna SD",
+    "size": "37",
+    "stock": 1,
+    "gender": "Kadın",
+    "category": "AYAKKABI",
     "season": "AW26",
-    "image": "https://fastspor.istecdn.com/File/Images/Product/ec8037b1-ffd9-40ab-a83f-d29e7bbe3d09.png?f=jpeg&h=150"
+    "image": "https://fastspor.istecdn.com/File/Images/Product/c207bee3-9ba3-4806-92c4-852cf8a90c3b.png?f=jpeg&h=150"
   },
   {
     "barcode": "4069156731691",
@@ -15433,17 +15411,6 @@
     "image": "https://fastspor.istecdn.com/File/Images/Product/b0a8ccf7-b84e-45e2-8fdd-aac2fca5c910.jpg?f=jpeg&h=150"
   },
   {
-    "barcode": "4069156909083",
-    "productCode": "40263706",
-    "productName": "Carina Mia",
-    "size": "37",
-    "stock": 1,
-    "gender": "Kadın",
-    "category": "AYAKKABI",
-    "season": "AW26",
-    "image": "https://fastspor.istecdn.com/File/Images/Product/45ce3502-011e-4021-b58d-015fc5e67acc.jpg?f=jpeg&h=150"
-  },
-  {
     "barcode": "4069156909090",
     "productCode": "40263706",
     "productName": "Carina Mia",
@@ -15761,6 +15728,17 @@
     "category": "TEKSTİL",
     "season": "AW26",
     "image": "https://fastspor.istecdn.com/File/Images/Product/a8ae066b-e88f-4c3a-b58b-c68c132cbc46.png?f=jpeg&h=150"
+  },
+  {
+    "barcode": "4067983845123",
+    "productCode": "40036803",
+    "productName": "Court Lally Skye",
+    "size": "37",
+    "stock": 1,
+    "gender": "Kadın",
+    "category": "AYAKKABI",
+    "season": "AW26",
+    "image": "https://fastspor.istecdn.com/File/Images/Product/1d1ade50-64da-4963-94b6-105fd7bfb7b9.png?f=jpeg&h=150"
   },
   {
     "barcode": "4067983845130",
@@ -16445,28 +16423,6 @@
     "image": "https://fastspor.istecdn.com/File/Images/Product/a8bfd8d9-209b-42dd-8cc7-3b659eecc748.png?f=jpeg&h=150"
   },
   {
-    "barcode": "4069156731684",
-    "productCode": "40251003",
-    "productName": "Park Luna SD",
-    "size": "37",
-    "stock": 1,
-    "gender": "Kadın",
-    "category": "AYAKKABI",
-    "season": "AW26",
-    "image": "https://fastspor.istecdn.com/File/Images/Product/c207bee3-9ba3-4806-92c4-852cf8a90c3b.png?f=jpeg&h=150"
-  },
-  {
-    "barcode": "4070033022177",
-    "productCode": "31373701",
-    "productName": "Pounce Lite 2 PTX",
-    "size": "43",
-    "stock": 2,
-    "gender": "Erkek",
-    "category": "AYAKKABI",
-    "season": "AW26",
-    "image": "https://fastspor.istecdn.com/File/Images/Product/235fa292-756d-4a93-ad4b-7fea0f4e33ea.png?f=jpeg&h=150"
-  },
-  {
     "barcode": "4070033022238",
     "productCode": "31373701",
     "productName": "Pounce Lite 2 PTX",
@@ -17138,15 +17094,15 @@
     "image": "https://fastspor.istecdn.com/File/Images/Product/30d5e7bb-f8b8-4b9f-80ed-4e98b4dda2a2.png?f=jpeg&h=150"
   },
   {
-    "barcode": "4070032968186",
-    "productCode": "10918701",
-    "productName": "FUTURE 9 MATCH FG/AG Jr",
-    "size": "38,5",
+    "barcode": "4070033103708",
+    "productCode": "52759381",
+    "productName": "M CLOUDSPUN TEE",
+    "size": "XL",
     "stock": 1,
-    "gender": "Erkek Çocuk",
-    "category": "AYAKKABI",
+    "gender": "Erkek",
+    "category": "TEKSTİL",
     "season": "AW26",
-    "image": "https://fastspor.istecdn.com/File/Images/Product/e1b6f879-7c3e-4ea4-97ba-fbc61f9eacd6.png?f=jpeg&h=150"
+    "image": "https://fastspor.istecdn.com/File/Images/Product/30d5e7bb-f8b8-4b9f-80ed-4e98b4dda2a2.png?f=jpeg&h=150"
   },
   {
     "barcode": "4070032974422",
@@ -17373,17 +17329,6 @@
     "productCode": "10911503",
     "productName": "ULTRA NITRO 7 MATCH FG/AG",
     "size": "41",
-    "stock": 1,
-    "gender": "Erkek",
-    "category": "AYAKKABI",
-    "season": "AW26",
-    "image": "https://fastspor.istecdn.com/File/Images/Product/50328b32-81c9-43cd-b639-22253e2e2c8c.png?f=jpeg&h=150"
-  },
-  {
-    "barcode": "4070032981840",
-    "productCode": "10911503",
-    "productName": "ULTRA NITRO 7 MATCH FG/AG",
-    "size": "42,5",
     "stock": 1,
     "gender": "Erkek",
     "category": "AYAKKABI",
@@ -17831,15 +17776,15 @@
     "image": "https://fastspor.istecdn.com/File/Images/Product/235fa292-756d-4a93-ad4b-7fea0f4e33ea.png?f=jpeg&h=150"
   },
   {
-    "barcode": "4070033202661",
-    "productCode": "52592029",
-    "productName": "ESSENTIALS HEATHER CAT Tee",
-    "size": "M",
-    "stock": 10,
+    "barcode": "4070033022177",
+    "productCode": "31373701",
+    "productName": "Pounce Lite 2 PTX",
+    "size": "43",
+    "stock": 2,
     "gender": "Erkek",
-    "category": "TEKSTİL",
+    "category": "AYAKKABI",
     "season": "AW26",
-    "image": "https://fastspor.istecdn.com/File/Images/Product/3c3dda1c-7714-4165-ae70-c93730089869.png?f=jpeg&h=150"
+    "image": "https://fastspor.istecdn.com/File/Images/Product/235fa292-756d-4a93-ad4b-7fea0f4e33ea.png?f=jpeg&h=150"
   },
   {
     "barcode": "4070033203187",
@@ -18044,7 +17989,7 @@
     "productCode": "52590894",
     "productName": "M TAD ESS SOLID CAT TEE LC",
     "size": "L",
-    "stock": 7,
+    "stock": 6,
     "gender": "Erkek",
     "category": "TEKSTİL",
     "season": "AW26",
@@ -18165,7 +18110,7 @@
     "productCode": "52590895",
     "productName": "M TAD ESS SOLID CAT TEE LC",
     "size": "L",
-    "stock": 4,
+    "stock": 3,
     "gender": "Erkek",
     "category": "TEKSTİL",
     "season": "AW26",
@@ -18235,7 +18180,7 @@
     "gender": "Erkek",
     "category": "TEKSTİL",
     "season": "AW26",
-    "image": "https://fastspor.istecdn.com/File/Images/Product/b52cf617-c1db-4fcd-80ff-b5cb048ac562.png?f=jpeg&h=150"
+    "image": "https://imagizer.imageshack.com/img923/1631/23VhJL.jpg"
   },
   {
     "barcode": "4070033224526",
@@ -18246,7 +18191,7 @@
     "gender": "Erkek",
     "category": "TEKSTİL",
     "season": "AW26",
-    "image": "https://fastspor.istecdn.com/File/Images/Product/b52cf617-c1db-4fcd-80ff-b5cb048ac562.png?f=jpeg&h=150"
+    "image": "https://imagizer.imageshack.com/img923/1631/23VhJL.jpg"
   },
   {
     "barcode": "4070033224533",
@@ -18257,7 +18202,7 @@
     "gender": "Erkek",
     "category": "TEKSTİL",
     "season": "AW26",
-    "image": "https://fastspor.istecdn.com/File/Images/Product/b52cf617-c1db-4fcd-80ff-b5cb048ac562.png?f=jpeg&h=150"
+    "image": "https://imagizer.imageshack.com/img923/1631/23VhJL.jpg"
   },
   {
     "barcode": "4070033226094",
@@ -18513,15 +18458,15 @@
     "image": "https://fastspor.istecdn.com/File/Images/Product/fa341084-3394-4d0d-bc98-d57ae8775ded.png?f=jpeg&h=150"
   },
   {
-    "barcode": "4070033103708",
-    "productCode": "52759381",
-    "productName": "M CLOUDSPUN TEE",
-    "size": "XL",
+    "barcode": "4070033273883",
+    "productCode": "31349709",
+    "productName": "MaxStride Lite",
+    "size": "39",
     "stock": 1,
-    "gender": "Erkek",
-    "category": "TEKSTİL",
+    "gender": "Unisex",
+    "category": "AYAKKABI",
     "season": "AW26",
-    "image": "https://fastspor.istecdn.com/File/Images/Product/30d5e7bb-f8b8-4b9f-80ed-4e98b4dda2a2.png?f=jpeg&h=150"
+    "image": "https://fastspor.istecdn.com/File/Images/Product/fa341084-3394-4d0d-bc98-d57ae8775ded.png?f=jpeg&h=150"
   },
   {
     "barcode": "4070033103746",
@@ -19206,15 +19151,15 @@
     "image": "https://fastspor.istecdn.com/File/Images/Product/3c3dda1c-7714-4165-ae70-c93730089869.png?f=jpeg&h=150"
   },
   {
-    "barcode": "4070032602172",
-    "productCode": "40910802",
-    "productName": "Extos",
-    "size": "37",
-    "stock": 2,
-    "gender": "Unisex",
-    "category": "AYAKKABI",
+    "barcode": "4070033202661",
+    "productCode": "52592029",
+    "productName": "ESSENTIALS HEATHER CAT Tee",
+    "size": "M",
+    "stock": 10,
+    "gender": "Erkek",
+    "category": "TEKSTİL",
     "season": "AW26",
-    "image": "https://fastspor.istecdn.com/File/Images/Product/e32a4f69-2b28-483b-a4be-90a183bf1568.png?f=jpeg&h=150"
+    "image": "https://fastspor.istecdn.com/File/Images/Product/3c3dda1c-7714-4165-ae70-c93730089869.png?f=jpeg&h=150"
   },
   {
     "barcode": "4070032602196",
@@ -19888,15 +19833,15 @@
     "image": "https://fastspor.istecdn.com/File/Images/Product/9df8dfe5-6809-4006-8c2c-127f577a3072.png?f=jpeg&h=150"
   },
   {
-    "barcode": "4070032575155",
-    "productCode": "40291625",
-    "productName": "RS Surge",
+    "barcode": "4070032665597",
+    "productCode": "40855004",
+    "productName": "Puma Tacklette Wns",
     "size": "38",
     "stock": 1,
-    "gender": "Unisex",
+    "gender": "Kadın",
     "category": "AYAKKABI",
     "season": "AW26",
-    "image": "https://fastspor.istecdn.com/File/Images/Product/ccabca0a-49c1-4ffb-9f61-6548eba47711.png?f=jpeg&h=150"
+    "image": "https://fastspor.istecdn.com/File/Images/Product/9df8dfe5-6809-4006-8c2c-127f577a3072.png?f=jpeg&h=150"
   },
   {
     "barcode": "4070032578552",
@@ -20581,15 +20526,15 @@
     "image": "https://fastspor.istecdn.com/File/Images/Product/e32a4f69-2b28-483b-a4be-90a183bf1568.png?f=jpeg&h=150"
   },
   {
-    "barcode": "4070032758039",
-    "productCode": "40267324",
-    "productName": "BELLA DONNA SD",
-    "size": "38",
-    "stock": 6,
-    "gender": "Kadın",
+    "barcode": "4070032602172",
+    "productCode": "40910802",
+    "productName": "Extos",
+    "size": "37",
+    "stock": 2,
+    "gender": "Unisex",
     "category": "AYAKKABI",
     "season": "AW26",
-    "image": "https://fastspor.istecdn.com/File/Images/Product/2cd1a980-0729-4533-9953-2100e901a0c0.png?f=jpeg&h=150"
+    "image": "https://fastspor.istecdn.com/File/Images/Product/e32a4f69-2b28-483b-a4be-90a183bf1568.png?f=jpeg&h=150"
   },
   {
     "barcode": "4070032758046",
@@ -21263,15 +21208,15 @@
     "image": "https://fastspor.istecdn.com/File/Images/Product/e1b6f879-7c3e-4ea4-97ba-fbc61f9eacd6.png?f=jpeg&h=150"
   },
   {
-    "barcode": "4070032665597",
-    "productCode": "40855004",
-    "productName": "Puma Tacklette Wns",
-    "size": "38",
+    "barcode": "4070032968186",
+    "productCode": "10918701",
+    "productName": "FUTURE 9 MATCH FG/AG Jr",
+    "size": "38,5",
     "stock": 1,
-    "gender": "Kadın",
+    "gender": "Erkek Çocuk",
     "category": "AYAKKABI",
     "season": "AW26",
-    "image": "https://fastspor.istecdn.com/File/Images/Product/9df8dfe5-6809-4006-8c2c-127f577a3072.png?f=jpeg&h=150"
+    "image": "https://fastspor.istecdn.com/File/Images/Product/e1b6f879-7c3e-4ea4-97ba-fbc61f9eacd6.png?f=jpeg&h=150"
   },
   {
     "barcode": "4070032665665",
@@ -21487,7 +21432,7 @@
     "productCode": "09279201",
     "productName": "PUMA PHASE CLASS Backpack",
     "size": "Standart",
-    "stock": 2,
+    "stock": 1,
     "gender": "Erkek",
     "category": "AKSESUAR",
     "season": "AW26",
@@ -21542,7 +21487,7 @@
     "productCode": "40717901",
     "productName": "Profoam Galactic",
     "size": "42",
-    "stock": 9,
+    "stock": 8,
     "gender": "Erkek",
     "category": "AYAKKABI",
     "season": "AW26",
@@ -21950,6 +21895,17 @@
     "productName": "BELLA DONNA SD",
     "size": "37",
     "stock": 2,
+    "gender": "Kadın",
+    "category": "AYAKKABI",
+    "season": "AW26",
+    "image": "https://fastspor.istecdn.com/File/Images/Product/2cd1a980-0729-4533-9953-2100e901a0c0.png?f=jpeg&h=150"
+  },
+  {
+    "barcode": "4070032758039",
+    "productCode": "40267324",
+    "productName": "BELLA DONNA SD",
+    "size": "38",
+    "stock": 6,
     "gender": "Kadın",
     "category": "AYAKKABI",
     "season": "AW26",
