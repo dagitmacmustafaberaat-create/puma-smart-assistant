@@ -1236,13 +1236,14 @@ function updateVmProgress() {
       const field=$cam("productCameraCode");if(field)field.value=exact;
       if(exact){if(status)status.textContent="Kod algılandı. Doğruysa ÜRÜNÜ BUL'a dokunun; değilse kodu düzenleyin.";}
       else if(status)status.textContent="Net bir ürün kodu seçilemedi. Görüntüyü yakınlaştırıp tekrar deneyin veya kodu elle yazın.";
-      const actions=$cam("productCameraConfirm");if(actions)actions.style.display=exact?"block":"none";
+      const actions=$cam("productCameraConfirm");if(actions)actions.style.display="block";
     }catch(e){if(status)status.textContent="Kod okunamadı: "+(e.message||"Tekrar deneyin.");}
     finally{busy=false;if(capture)capture.disabled=false;}
   }
   async function startCamera(){
     const modal=$cam("productCameraModal"),video=$cam("productCameraVideo");
     if(!modal||!video)return;
+    const codeField=$cam("productCameraCode");if(codeField)codeField.value="";
     modal.classList.add("pc-open");
     setStatus("Kamera izni bekleniyor…");
     try{
@@ -1270,6 +1271,8 @@ function updateVmProgress() {
   }
   function pickPhoto(file){
     if(!file)return;
+    const modal=$cam("productCameraModal");if(modal)modal.classList.add("pc-open");
+    const codeField=$cam("productCameraCode");if(codeField)codeField.value="";
     const img=new Image();const url=URL.createObjectURL(file);
     img.onload=()=>{recognizeImage(img).finally(()=>URL.revokeObjectURL(url));};
     img.onerror=()=>{URL.revokeObjectURL(url);setStatus("Fotoğraf açılamadı.");};
