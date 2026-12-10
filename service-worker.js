@@ -1,4 +1,4 @@
-const CACHE_NAME = "buyaka-puma-app-v162-personnel-plain-kpi";
+const CACHE_NAME = "buyaka-puma-app-v163-annual-excel-refresh";
 const APP_SHELL = [
   "./",
   "./index.html",
