@@ -73,6 +73,8 @@
   }
   function cell(ws,r,c){return ws && ws[r-1] ? ws[r-1][c-1] : null;}
   function rowsFrom(sheet){return sheet.map(function(row){return row;});}
+  function findMonthRow(sheet,name){var wanted=String(name).trim().toLocaleUpperCase("tr-TR");for(var r=1;r<=sheet.length;r++){var value=cell(sheet,r,2);if(value!=null&&String(value).trim().toLocaleUpperCase("tr-TR")===wanted)return r;}return -1;}
+  function monthData(sheet,name){var r=findMonthRow(sheet,name);if(r<1)throw new Error("Excel sayfasında "+name+" satırı bulunamadı.");return {month:name,target:num(cell(sheet,r,4))||0,revenue:num(cell(sheet,r,5))||0,invoices:num(cell(sheet,r,6))||0,multiCount:num(cell(sheet,r,7))||0,units:num(cell(sheet,r,8))||0,visitors:num(cell(sheet,r,9))||0,upt:num(cell(sheet,r,13)),cr:num(cell(sheet,r,14)),atv:num(cell(sheet,r,15)),multis:num(cell(sheet,r,16))};}
   async function loadAnnual(){
     if(annualCache)return annualCache;
     if(!window.XLSX)throw new Error("Excel okuma kütüphanesi yüklenemedi.");
@@ -83,8 +85,8 @@
     function sheet(name){var actual=book.SheetNames.find(function(x){return x.trim().toLocaleUpperCase("tr-TR")===name.toLocaleUpperCase("tr-TR");});if(!actual)return null;return window.XLSX.utils.sheet_to_json(book.Sheets[actual],{header:1,defval:null,raw:true});}
     var y25=sheet("2025 YILLIK"),y26=sheet("2026 YILLIK");
     if(!y25||!y26)throw new Error("Excel içinde 2025 YILLIK veya 2026 YILLIK sayfası bulunamadı.");
-    var d25=monthNames.map(function(name,i){var r=10+i;return {month:name,target:num(cell(y25,r,4))||0,revenue:num(cell(y25,r,5))||0,invoices:num(cell(y25,r,6))||0,multiCount:num(cell(y25,r,7))||0,units:num(cell(y25,r,8))||0,visitors:num(cell(y25,r,9))||0,upt:num(cell(y25,r,13)),cr:num(cell(y25,r,14)),atv:num(cell(y25,r,15)),multis:num(cell(y25,r,16))};});
-    var d26=monthNames.map(function(name,i){var r=10+i;return {month:name,target:num(cell(y26,r,4))||0,revenue:num(cell(y26,r,5))||0,invoices:num(cell(y26,r,6))||0,multiCount:num(cell(y26,r,7))||0,units:num(cell(y26,r,8))||0,visitors:num(cell(y26,r,9))||0,upt:num(cell(y26,r,13)),cr:num(cell(y26,r,14)),atv:num(cell(y26,r,15)),multis:num(cell(y26,r,16))};});
+    var d25=monthNames.map(function(name){return monthData(y25,name);});
+    var d26=monthNames.map(function(name){return monthData(y26,name);});
     var div25=[["FTW",3,4],["APP",6,7],["ACC",9,10]].map(function(x){return {name:x[0],revenue:num(cell(y25,39,x[1]))||0,units:num(cell(y25,39,x[2]))||0};});
     var div26=[["FTW",3,4],["APP",6,7],["ACC",9,10]].map(function(x){return {name:x[0],revenue:num(cell(y26,39,x[1]))||0,units:num(cell(y26,39,x[2]))||0};});
     annualCache={y25:y25,y26:y26,months25:d25,months26:d26,div25:div25,div26:div26};
