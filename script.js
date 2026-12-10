@@ -1197,16 +1197,20 @@ function updateVmProgress() {
   }
   function setStatus(message){const el=$cam("productCameraStatus");if(el)el.textContent=message;}
   function closeModal(){stopCamera();const modal=$cam("productCameraModal");if(modal)modal.classList.remove("pc-open");}
-  function searchCode(code){
-    const clean=String(code||"").replace(/[^0-9]/g,"").trim();
-    if(clean.length<6||clean.length>14){setStatus("Kod okunamadı. Ayakkabı üzerindeki ürün kodunu netleştirip tekrar deneyin.");return;}
-    const input=$cam("searchInput");
-    if(input)input.value=clean;
-    ["productCategoryFilter","productGenderFilter","productSizeFilter"].forEach(id=>{const e=$cam(id);if(e)e.value="";});
-    if(typeof window.searchProducts==="function")window.searchProducts(clean);
-    else if(typeof searchProducts==="function")searchProducts(clean);
-    setStatus("Okunan ürün kodu: "+clean+" · Ürün stoğu aranıyor.");
-    closeModal();
+  async function searchCode(code){
+    const clean=String(code||'').replace(/[^0-9]/g,'').trim();
+    if(clean.length<6||clean.length>14){setStatus('Kod okunamadı. Ürün kodunu kontrol edip tekrar deneyin.');return;}
+    const input=$cam('searchInput'), results=$cam('results');
+    if(!input||!results){setStatus('Ürün arama alanı bulunamadı.');return;}
+    setStatus('Kod: '+clean+' · Stok verisi kontrol ediliyor…');
+    closeModal(); input.value=clean;
+    ['productCategoryFilter','productGenderFilter','productSizeFilter'].forEach(id=>{const e=$cam(id);if(e)e.value='';});
+    for(let i=0;i<80&&(!Array.isArray(products)||products.length===0);i++) await new Promise(resolve=>setTimeout(resolve,125));
+    if(!Array.isArray(products)||products.length===0){setStatus('Stok verisi yüklenemedi. Sayfayı yenileyip tekrar deneyin.');return;}
+    const exact=products.filter(item=>normalizeCode(getStokKodu(item))===normalizeCode(clean)&&getStok(item)>0);
+    if(exact.length){renderProducts(exact,results);setStatus(clean+' kodlu ürün bulundu.');}
+    else {searchProducts(clean);setStatus(clean+' kodu için stokta eşleşme aranıyor.');}
+    const area=$cam('productSearchArea');if(area)area.scrollIntoView({behavior:'smooth',block:'start'});
   }
   function loadTesseract(){
     if(window.Tesseract)return Promise.resolve(window.Tesseract);
@@ -1220,24 +1224,32 @@ function updateVmProgress() {
     });
     return window.__pumaTesseractLoading;
   }
+  async function getOcrWorker(){
+    if(ocrWorker)return ocrWorker;
+    const T=await loadTesseract();
+    ocrWorker=await T.createWorker('eng');
+    await ocrWorker.setParameters({tessedit_char_whitelist:'0123456789',tessedit_pageseg_mode:'11'});
+    return ocrWorker;
+  }
   async function recognizeImage(source){
     if(busy)return;busy=true;
-    const capture=$cam("productCameraCapture"), status=$cam("productCameraStatus");
-    if(capture)capture.disabled=true;
-    if(status)status.textContent="Ürün kodu görüntüden okunuyor…";
+    const capture=$cam('productCameraCapture'),status=$cam('productCameraStatus');
+    if(capture)capture.disabled=true;if(status)status.textContent='Kod taranıyor…';
     try{
-      const T=await loadTesseract();
-      if(!ocrWorker)ocrWorker=await T.createWorker("eng");
-      const result=await ocrWorker.recognize(source,{});
-      const text=String(result.data&&result.data.text||"");
-      const matches=text.match(/(?<![0-9])[0-9][0-9\s.-]{5,14}[0-9](?![0-9])/g)||[];
-      const codes=matches.map(v=>v.replace(/\D/g,"")).filter(v=>v.length>=7&&v.length<=10);
-      const exact=codes.find(v=>v.length===8)||codes[0]||"";
-      const field=$cam("productCameraCode");if(field)field.value=exact;
-      if(exact){if(status)status.textContent="Kod algılandı. Doğruysa ÜRÜNÜ BUL'a dokunun; değilse kodu düzenleyin.";}
-      else if(status)status.textContent="Net bir ürün kodu seçilemedi. Görüntüyü yakınlaştırıp tekrar deneyin veya kodu elle yazın.";
-      const actions=$cam("productCameraConfirm");if(actions)actions.style.display="block";
-    }catch(e){if(status)status.textContent="Kod okunamadı: "+(e.message||"Tekrar deneyin.");}
+      const worker=await getOcrWorker();let target=source;
+      if(source&&source.width&&source.height){
+        const w=source.width,h=source.height,sx=Math.round(w*.08),sy=Math.round(h*.20),sw=Math.round(w*.84),sh=Math.round(h*.60);
+        const canvas=document.createElement('canvas');canvas.width=sw*2;canvas.height=sh*2;
+        const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.filter='grayscale(1) contrast(1.7)';
+        ctx.drawImage(source,sx,sy,sw,sh,0,0,canvas.width,canvas.height);target=canvas;
+      }
+      const result=await worker.recognize(target);const raw=String(result.data&&result.data.text||'');
+      const codes=(raw.match(/[0-9]{6,12}/g)||[]).filter(v=>v.length>=7&&v.length<=10);
+      const exact=codes.find(v=>v.length===8)||codes.sort((x,y)=>y.length-x.length)[0]||'';
+      const field=$cam('productCameraCode');if(field)field.value=exact;
+      if(exact){if(status)status.textContent=exact+' kodu algılandı. Ürün aranıyor…';await searchCode(exact);}
+      else if(status)status.textContent='Kod seçilemedi. Kodu ortalayarak, daha yakından tekrar deneyin.';
+    }catch(e){if(status)status.textContent='Kod okunamadı: '+(e.message||'Tekrar deneyin.');}
     finally{busy=false;if(capture)capture.disabled=false;}
   }
   async function startCamera(){
@@ -1252,7 +1264,8 @@ function updateVmProgress() {
       catch(firstError){cameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:true});}
       video.setAttribute("playsinline","");video.setAttribute("webkit-playsinline","");video.muted=true;video.srcObject=cameraStream;
       await video.play();
-      setStatus("Ayakkabı üzerindeki 8 haneli ürün kodunu kadrajın ortasına alın ve FOTOĞRAFI OKU'ya dokunun.");
+      setStatus('Kod kameranın ortasındayken FOTOĞRAFI OKU’ya dokunun. Kod okununca ürün otomatik açılır.');
+      getOcrWorker().catch(err=>console.warn('OCR hazırlığı:',err));
     }catch(e){
       stopCamera();
       setStatus(e.name==="NotAllowedError"?"Kamera izni verilmedi. Safari ayarlarından bu site için kameraya izin verin.":(e.message||"Kamera açılamadı."));
