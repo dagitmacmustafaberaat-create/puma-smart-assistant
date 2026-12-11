@@ -1258,34 +1258,43 @@ function updateVmProgress() {
     modal.classList.add("pc-open");
     status("Kamera bağlantısı kuruluyor…");
     try{
-      if(!navigator.mediaDevices?.getUserMedia)throw new Error("Kamera erişimi için HTTPS bağlantısı gerekir.");
+      if(!window.isSecureContext)throw new Error("Apple cihazında kamera için uygulamayı HTTPS adresinden Safari ile açın.");
+      if(!navigator.mediaDevices||typeof navigator.mediaDevices.getUserMedia!=="function")throw new Error("Bu tarayıcı kamera erişimini desteklemiyor. Uygulamayı güncel Safari'de açın.");
+      // iPhone/iPad Safari için arka kamera tercihi; desteklenmeyen kısıtlar sırayla gevşetilir.
       const constraints=[
         {audio:false,video:{facingMode:{ideal:"environment"}}},
+        {audio:false,video:{facingMode:"environment"}},
         {audio:false,video:true}
       ];
       let lastError=null;
       for(const constraint of constraints){
         try{stream=await navigator.mediaDevices.getUserMedia(constraint);break;}
-        catch(error){lastError=error;}
+        catch(error){lastError=error;if(error?.name==="NotAllowedError"||error?.name==="SecurityError")break;}
       }
       if(!stream)throw lastError||new Error("Kamera açılamadı.");
       video.pause();
-      video.srcObject=null;
+      try{video.srcObject=null;}catch(error){}
       video.muted=true;
+      video.defaultMuted=true;
       video.autoplay=true;
       video.playsInline=true;
+      video.setAttribute("autoplay","");
+      video.setAttribute("muted","");
       video.setAttribute("playsinline","");
       video.setAttribute("webkit-playsinline","");
+      video.setAttribute("x-webkit-airplay","deny");
       video.style.cssText="display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;height:auto!important;min-height:240px!important;max-height:62vh!important;object-fit:contain!important;background:#111!important;";
-      video.srcObject=stream;
+      // iOS Safari bazen metadata olayını srcObject atanır atanmaz yayınlar;
+      // dinleyicileri önce kurarak ilk kare olayının kaçmasını önle.
       const videoReady=new Promise((resolve,reject)=>{
         let settled=false;
         const done=()=>{if(settled)return;settled=true;clearTimeout(timer);resolve();};
-        const timer=setTimeout(()=>{if(settled)return;settled=true;reject(new Error("Kamera açıldı ancak görüntü alınamadı. Tarayıcı kamera iznini kontrol edin."));},10000);
-        video.addEventListener("loadedmetadata",done,{once:true});
-        video.addEventListener("playing",done,{once:true});
+        const timer=setTimeout(()=>{if(settled)return;settled=true;reject(new Error("Kamera izni alındı fakat görüntü başlatılamadı. Safari'de sayfayı yenileyip yeniden deneyin."));},12000);
+        ["loadedmetadata","loadeddata","canplay","playing"].forEach(name=>video.addEventListener(name,done,{once:true}));
       });
-      await video.play();
+      video.srcObject=stream;
+      const playAttempt=video.play();
+      if(playAttempt&&typeof playAttempt.then==="function")await playAttempt;
       await videoReady;
       if(video.videoWidth===0){
         await new Promise((resolve,reject)=>{
@@ -1335,7 +1344,8 @@ function updateVmProgress() {
       scannerControls=controls;
     }catch(error){
       stop();
-      status(error.name==="NotAllowedError"?"Kamera izni verilmedi. Tarayıcı ayarlarından izin verin.":("Kamera hatası: "+(error.message||"Bilinmeyen hata")));
+      const cameraError=error?.name==="NotAllowedError"?"iPhone/iPad kamera izni reddedildi. Ayarlar > Safari > Kamera bölümünden İzin Ver'i seçin; ayrıca web sitesi ayarında Kamera > İzin Ver olduğundan emin olun.":error?.name==="NotFoundError"?"Cihazda kullanılabilir kamera bulunamadı.":error?.name==="NotReadableError"?"Kamera başka bir uygulama tarafından kullanılıyor. Diğer kamera uygulamalarını kapatıp yeniden deneyin.":error?.name==="OverconstrainedError"?"Arka kamera seçilemedi; cihazın varsayılan kamerası denenemedi.":error?.name==="SecurityError"?"Safari güvenlik ayarı kamera erişimini engelliyor. Uygulamayı doğrudan HTTPS adresinden Safari'de açın.":(error.message||"Bilinmeyen hata");
+      status("Kamera hatası: "+cameraError);
     }
   }
   function mount(){
