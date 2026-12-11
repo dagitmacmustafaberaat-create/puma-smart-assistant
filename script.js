@@ -1246,7 +1246,7 @@ function updateVmProgress() {
         ctx.drawImage(source,sx,sy,sw,sh,0,0,canvas.width,canvas.height);target=canvas;
       }
       const result=await worker.recognize(target);const raw=String(result.data&&result.data.text||'');
-      const candidates=(raw.match(/[0-9][0-9\\s.-]{5,14}[0-9]/g)||[]).map(v=>v.replace(/\\D/g,''));
+      const candidates=(raw.match(/[0-9][0-9\s.-]{5,14}[0-9]/g)||[]).map(v=>v.replace(/\D/g,''));
       const codes=[...new Set(candidates.filter(v=>v.length>=7&&v.length<=10))].sort((a,b)=>(b.length===8)-(a.length===8));
       const matched=codes.find(code=>Array.isArray(products)&&products.some(item=>normalizeCode(getStokKodu(item))===normalizeCode(code)&&getStok(item)>0));
       if(matched){
@@ -1261,7 +1261,8 @@ function updateVmProgress() {
   }
   async function scanContinuously(){
     const video=$cam('productCameraVideo');
-    while(scanning&&cameraStream&&video&&video.readyState>=2){
+    while(scanning&&cameraStream&&video){
+      if(video.readyState<2){await new Promise(resolve=>setTimeout(resolve,200));continue;}
       const found=await recognizeImage(video);
       if(found||!scanning)break;
       await new Promise(resolve=>setTimeout(resolve,450));
