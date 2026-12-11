@@ -1240,47 +1240,85 @@ function updateVmProgress() {
     const modal=$("productCameraModal"),video=$("productCameraVideo");
     if(!modal||!video)return;
     modal.classList.add("pc-open");
-    status("Arka kamera açılıyor…");
+    status("Kamera bağlantısı kuruluyor…");
     try{
       if(!navigator.mediaDevices?.getUserMedia)throw new Error("Kamera erişimi için HTTPS bağlantısı gerekir.");
-      // Kamera akışını doğrudan video elementine bağla; ZXing yalnızca görüntüyü tarasın.
-      // Bu, okuyucunun kendi video yönetiminin siyah önizleme oluşturmasını önler.
-      try{
-        stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}}});
-      }catch(firstError){
-        stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:"environment"}});
+      const constraints=[
+        {audio:false,video:{facingMode:{ideal:"environment"}}},
+        {audio:false,video:true}
+      ];
+      let lastError=null;
+      for(const constraint of constraints){
+        try{stream=await navigator.mediaDevices.getUserMedia(constraint);break;}
+        catch(error){lastError=error;}
       }
+      if(!stream)throw lastError||new Error("Kamera açılamadı.");
+      video.pause();
+      video.srcObject=null;
       video.muted=true;
       video.autoplay=true;
       video.playsInline=true;
       video.setAttribute("playsinline","");
       video.setAttribute("webkit-playsinline","");
+      video.style.cssText="display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;height:auto!important;min-height:240px!important;max-height:62vh!important;object-fit:contain!important;background:#111!important;";
       video.srcObject=stream;
+      await new Promise((resolve,reject)=>{
+        let settled=false;
+        const done=()=>{if(settled)return;settled=true;clearTimeout(timer);resolve();};
+        const timer=setTimeout(()=>{if(settled)return;settled=true;reject(new Error("Kamera açıldı ancak görüntü alınamadı. Tarayıcı kamera iznini kontrol edin."));},10000);
+        video.addEventListener("loadedmetadata",done,{once:true});
+        video.addEventListener("playing",done,{once:true});
+      });
       await video.play();
-      if(video.readyState<2){
+      if(video.videoWidth===0){
         await new Promise((resolve,reject)=>{
-          const timer=setTimeout(()=>reject(new Error("Kamera görüntüsü başlatılamadı. Lütfen tekrar deneyin.")),8000);
-          video.addEventListener("loadeddata",()=>{clearTimeout(timer);resolve();},{once:true});
+          const timer=setTimeout(()=>reject(new Error("Kameradan görüntü gelmiyor. Başka bir uygulama kamerayı kullanıyor olabilir.")),5000);
+          const check=()=>{if(video.videoWidth>0){clearTimeout(timer);resolve();}else requestAnimationFrame(check);};
+          check();
         });
       }
-      const track=stream.getVideoTracks()[0];
-      try{await track?.applyConstraints({advanced:[{focusMode:"continuous"}]});}catch(error){}
-      const zxing=await loadZXing();
       scanning=true;
-      status("Kamera görüntüsü hazır. Barkod kadrajın ortasında tutun…");
+      status("Kamera görüntüsü açık. Barkodu kadrajın ortasında tutun…");
+      if("BarcodeDetector" in window){
+        let detector;
+        try{detector=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e","code_128","code_39","itf"]});}
+        catch(error){detector=null;}
+        if(detector){
+          const detectLoop=async()=>{
+            if(!scanning||!stream)return;
+            try{
+              const found=await detector.detect(video);
+              if(found?.length){
+                const code=normalize(found[0].rawValue);
+                if(code){
+                  const matches=inventoryMatch(code);
+                  if(matches.length){await openProduct(code);return;}
+                  status(code+" okundu; stokta eşleşme yok. Taramaya devam ediliyor…");
+                }
+              }
+            }catch(error){}
+            if(scanning)setTimeout(detectLoop,180);
+          };
+          detectLoop();
+          return;
+        }
+      }
+      // Native tarayıcı yoksa ZXing görüntüyü okur; kamera akışına müdahale etmez.
+      status("Kamera açık. Barkod okuyucu yükleniyor…");
+      const ZX=await loadZXing();
+      if(!scanning)return;
       const controls=await reader.decodeFromVideoElement(video,(result,error)=>{
         if(!scanning||opening||!result)return;
         const code=normalize(result.getText?.());
         if(!code)return;
         const matches=inventoryMatch(code);
-        if(matches.length){openProduct(code);}
-        else status(code+" okundu ancak stok dosyasında eşleşme yok. Taramaya devam ediliyor…");
+        if(matches.length)openProduct(code);
+        else status(code+" okundu; stokta eşleşme yok. Taramaya devam ediliyor…");
       });
       scannerControls=controls;
-      if(!scanning)controls?.stop?.();
     }catch(error){
       stop();
-      status(error.name==="NotAllowedError"?"Kamera izni verilmedi. Tarayıcı ayarlarından kamera izni verin.":("Kamera hatası: "+(error.message||"Bilinmeyen hata")));
+      status(error.name==="NotAllowedError"?"Kamera izni verilmedi. Tarayıcı ayarlarından izin verin.":("Kamera hatası: "+(error.message||"Bilinmeyen hata")));
     }
   }
   function mount(){
