@@ -1159,213 +1159,155 @@ function updateVmProgress() {
 
 
 /* ======================================================
-   KAMERA İLE BARKOD + ÜRÜN KODU OKUMA · iOS / ANDROID
-   Barkod çözümleme ve basılı ürün kodu OCR birlikte çalışır.
+   CANLI BARKOD OKUMA · EAN / UPC / CODE128
+   Yalnızca barkod okuyucu kullanır; OCR/ürün kodu metin tanıma yoktur.
    ====================================================== */
-(function initProductCodeCamera(){
+(function initBarcodeScanner(){
   "use strict";
-  let cameraStream=null, ocrWorker=null, barcodeReader=null, barcodeDetector=null, barcodeLibraryPromise=null, busy=false, scanning=false;
-  const $cam=id=>document.getElementById(id);
-  function addCameraStyles(){
-    if($cam("productCameraStyles")) return;
-    const style=document.createElement("style"); style.id="productCameraStyles";
-    style.textContent=`
+  let stream=null, reader=null, detector=null, libraryPromise=null;
+  let scanning=false, busy=false, openedAt=0;
+  const $=id=>document.getElementById(id);
+  const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+
+  function styles(){
+    if($("barcodeScannerStyles"))return;
+    const s=document.createElement("style");s.id="barcodeScannerStyles";
+    s.textContent=`
       #productCameraTools{margin:0 0 16px;padding:15px;border:1px solid #5a1720;border-left:4px solid #d5001c;border-radius:12px;background:linear-gradient(135deg,#111,#1b090c);color:#fff}
       #productCameraTools .pc-title{font-size:13px;font-weight:900;letter-spacing:.6px;margin-bottom:6px}
       #productCameraTools .pc-help{font-size:11px;line-height:1.5;color:#c9c9c9;margin-bottom:12px}
-      #productCameraTools .pc-actions{display:flex;gap:9px;flex-wrap:wrap}
       #productCameraTools button{min-height:43px;padding:10px 14px;border:1px solid #d5001c;border-radius:9px;background:#d5001c;color:#fff;font-weight:800;font-size:12px;cursor:pointer}
-      #productCameraTools button.pc-secondary{background:#171717;border-color:#555}
-      #productCameraTools button:disabled{opacity:.55;cursor:wait}
       #productCameraStatus{margin-top:10px;color:#eee;font-size:12px;line-height:1.5}
-      #productCameraModal{position:fixed;inset:0;z-index:20000;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(0,0,0,.88)}
+      #productCameraModal{position:fixed;inset:0;z-index:20000;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(0,0,0,.9)}
       #productCameraModal.pc-open{display:flex}
       #productCameraModal .pc-dialog{width:min(100%,560px);padding:14px;border:1px solid #4b2228;border-radius:15px;background:#101010;color:#fff}
-      #productCameraModal video{display:block;width:100%;max-height:58vh;min-height:220px;object-fit:cover;border-radius:10px;background:#000}
-      #productCameraModal .pc-guide{margin:10px 0;color:#ddd;font-size:11px;line-height:1.5}
-      #productCameraModal .pc-modal-actions{display:flex;gap:8px;flex-wrap:wrap}
-      #productCameraModal .pc-modal-actions button{flex:1;min-width:110px;min-height:44px;border:1px solid #d5001c;border-radius:8px;background:#d5001c;color:#fff;font-weight:800}
-      #productCameraModal .pc-modal-actions .pc-cancel{background:#222;border-color:#555}
-      #productCameraCode{width:100%;margin:10px 0;padding:12px;border:1px solid #666;border-radius:8px;background:#fff;color:#111;font-size:19px;font-weight:800;letter-spacing:2px;text-align:center}
-      @media(max-width:520px){#productCameraTools{padding:12px}#productCameraTools .pc-actions button{flex:1}#productCameraModal{padding:8px}#productCameraModal .pc-dialog{padding:11px}}
+      #productCameraModal video{display:block;width:100%;max-height:62vh;min-height:230px;object-fit:cover;border-radius:10px;background:#000}
+      #productCameraModal .pc-guide{margin:12px 0;color:#ddd;font-size:12px;line-height:1.5;text-align:center}
+      #productCameraModal .pc-modal-actions button{width:100%;min-height:46px;border:1px solid #555;border-radius:8px;background:#222;color:#fff;font-weight:800}
+      @media(max-width:520px){#productCameraTools{padding:12px}#productCameraModal{padding:8px}#productCameraModal .pc-dialog{padding:11px}}
     `;
-    document.head.appendChild(style);
+    document.head.appendChild(s);
   }
-  function stopCamera(){
-    scanning=false;
-    if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;}
-    const video=$cam("productCameraVideo"); if(video) video.srcObject=null;
+  function status(message){const el=$("productCameraStatus");if(el)el.textContent=message;}
+  function stop(){
+    scanning=false;busy=false;
+    if(stream){stream.getTracks().forEach(track=>track.stop());stream=null;}
+    const video=$("productCameraVideo");if(video)video.srcObject=null;
+    if(reader&&typeof reader.reset==="function")reader.reset();
   }
-  function setStatus(message){const el=$cam("productCameraStatus");if(el)el.textContent=message;}
-  function closeModal(){stopCamera();const modal=$cam("productCameraModal");if(modal)modal.classList.remove("pc-open");}
-  async function searchCode(code){
-    const clean=String(code||'').replace(/[^0-9]/g,'').trim();
-    if(clean.length<6||clean.length>14){setStatus('Kod okunamadı. Ürün kodunu kontrol edip tekrar deneyin.');return;}
-    const input=$cam('searchInput'), results=$cam('results');
-    if(!input||!results){setStatus('Ürün arama alanı bulunamadı.');return;}
-    setStatus('Kod: '+clean+' · Stok verisi kontrol ediliyor…');
-    closeModal(); input.value=clean;
-    ['productCategoryFilter','productGenderFilter','productSizeFilter'].forEach(id=>{const e=$cam(id);if(e)e.value='';});
-    for(let i=0;i<80&&(!Array.isArray(products)||products.length===0);i++) await new Promise(resolve=>setTimeout(resolve,125));
-    if(!Array.isArray(products)||products.length===0){setStatus('Stok verisi yüklenemedi. Sayfayı yenileyip tekrar deneyin.');return;}
-    const exact=products.filter(item=>(normalizeCode(getStokKodu(item))===normalizeCode(clean)||normalizeCode(getBarkod(item))===normalizeCode(clean))&&getStok(item)>0);
-    if(exact.length){renderProducts(exact,results);setStatus(clean+' kodlu ürün bulundu.');}
-    else {searchProducts(clean);setStatus(clean+' kodu için stokta eşleşme aranıyor.');}
-    const area=$cam('productSearchArea');if(area)area.scrollIntoView({behavior:'smooth',block:'start'});
+  function close(){
+    stop();$("productCameraModal")?.classList.remove("pc-open");
   }
-  function loadTesseract(){
-    if(window.Tesseract)return Promise.resolve(window.Tesseract);
-    if(window.__pumaTesseractLoading)return window.__pumaTesseractLoading;
-    window.__pumaTesseractLoading=new Promise((resolve,reject)=>{
-      const s=document.createElement("script");
-      s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
-      s.async=true;s.onload=()=>window.Tesseract?resolve(window.Tesseract):reject(new Error("OCR kütüphanesi yüklenemedi."));
-      s.onerror=()=>reject(new Error("OCR kütüphanesi indirilemedi. İnternet bağlantısını kontrol edin."));
-      document.head.appendChild(s);
-    });
-    return window.__pumaTesseractLoading;
+  function normalize(value){return String(value||"").replace(/[^0-9]/g,"");}
+  function inventoryMatch(value){
+    const code=normalize(value);
+    if(!code||!Array.isArray(products))return [];
+    return products.filter(item=>normalize(getBarkod(item))===code&&getStok(item)>0);
   }
-  async function getOcrWorker(){
-    if(ocrWorker)return ocrWorker;
-    const T=await loadTesseract();
-    ocrWorker=await T.createWorker('eng');
-    await ocrWorker.setParameters({tessedit_char_whitelist:'0123456789',tessedit_pageseg_mode:'11'});
-    return ocrWorker;
+  async function openProduct(barcode){
+    const code=normalize(barcode), matches=inventoryMatch(code);
+    if(!matches.length)return false;
+    const input=$("searchInput"),results=$("results");
+    if(!input||!results){status("Ürün arama ekranı bulunamadı.");return false;}
+    status(code+" barkodu bulundu · Ürün açılıyor…");
+    close();
+    input.value=code;
+    ["productCategoryFilter","productGenderFilter","productSizeFilter"].forEach(id=>{const el=$(id);if(el)el.value="";});
+    renderProducts(matches,results);
+    status(code+" barkodlu ürün bulundu.");
+    $("productSearchArea")?.scrollIntoView({behavior:"smooth",block:"start"});
+    return true;
   }
-  async function loadZxingReader(){
-    if(barcodeReader)return barcodeReader;
-    if(!barcodeLibraryPromise){
-      barcodeLibraryPromise=new Promise((resolve,reject)=>{
-        const script=document.createElement('script');
-        script.src='https://unpkg.com/@zxing/browser@0.1.5/umd/index.min.js';
+  async function loadZXing(){
+    if(reader)return reader;
+    if(!libraryPromise){
+      libraryPromise=new Promise((resolve,reject)=>{
+        const script=document.createElement("script");
+        script.src="https://unpkg.com/@zxing/browser@0.1.5/umd/index.min.js";
         script.async=true;
-        script.onload=()=>window.ZXingBrowser?.BrowserMultiFormatReader?resolve(window.ZXingBrowser):reject(new Error('Barkod okuyucu yüklenemedi.'));
-        script.onerror=()=>reject(new Error('Barkod okuyucu indirilemedi.'));
+        script.onload=()=>window.ZXingBrowser?.BrowserMultiFormatReader?resolve(window.ZXingBrowser):reject(new Error("Barkod kütüphanesi başlatılamadı."));
+        script.onerror=()=>reject(new Error("Barkod kütüphanesi indirilemedi."));
         document.head.appendChild(script);
       });
     }
-    const ZX=await barcodeLibraryPromise;
-    barcodeReader=new ZX.BrowserMultiFormatReader();
-    return barcodeReader;
+    const ZX=await libraryPromise;
+    reader=new ZX.BrowserMultiFormatReader();
+    return reader;
   }
-  async function detectBarcode(video){
-    if(!video||video.readyState<2)return '';
+  async function readBarcode(video){
+    if(!video||video.readyState<2)return "";
+    if("BarcodeDetector" in window){
+      try{
+        if(!detector)detector=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e","code_128","code_39","itf"]});
+        const results=await detector.detect(video);
+        if(results?.length)return normalize(results[0].rawValue);
+      }catch(error){}
+    }
     try{
-      if('BarcodeDetector' in window){
-        if(!barcodeDetector)barcodeDetector=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf','qr_code']});
-        const hits=await barcodeDetector.detect(video);
-        if(hits&&hits.length)return String(hits[0].rawValue||'').replace(/[^0-9]/g,'');
-      }
-    }catch(e){}
-    try{
-      const reader=await loadZxingReader();
-      const result=await reader.decodeFromVideoElement(video);
-      return String(result?.getText?.()||'').replace(/[^0-9]/g,'');
-    }catch(e){return '';}
+      const zxing=await loadZXing();
+      const result=await zxing.decodeFromVideoElement(video);
+      return normalize(result?.getText?.());
+    }catch(error){return "";}
   }
-  function findInventoryMatch(value){
-    const code=normalizeCode(value);
-    if(!code||!Array.isArray(products))return null;
-    return products.find(item=>(normalizeCode(getBarkod(item))===code||normalizeCode(getStokKodu(item))===code)&&getStok(item)>0)||null;
-  }
-  async function recognizeImage(source){
-    if(busy||!source||(!source.videoWidth&&!source.width))return false;
-    busy=true;
-    const status=$cam('productCameraStatus');
-    try{
-      const worker=await getOcrWorker();let target=source;
-      const w=source.videoWidth||source.width,h=source.videoHeight||source.height;
-      if(w&&h){
-        const sx=Math.round(w*.08),sy=Math.round(h*.20),sw=Math.round(w*.84),sh=Math.round(h*.60);
-        const canvas=document.createElement('canvas');canvas.width=Math.min(1600,sw*2);canvas.height=Math.min(1000,sh*2);
-        const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.filter='grayscale(1) contrast(1.8)';
-        ctx.drawImage(source,sx,sy,sw,sh,0,0,canvas.width,canvas.height);target=canvas;
+  async function scanLoop(){
+    const video=$("productCameraVideo");
+    while(scanning&&stream&&video){
+      if(video.readyState<2){await sleep(150);continue;}
+      if(busy){await sleep(100);continue;}
+      busy=true;
+      let code="";
+      try{code=await readBarcode(video);}finally{busy=false;}
+      if(!scanning)break;
+      if(code){
+        const matches=inventoryMatch(code);
+        if(matches.length){await openProduct(code);break;}
+        status(code+" barkodu okundu; stok tablosunda eşleşme yok. Taramaya devam ediliyor…");
+      }else if(Date.now()-openedAt>3500){
+        status("Barkodu kameranın ortasına yaklaştırın. Otomatik barkod taraması sürüyor…");
       }
-      const result=await worker.recognize(target);const raw=String(result.data&&result.data.text||'');
-      const candidates=(raw.match(/[0-9][0-9\s.-]{5,14}[0-9]/g)||[]).map(v=>v.replace(/\D/g,''));
-      const codes=[...new Set(candidates.filter(v=>v.length>=7&&v.length<=10))].sort((a,b)=>(b.length===8)-(a.length===8));
-      const matched=codes.find(code=>findInventoryMatch(code));
-      if(matched){
-        if(status)status.textContent=matched+' ürün kodu algılandı · Ürün açılıyor…';
-        await searchCode(matched);
-        return true;
-      }
-      if(status)status.textContent='Ürün kodunu kameranın ortasına yaklaştırın. Otomatik taranıyor…';
-      return false;
-    }catch(e){if(status)status.textContent='Tarama sürüyor… '+(e.message||'');return false;}
-    finally{busy=false;}
-  }
-  async function scanContinuously(){
-    const video=$cam('productCameraVideo');
-    while(scanning&&cameraStream&&video){
-      if(video.readyState<2){await new Promise(resolve=>setTimeout(resolve,200));continue;}
-      const barcode=await detectBarcode(video);
-      const barcodeMatch=barcode&&findInventoryMatch(barcode);
-      if(barcodeMatch){
-        setStatus(barcode+' barkodu bulundu · Ürün açılıyor…');
-        await searchCode(barcode);
-        break;
-      }
-      const found=await recognizeImage(video);
-      if(found||!scanning)break;
-      await new Promise(resolve=>setTimeout(resolve,450));
+      await sleep(180);
     }
   }
-  async function startCamera(){
-    const modal=$cam("productCameraModal"),video=$cam("productCameraVideo");
+  async function start(){
+    const modal=$("productCameraModal"),video=$("productCameraVideo");
     if(!modal||!video)return;
-    const codeField=$cam("productCameraCode");if(codeField)codeField.value="";
-    modal.classList.add("pc-open");
-    setStatus("Kamera izni bekleniyor…");
+    modal.classList.add("pc-open");status("Kamera izni bekleniyor…");
     try{
-      if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error("Bu tarayıcı kamera erişimini desteklemiyor. Siteyi HTTPS üzerinden açın.");
-      try{cameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}}});}
-      catch(firstError){cameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:true});}
-      video.setAttribute("playsinline","");video.setAttribute("webkit-playsinline","");video.muted=true;video.srcObject=cameraStream;
+      if(!navigator.mediaDevices?.getUserMedia)throw new Error("Kamera erişimi için HTTPS bağlantısı gerekir.");
+      try{
+        stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}}});
+      }catch(error){
+        stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:"environment"}});
+      }
+      video.setAttribute("playsinline","");
+      video.setAttribute("webkit-playsinline","");
+      video.muted=true;video.srcObject=stream;
       await video.play();
-      setStatus('Kamera ürünü otomatik tarıyor. Ürün kodunu görüntünün ortasında tutun…');
-      scanning=true;
-      scanContinuously();
-    }catch(e){
-      stopCamera();
-      setStatus(e.name==="NotAllowedError"?"Kamera izni verilmedi. Safari ayarlarından bu site için kameraya izin verin.":(e.message||"Kamera açılamadı."));
+      const track=stream.getVideoTracks()[0];
+      try{await track.applyConstraints({advanced:[{focusMode:"continuous"}]});}catch(error){}
+      openedAt=Date.now();scanning=true;
+      status("Canlı barkod taraması başladı. EAN-13 / EAN-8 barkodunu kameraya gösterin…");
+      scanLoop();
+    }catch(error){
+      stop();
+      status(error.name==="NotAllowedError"?"Kamera izni verilmedi. Tarayıcı ayarlarından kamera izni verin.":(error.message||"Kamera açılamadı."));
     }
-  }
-  function captureFrame(){
-    const video=$cam("productCameraVideo");
-    if(!video||!video.videoWidth){setStatus("Kamera görüntüsü hazır değil. Birkaç saniye bekleyin.");return;}
-    const canvas=document.createElement("canvas");
-    const scale=Math.min(1,1800/video.videoWidth);
-    canvas.width=Math.round(video.videoWidth*scale);canvas.height=Math.round(video.videoHeight*scale);
-    const ctx=canvas.getContext("2d",{willReadFrequently:true});
-    ctx.drawImage(video,0,0,canvas.width,canvas.height);
-    stopCamera();
-    recognizeImage(canvas);
-  }
-  function pickPhoto(file){
-    if(!file)return;
-    const modal=$cam("productCameraModal");if(modal)modal.classList.add("pc-open");
-    const codeField=$cam("productCameraCode");if(codeField)codeField.value="";
-    const img=new Image();const url=URL.createObjectURL(file);
-    img.onload=()=>{recognizeImage(img).finally(()=>URL.revokeObjectURL(url));};
-    img.onerror=()=>{URL.revokeObjectURL(url);setStatus("Fotoğraf açılamadı.");};
-    img.src=url;
   }
   function mount(){
-    const area=$cam("productSearchArea"),input=$cam("searchInput");
-    if(!area||!input||$cam("productCameraTools"))return;
-    addCameraStyles();
-    const tools=document.createElement("section");tools.id="productCameraTools";
-    tools.innerHTML='<div class="pc-title">📷 OTOMATİK ÜRÜN KODU TARAMA</div><div class="pc-help">Barkodu veya ayakkabı üzerindeki ürün kodunu kameraya gösterin; stok tablosunda eşleşince ürün otomatik açılır.</div><div class="pc-actions"><button type="button" id="productCameraOpen">KAMERAYI AÇ</button></div><div id="productCameraStatus" role="status" aria-live="polite">Kamerayı açın; kod otomatik algılanacaktır.</div>';
-    input.insertAdjacentElement("afterend",tools);
+    const area=$("productSearchArea"),input=$("searchInput");
+    if(!area||!input||$("productCameraTools"))return;
+    styles();
+    const panel=document.createElement("section");panel.id="productCameraTools";
+    panel.innerHTML='<div class="pc-title">▦ CANLI BARKOD OKUTMA</div><div class="pc-help">Kamerayı açın ve ürünün barkodunu gösterin. Barkod stok tablosundaki Barkod alanıyla eşleştiğinde ürün ve beden stokları otomatik açılır.</div><button type="button" id="productCameraOpen">BARKOD OKUT</button><div id="productCameraStatus" role="status" aria-live="polite">Barkod okutmak için kamerayı açın.</div>';
+    input.insertAdjacentElement("afterend",panel);
     const modal=document.createElement("div");modal.id="productCameraModal";
-    modal.innerHTML='<div class="pc-dialog"><video id="productCameraVideo" autoplay muted playsinline webkit-playsinline></video><p class="pc-guide">Otomatik tarama açık. Barkodu veya ürün kodunu net ve iyi ışıkta kameraya gösterin. Stokta eşleşme bulunduğunda ürün otomatik açılır.</p><div class="pc-modal-actions"><button type="button" class="pc-cancel" id="productCameraClose">KAMERAYI KAPAT</button></div></div>';
+    modal.innerHTML='<div class="pc-dialog"><video id="productCameraVideo" autoplay muted playsinline webkit-playsinline></video><p class="pc-guide">Barkodu net, ışık yansımayacak şekilde kameranın ortasında tutun. Okunduğunda ürün otomatik açılır.</p><div class="pc-modal-actions"><button type="button" id="productCameraClose">KAMERAYI KAPAT</button></div></div>';
     document.body.appendChild(modal);
-    $cam("productCameraOpen").addEventListener("click",startCamera);
-    $cam("productCameraClose").addEventListener("click",closeModal);
-    modal.addEventListener("click",e=>{if(e.target===modal)closeModal();});
-    document.addEventListener("visibilitychange",()=>{if(document.hidden)stopCamera();});
+    $("productCameraOpen").addEventListener("click",start);
+    $("productCameraClose").addEventListener("click",close);
+    modal.addEventListener("click",event=>{if(event.target===modal)close();});
+    document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();});
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount,{once:true});else mount();
-  window.addEventListener("pagehide",stopCamera);
+  window.addEventListener("pagehide",stop);
 })();
