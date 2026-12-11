@@ -1262,7 +1262,7 @@ function updateVmProgress() {
       video.setAttribute("webkit-playsinline","");
       video.style.cssText="display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;height:auto!important;min-height:240px!important;max-height:62vh!important;object-fit:contain!important;background:#111!important;";
       video.srcObject=stream;
-      await new Promise((resolve,reject)=>{
+      const videoReady=new Promise((resolve,reject)=>{
         let settled=false;
         const done=()=>{if(settled)return;settled=true;clearTimeout(timer);resolve();};
         const timer=setTimeout(()=>{if(settled)return;settled=true;reject(new Error("Kamera açıldı ancak görüntü alınamadı. Tarayıcı kamera iznini kontrol edin."));},10000);
@@ -1270,6 +1270,7 @@ function updateVmProgress() {
         video.addEventListener("playing",done,{once:true});
       });
       await video.play();
+      await videoReady;
       if(video.videoWidth===0){
         await new Promise((resolve,reject)=>{
           const timer=setTimeout(()=>reject(new Error("Kameradan görüntü gelmiyor. Başka bir uygulama kamerayı kullanıyor olabilir.")),5000);
