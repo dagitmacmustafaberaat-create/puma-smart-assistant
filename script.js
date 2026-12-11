@@ -1240,15 +1240,35 @@ function updateVmProgress() {
     const modal=$("productCameraModal"),video=$("productCameraVideo");
     if(!modal||!video)return;
     modal.classList.add("pc-open");
-    status("Barkod okuyucu hazırlanıyor…");
+    status("Arka kamera açılıyor…");
     try{
       if(!navigator.mediaDevices?.getUserMedia)throw new Error("Kamera erişimi için HTTPS bağlantısı gerekir.");
+      // Kamera akışını doğrudan video elementine bağla; ZXing yalnızca görüntüyü tarasın.
+      // Bu, okuyucunun kendi video yönetiminin siyah önizleme oluşturmasını önler.
+      try{
+        stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}}});
+      }catch(firstError){
+        stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:"environment"}});
+      }
+      video.muted=true;
+      video.autoplay=true;
+      video.playsInline=true;
+      video.setAttribute("playsinline","");
+      video.setAttribute("webkit-playsinline","");
+      video.srcObject=stream;
+      await video.play();
+      if(video.readyState<2){
+        await new Promise((resolve,reject)=>{
+          const timer=setTimeout(()=>reject(new Error("Kamera görüntüsü başlatılamadı. Lütfen tekrar deneyin.")),8000);
+          video.addEventListener("loadeddata",()=>{clearTimeout(timer);resolve();},{once:true});
+        });
+      }
+      const track=stream.getVideoTracks()[0];
+      try{await track?.applyConstraints({advanced:[{focusMode:"continuous"}]});}catch(error){}
       const zxing=await loadZXing();
       scanning=true;
-      status("Kamera açılıyor…");
-      // Kamera akışını ZXing'in kendi sürekli okuyucusuna bırakıyoruz.
-      // decodeFromVideoDevice, decodeFromVideoElement'in aksine sürekli tarama yapar.
-      const controls=await reader.decodeFromVideoDevice(undefined,video,(result,error)=>{
+      status("Kamera görüntüsü hazır. Barkod kadrajın ortasında tutun…");
+      const controls=await reader.decodeFromVideoElement(video,(result,error)=>{
         if(!scanning||opening||!result)return;
         const code=normalize(result.getText?.());
         if(!code)return;
@@ -1258,10 +1278,9 @@ function updateVmProgress() {
       });
       scannerControls=controls;
       if(!scanning)controls?.stop?.();
-      else status("Canlı barkod taraması başladı. Barkodu kadrajın ortasında tutun…");
     }catch(error){
       stop();
-      status(error.name==="NotAllowedError"?"Kamera izni verilmedi. Tarayıcı ayarlarından kamera izni verin.":("Kamera/barkod okuyucu hatası: "+(error.message||"Bilinmeyen hata")));
+      status(error.name==="NotAllowedError"?"Kamera izni verilmedi. Tarayıcı ayarlarından kamera izni verin.":("Kamera hatası: "+(error.message||"Bilinmeyen hata")));
     }
   }
   function mount(){
