@@ -1164,7 +1164,7 @@ function updateVmProgress() {
    ====================================================== */
 (function initProductCodeCamera(){
   "use strict";
-  let cameraStream=null, ocrWorker=null, busy=false;
+  let cameraStream=null, ocrWorker=null, busy=false, scanning=false;
   const $cam=id=>document.getElementById(id);
   function addCameraStyles(){
     if($cam("productCameraStyles")) return;
@@ -1192,6 +1192,7 @@ function updateVmProgress() {
     document.head.appendChild(style);
   }
   function stopCamera(){
+    scanning=false;
     if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;}
     const video=$cam("productCameraVideo"); if(video) video.srcObject=null;
   }
@@ -1232,25 +1233,39 @@ function updateVmProgress() {
     return ocrWorker;
   }
   async function recognizeImage(source){
-    if(busy)return;busy=true;
-    const capture=$cam('productCameraCapture'),status=$cam('productCameraStatus');
-    if(capture)capture.disabled=true;if(status)status.textContent='Kod taranıyor…';
+    if(busy||!source||(!source.videoWidth&&!source.width))return false;
+    busy=true;
+    const status=$cam('productCameraStatus');
     try{
       const worker=await getOcrWorker();let target=source;
-      if(source&&source.width&&source.height){
-        const w=source.width,h=source.height,sx=Math.round(w*.08),sy=Math.round(h*.20),sw=Math.round(w*.84),sh=Math.round(h*.60);
-        const canvas=document.createElement('canvas');canvas.width=sw*2;canvas.height=sh*2;
-        const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.filter='grayscale(1) contrast(1.7)';
+      const w=source.videoWidth||source.width,h=source.videoHeight||source.height;
+      if(w&&h){
+        const sx=Math.round(w*.08),sy=Math.round(h*.20),sw=Math.round(w*.84),sh=Math.round(h*.60);
+        const canvas=document.createElement('canvas');canvas.width=Math.min(1600,sw*2);canvas.height=Math.min(1000,sh*2);
+        const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.filter='grayscale(1) contrast(1.8)';
         ctx.drawImage(source,sx,sy,sw,sh,0,0,canvas.width,canvas.height);target=canvas;
       }
       const result=await worker.recognize(target);const raw=String(result.data&&result.data.text||'');
-      const codes=(raw.match(/[0-9]{6,12}/g)||[]).filter(v=>v.length>=7&&v.length<=10);
-      const exact=codes.find(v=>v.length===8)||codes.sort((x,y)=>y.length-x.length)[0]||'';
-      const field=$cam('productCameraCode');if(field)field.value=exact;
-      if(exact){if(status)status.textContent=exact+' kodu algılandı. Ürün aranıyor…';await searchCode(exact);}
-      else if(status)status.textContent='Kod seçilemedi. Kodu ortalayarak, daha yakından tekrar deneyin.';
-    }catch(e){if(status)status.textContent='Kod okunamadı: '+(e.message||'Tekrar deneyin.');}
-    finally{busy=false;if(capture)capture.disabled=false;}
+      const candidates=(raw.match(/[0-9][0-9\\s.-]{5,14}[0-9]/g)||[]).map(v=>v.replace(/\\D/g,''));
+      const codes=[...new Set(candidates.filter(v=>v.length>=7&&v.length<=10))].sort((a,b)=>(b.length===8)-(a.length===8));
+      const matched=codes.find(code=>Array.isArray(products)&&products.some(item=>normalizeCode(getStokKodu(item))===normalizeCode(code)&&getStok(item)>0));
+      if(matched){
+        if(status)status.textContent=matched+' algılandı · Ürün açılıyor…';
+        await searchCode(matched);
+        return true;
+      }
+      if(status)status.textContent='Ürün kodunu kameranın ortasına yaklaştırın. Otomatik taranıyor…';
+      return false;
+    }catch(e){if(status)status.textContent='Tarama sürüyor… '+(e.message||'');return false;}
+    finally{busy=false;}
+  }
+  async function scanContinuously(){
+    const video=$cam('productCameraVideo');
+    while(scanning&&cameraStream&&video&&video.readyState>=2){
+      const found=await recognizeImage(video);
+      if(found||!scanning)break;
+      await new Promise(resolve=>setTimeout(resolve,450));
+    }
   }
   async function startCamera(){
     const modal=$cam("productCameraModal"),video=$cam("productCameraVideo");
@@ -1264,8 +1279,9 @@ function updateVmProgress() {
       catch(firstError){cameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:true});}
       video.setAttribute("playsinline","");video.setAttribute("webkit-playsinline","");video.muted=true;video.srcObject=cameraStream;
       await video.play();
-      setStatus('Kod kameranın ortasındayken FOTOĞRAFI OKU’ya dokunun. Kod okununca ürün otomatik açılır.');
-      getOcrWorker().catch(err=>console.warn('OCR hazırlığı:',err));
+      setStatus('Kamera ürünü otomatik tarıyor. Ürün kodunu görüntünün ortasında tutun…');
+      scanning=true;
+      getOcrWorker().then(()=>{if(scanning)scanContinuously();}).catch(err=>setStatus('Kamera taraması başlatılamadı: '+(err.message||err)));
     }catch(e){
       stopCamera();
       setStatus(e.name==="NotAllowedError"?"Kamera izni verilmedi. Safari ayarlarından bu site için kameraya izin verin.":(e.message||"Kamera açılamadı."));
@@ -1296,19 +1312,14 @@ function updateVmProgress() {
     if(!area||!input||$cam("productCameraTools"))return;
     addCameraStyles();
     const tools=document.createElement("section");tools.id="productCameraTools";
-    tools.innerHTML='<div class="pc-title">📷 KAMERA İLE ÜRÜN KODU TARA</div><div class="pc-help">Barkod gerekmez. Ayakkabının üzerinde yazan 31135311 gibi ürün kodunu kameraya gösterin.</div><div class="pc-actions"><button type="button" id="productCameraOpen">KAMERAYI AÇ</button><button type="button" class="pc-secondary" id="productCameraPhoto">FOTOĞRAF ÇEK / SEÇ</button></div><div id="productCameraStatus" role="status" aria-live="polite">Kamera ile kod okuyabilir veya ürün kodunu aşağıdaki arama alanına yazabilirsiniz.</div><input id="productCameraFile" type="file" accept="image/*" capture="environment" hidden>';
+    tools.innerHTML='<div class="pc-title">📷 OTOMATİK ÜRÜN KODU TARAMA</div><div class="pc-help">Barkod gerekmez. Ayakkabının üzerindeki ürün kodunu kameraya gösterin; stokta bulununca ürün otomatik açılır.</div><div class="pc-actions"><button type="button" id="productCameraOpen">KAMERAYI AÇ</button></div><div id="productCameraStatus" role="status" aria-live="polite">Kamerayı açın; kod otomatik algılanacaktır.</div>';
     input.insertAdjacentElement("afterend",tools);
     const modal=document.createElement("div");modal.id="productCameraModal";
-    modal.innerHTML='<div class="pc-dialog"><video id="productCameraVideo" autoplay muted playsinline webkit-playsinline></video><p class="pc-guide">Ürün kodunu net, iyi ışıkta ve kameraya paralel tutun. Barkod değil, basılı ürün kodu okunur.</p><input id="productCameraCode" type="text" inputmode="numeric" maxlength="14" placeholder="Örn. 31135311" aria-label="Okunan ürün kodu"><div class="pc-modal-actions"><button type="button" id="productCameraCapture">FOTOĞRAFI OKU</button><button type="button" id="productCameraConfirm" style="display:none">ÜRÜNÜ BUL</button><button type="button" class="pc-cancel" id="productCameraClose">KAPAT</button></div></div>';
+    modal.innerHTML='<div class="pc-dialog"><video id="productCameraVideo" autoplay muted playsinline webkit-playsinline></video><p class="pc-guide">Otomatik tarama açık. Ürün kodunu görüntünün ortasında, net ve iyi ışıkta tutun. Stokta eşleşme bulunduğunda ürün otomatik açılır.</p><div class="pc-modal-actions"><button type="button" class="pc-cancel" id="productCameraClose">KAMERAYI KAPAT</button></div></div>';
     document.body.appendChild(modal);
     $cam("productCameraOpen").addEventListener("click",startCamera);
-    $cam("productCameraPhoto").addEventListener("click",()=>{$cam("productCameraFile").click();});
-    $cam("productCameraFile").addEventListener("change",e=>{const file=e.target.files&&e.target.files[0];if(file)pickPhoto(file);e.target.value="";});
-    $cam("productCameraCapture").addEventListener("click",captureFrame);
-    $cam("productCameraConfirm").addEventListener("click",()=>searchCode($cam("productCameraCode").value));
     $cam("productCameraClose").addEventListener("click",closeModal);
     modal.addEventListener("click",e=>{if(e.target===modal)closeModal();});
-    $cam("productCameraCode").addEventListener("keydown",e=>{if(e.key==="Enter")searchCode(e.target.value);});
     document.addEventListener("visibilitychange",()=>{if(document.hidden)stopCamera();});
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount,{once:true});else mount();
