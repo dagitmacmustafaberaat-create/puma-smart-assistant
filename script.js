@@ -1159,12 +1159,12 @@ function updateVmProgress() {
 
 
 /* ======================================================
-   KAMERA İLE ÜRÜN KODU OKUMA · iOS SAFARI / ANDROID
-   Barkod değil, ayakkabı üzerindeki basılı 8 haneli ürün kodu.
+   KAMERA İLE BARKOD + ÜRÜN KODU OKUMA · iOS / ANDROID
+   Barkod çözümleme ve basılı ürün kodu OCR birlikte çalışır.
    ====================================================== */
 (function initProductCodeCamera(){
   "use strict";
-  let cameraStream=null, ocrWorker=null, busy=false, scanning=false;
+  let cameraStream=null, ocrWorker=null, barcodeReader=null, barcodeDetector=null, barcodeLibraryPromise=null, busy=false, scanning=false;
   const $cam=id=>document.getElementById(id);
   function addCameraStyles(){
     if($cam("productCameraStyles")) return;
@@ -1208,7 +1208,7 @@ function updateVmProgress() {
     ['productCategoryFilter','productGenderFilter','productSizeFilter'].forEach(id=>{const e=$cam(id);if(e)e.value='';});
     for(let i=0;i<80&&(!Array.isArray(products)||products.length===0);i++) await new Promise(resolve=>setTimeout(resolve,125));
     if(!Array.isArray(products)||products.length===0){setStatus('Stok verisi yüklenemedi. Sayfayı yenileyip tekrar deneyin.');return;}
-    const exact=products.filter(item=>normalizeCode(getStokKodu(item))===normalizeCode(clean)&&getStok(item)>0);
+    const exact=products.filter(item=>(normalizeCode(getStokKodu(item))===normalizeCode(clean)||normalizeCode(getBarkod(item))===normalizeCode(clean))&&getStok(item)>0);
     if(exact.length){renderProducts(exact,results);setStatus(clean+' kodlu ürün bulundu.');}
     else {searchProducts(clean);setStatus(clean+' kodu için stokta eşleşme aranıyor.');}
     const area=$cam('productSearchArea');if(area)area.scrollIntoView({behavior:'smooth',block:'start'});
@@ -1232,6 +1232,42 @@ function updateVmProgress() {
     await ocrWorker.setParameters({tessedit_char_whitelist:'0123456789',tessedit_pageseg_mode:'11'});
     return ocrWorker;
   }
+  async function loadZxingReader(){
+    if(barcodeReader)return barcodeReader;
+    if(!barcodeLibraryPromise){
+      barcodeLibraryPromise=new Promise((resolve,reject)=>{
+        const script=document.createElement('script');
+        script.src='https://unpkg.com/@zxing/browser@0.1.5/umd/index.min.js';
+        script.async=true;
+        script.onload=()=>window.ZXingBrowser?.BrowserMultiFormatReader?resolve(window.ZXingBrowser):reject(new Error('Barkod okuyucu yüklenemedi.'));
+        script.onerror=()=>reject(new Error('Barkod okuyucu indirilemedi.'));
+        document.head.appendChild(script);
+      });
+    }
+    const ZX=await barcodeLibraryPromise;
+    barcodeReader=new ZX.BrowserMultiFormatReader();
+    return barcodeReader;
+  }
+  async function detectBarcode(video){
+    if(!video||video.readyState<2)return '';
+    try{
+      if('BarcodeDetector' in window){
+        if(!barcodeDetector)barcodeDetector=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf','qr_code']});
+        const hits=await barcodeDetector.detect(video);
+        if(hits&&hits.length)return String(hits[0].rawValue||'').replace(/[^0-9]/g,'');
+      }
+    }catch(e){}
+    try{
+      const reader=await loadZxingReader();
+      const result=await reader.decodeFromVideoElement(video);
+      return String(result?.getText?.()||'').replace(/[^0-9]/g,'');
+    }catch(e){return '';}
+  }
+  function findInventoryMatch(value){
+    const code=normalizeCode(value);
+    if(!code||!Array.isArray(products))return null;
+    return products.find(item=>(normalizeCode(getBarkod(item))===code||normalizeCode(getStokKodu(item))===code)&&getStok(item)>0)||null;
+  }
   async function recognizeImage(source){
     if(busy||!source||(!source.videoWidth&&!source.width))return false;
     busy=true;
@@ -1248,9 +1284,9 @@ function updateVmProgress() {
       const result=await worker.recognize(target);const raw=String(result.data&&result.data.text||'');
       const candidates=(raw.match(/[0-9][0-9\s.-]{5,14}[0-9]/g)||[]).map(v=>v.replace(/\D/g,''));
       const codes=[...new Set(candidates.filter(v=>v.length>=7&&v.length<=10))].sort((a,b)=>(b.length===8)-(a.length===8));
-      const matched=codes.find(code=>Array.isArray(products)&&products.some(item=>normalizeCode(getStokKodu(item))===normalizeCode(code)&&getStok(item)>0));
+      const matched=codes.find(code=>findInventoryMatch(code));
       if(matched){
-        if(status)status.textContent=matched+' algılandı · Ürün açılıyor…';
+        if(status)status.textContent=matched+' ürün kodu algılandı · Ürün açılıyor…';
         await searchCode(matched);
         return true;
       }
@@ -1263,6 +1299,14 @@ function updateVmProgress() {
     const video=$cam('productCameraVideo');
     while(scanning&&cameraStream&&video){
       if(video.readyState<2){await new Promise(resolve=>setTimeout(resolve,200));continue;}
+      const barcode=await detectBarcode(video);
+      const barcodeMatch=barcode&&findInventoryMatch(barcode);
+      if(barcodeMatch){
+        if(statusEl()){} 
+        setStatus(barcode+' barkodu bulundu · Ürün açılıyor…');
+        await searchCode(barcode);
+        break;
+      }
       const found=await recognizeImage(video);
       if(found||!scanning)break;
       await new Promise(resolve=>setTimeout(resolve,450));
@@ -1313,10 +1357,10 @@ function updateVmProgress() {
     if(!area||!input||$cam("productCameraTools"))return;
     addCameraStyles();
     const tools=document.createElement("section");tools.id="productCameraTools";
-    tools.innerHTML='<div class="pc-title">📷 OTOMATİK ÜRÜN KODU TARAMA</div><div class="pc-help">Barkod gerekmez. Ayakkabının üzerindeki ürün kodunu kameraya gösterin; stokta bulununca ürün otomatik açılır.</div><div class="pc-actions"><button type="button" id="productCameraOpen">KAMERAYI AÇ</button></div><div id="productCameraStatus" role="status" aria-live="polite">Kamerayı açın; kod otomatik algılanacaktır.</div>';
+    tools.innerHTML='<div class="pc-title">📷 OTOMATİK ÜRÜN KODU TARAMA</div><div class="pc-help">Barkodu veya ayakkabı üzerindeki ürün kodunu kameraya gösterin; stok tablosunda eşleşince ürün otomatik açılır.</div><div class="pc-actions"><button type="button" id="productCameraOpen">KAMERAYI AÇ</button></div><div id="productCameraStatus" role="status" aria-live="polite">Kamerayı açın; kod otomatik algılanacaktır.</div>';
     input.insertAdjacentElement("afterend",tools);
     const modal=document.createElement("div");modal.id="productCameraModal";
-    modal.innerHTML='<div class="pc-dialog"><video id="productCameraVideo" autoplay muted playsinline webkit-playsinline></video><p class="pc-guide">Otomatik tarama açık. Ürün kodunu görüntünün ortasında, net ve iyi ışıkta tutun. Stokta eşleşme bulunduğunda ürün otomatik açılır.</p><div class="pc-modal-actions"><button type="button" class="pc-cancel" id="productCameraClose">KAMERAYI KAPAT</button></div></div>';
+    modal.innerHTML='<div class="pc-dialog"><video id="productCameraVideo" autoplay muted playsinline webkit-playsinline></video><p class="pc-guide">Otomatik tarama açık. Barkodu veya ürün kodunu net ve iyi ışıkta kameraya gösterin. Stokta eşleşme bulunduğunda ürün otomatik açılır.</p><div class="pc-modal-actions"><button type="button" class="pc-cancel" id="productCameraClose">KAMERAYI KAPAT</button></div></div>';
     document.body.appendChild(modal);
     $cam("productCameraOpen").addEventListener("click",startCamera);
     $cam("productCameraClose").addEventListener("click",closeModal);
