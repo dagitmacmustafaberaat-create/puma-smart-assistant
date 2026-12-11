@@ -1239,38 +1239,29 @@ function updateVmProgress() {
     if(scanning)return;
     const modal=$("productCameraModal"),video=$("productCameraVideo");
     if(!modal||!video)return;
-    modal.classList.add("pc-open");status("Kamera izni bekleniyor…");
+    modal.classList.add("pc-open");
+    status("Barkod okuyucu hazırlanıyor…");
     try{
       if(!navigator.mediaDevices?.getUserMedia)throw new Error("Kamera erişimi için HTTPS bağlantısı gerekir.");
-      try{
-        stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}}});
-      }catch(firstError){
-        stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:"environment"}});
-      }
-      video.setAttribute("playsinline","");
-      video.setAttribute("webkit-playsinline","");
-      video.muted=true;video.autoplay=true;video.srcObject=stream;
-      await video.play();
-      try{await stream.getVideoTracks()[0]?.applyConstraints({advanced:[{focusMode:"continuous"}]});}catch(error){}
-      status("Barkod okuyucu hazırlanıyor…");
       const zxing=await loadZXing();
       scanning=true;
-      status("Canlı tarama başladı. Barkodu kadrajın ortasında, net ve yakın tutun…");
-      const controlsPromise=zxing.BrowserMultiFormatReader ? reader.decodeFromVideoElement(video,(result,error)=>{
+      status("Kamera açılıyor…");
+      // Kamera akışını ZXing'in kendi sürekli okuyucusuna bırakıyoruz.
+      // decodeFromVideoDevice, decodeFromVideoElement'in aksine sürekli tarama yapar.
+      const controls=await reader.decodeFromVideoDevice(undefined,video,(result,error)=>{
         if(!scanning||opening||!result)return;
         const code=normalize(result.getText?.());
         if(!code)return;
         const matches=inventoryMatch(code);
         if(matches.length){openProduct(code);}
-        else status(code+" okundu ancak stok dosyasında eşleşme yok. Kamerayı açık tutup taramaya devam edin.");
-      }) : null;
-      if(!controlsPromise)throw new Error("Sürekli barkod tarayıcı başlatılamadı.");
-      Promise.resolve(controlsPromise).then(controls=>{scannerControls=controls;if(!scanning)controls?.stop?.();}).catch(error=>{
-        if(scanning)status("Tarama başlatılamadı: "+(error.message||"Bilinmeyen okuyucu hatası"));
+        else status(code+" okundu ancak stok dosyasında eşleşme yok. Taramaya devam ediliyor…");
       });
+      scannerControls=controls;
+      if(!scanning)controls?.stop?.();
+      else status("Canlı barkod taraması başladı. Barkodu kadrajın ortasında tutun…");
     }catch(error){
       stop();
-      status(error.name==="NotAllowedError"?"Kamera izni verilmedi. Tarayıcı ayarlarından kamera izni verin.":(error.message||"Kamera açılamadı."));
+      status(error.name==="NotAllowedError"?"Kamera izni verilmedi. Tarayıcı ayarlarından kamera izni verin.":("Kamera/barkod okuyucu hatası: "+(error.message||"Bilinmeyen hata")));
     }
   }
   function mount(){
