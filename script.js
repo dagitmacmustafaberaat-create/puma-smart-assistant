@@ -1302,7 +1302,6 @@ function updateVmProgress() {
       const barcode=await detectBarcode(video);
       const barcodeMatch=barcode&&findInventoryMatch(barcode);
       if(barcodeMatch){
-        if(statusEl()){} 
         setStatus(barcode+' barkodu bulundu · Ürün açılıyor…');
         await searchCode(barcode);
         break;
@@ -1319,14 +1318,14 @@ function updateVmProgress() {
     modal.classList.add("pc-open");
     setStatus("Kamera izni bekleniyor…");
     try{
-      if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error("Bu tarayıcı kamera erişimini desteklemiyor. Fotoğraf seçme seçeneğini kullanın.");
+      if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error("Bu tarayıcı kamera erişimini desteklemiyor. Siteyi HTTPS üzerinden açın.");
       try{cameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}}});}
       catch(firstError){cameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:true});}
       video.setAttribute("playsinline","");video.setAttribute("webkit-playsinline","");video.muted=true;video.srcObject=cameraStream;
       await video.play();
       setStatus('Kamera ürünü otomatik tarıyor. Ürün kodunu görüntünün ortasında tutun…');
       scanning=true;
-      getOcrWorker().then(()=>{if(scanning)scanContinuously();}).catch(err=>setStatus('Kamera taraması başlatılamadı: '+(err.message||err)));
+      scanContinuously();
     }catch(e){
       stopCamera();
       setStatus(e.name==="NotAllowedError"?"Kamera izni verilmedi. Safari ayarlarından bu site için kameraya izin verin.":(e.message||"Kamera açılamadı."));
