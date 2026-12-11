@@ -607,6 +607,7 @@ function renderProducts(list, container) {
                 cinsiyet: getCinsiyet(item) || "-",
                 sezon: getSezon(item) || "-",
                 gorsel: image || "",
+                totalStock: 0,
                 sizes: []
             };
         } else if (!grouped[key].gorsel && image) {
@@ -617,6 +618,7 @@ function renderProducts(list, container) {
             beden: getBeden(item) || "-",
             stok: getStok(item)
         });
+        grouped[key].totalStock += getStok(item);
     });
 
     let html = "";
@@ -672,6 +674,7 @@ function renderProducts(list, container) {
                 <div><strong>Kategori:</strong> ${escapeHTML(product.kategori)}</div>
                 <div><strong>Cinsiyet:</strong> ${escapeHTML(product.cinsiyet)}</div>
                 <div><strong>Sezon:</strong> ${escapeHTML(product.sezon)}</div>
+                <div><strong>TOPLAM RENK STOĞU:</strong> ${product.totalStock}</div>
                 <div class="size-title">BEDEN / STOK</div>
                 <div class="sizes">${sizeHTML}</div>
             </div>
@@ -1191,7 +1194,20 @@ function updateVmProgress() {
   function inventoryMatch(value){
     const code=normalize(value);
     if(!code||!Array.isArray(products))return [];
-    return products.filter(item=>normalize(getBarkod(item))===code&&getStok(item)>0);
+    // Önce okutulan barkodun tam kaydını bul; ardından aynı ürün koduna
+    // (renk varyantına) ait tüm beden kayıtlarını getir.
+    const scannedRecords=products.filter(item=>normalize(getBarkod(item))===code);
+    if(!scannedRecords.length)return [];
+    const productCodes=[...new Set(scannedRecords.map(item=>String(getStokKodu(item)||"").trim()).filter(Boolean))];
+    let matches=[];
+    if(productCodes.length){
+      const codeSet=new Set(productCodes.map(v=>v.toLocaleLowerCase("tr-TR")));
+      matches=products.filter(item=>codeSet.has(String(getStokKodu(item)||"").trim().toLocaleLowerCase("tr-TR")));
+    }else{
+      const names=[...new Set(scannedRecords.map(item=>getUrun(item).trim()).filter(Boolean))];
+      matches=products.filter(item=>names.includes(getUrun(item).trim()));
+    }
+    return matches.filter(item=>getStok(item)>0);
   }
   function stop(){
     scanning=false;opening=false;
