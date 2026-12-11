@@ -1170,7 +1170,7 @@ function updateVmProgress() {
   function styles(){
     if($("barcodeScannerStyles"))return;
     const s=document.createElement("style");s.id="barcodeScannerStyles";
-    s.textContent=\`
+    s.textContent=`
       #productCameraTools{margin:0 0 16px;padding:15px;border:1px solid #5a1720;border-left:4px solid #d5001c;border-radius:12px;background:linear-gradient(135deg,#111,#1b090c);color:#fff}
       #productCameraTools .pc-title{font-size:13px;font-weight:900;letter-spacing:.6px;margin-bottom:6px}
       #productCameraTools .pc-help{font-size:11px;line-height:1.5;color:#c9c9c9;margin-bottom:12px}
@@ -1183,7 +1183,7 @@ function updateVmProgress() {
       #productCameraModal .pc-guide{margin:12px 0;color:#ddd;font-size:12px;line-height:1.5;text-align:center}
       #productCameraModal .pc-modal-actions button{width:100%;min-height:46px;border:1px solid #555;border-radius:8px;background:#222;color:#fff;font-weight:800}
       @media(max-width:520px){#productCameraTools{padding:12px}#productCameraModal{padding:8px}#productCameraModal .pc-dialog{padding:11px}}
-    \`;
+    `;
     document.head.appendChild(s);
   }
   function status(message){const el=$("productCameraStatus");if(el)el.textContent=message;}
