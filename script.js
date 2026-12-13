@@ -1299,10 +1299,19 @@ function updateVmProgress() {
       video.srcObject=stream;
 
       const waitForRealFrame=(timeoutMs)=>new Promise((resolve,reject)=>{
-        const started=Date.now();
-        let frameCallbackId=null;
-        const finish=()=>{if(frameCallbackId!==null&&video.cancelVideoFrameCallback)video.cancelVideoFrameCallback(frameCallbackId);resolve();};
+        let frameCallbackId=null,settled=false;
+        const timer=setTimeout(()=>{
+          if(settled)return;settled=true;
+          if(frameCallbackId!==null&&video.cancelVideoFrameCallback)video.cancelVideoFrameCallback(frameCallbackId);
+          reject(new Error("Kamera izni alındı ancak iPhone video görüntüsü üretmedi. Safari sekmesini kapatıp yeniden açın."));
+        },timeoutMs);
+        const finish=()=>{
+          if(settled)return;settled=true;clearTimeout(timer);
+          if(frameCallbackId!==null&&video.cancelVideoFrameCallback)video.cancelVideoFrameCallback(frameCallbackId);
+          resolve();
+        };
         const check=()=>{
+          if(settled)return;
           const track=stream?.getVideoTracks?.()[0];
           if(video.videoWidth>0&&video.videoHeight>0&&video.readyState>=2&&track?.readyState==="live"){
             if(typeof video.requestVideoFrameCallback==="function"){
@@ -1310,10 +1319,6 @@ function updateVmProgress() {
               return;
             }
             finish();return;
-          }
-          if(Date.now()-started>=timeoutMs){
-            reject(new Error("Kamera izni alındı ancak iPhone video görüntüsü üretmedi. Safari sekmesini kapatıp yeniden açın."));
-            return;
           }
           requestAnimationFrame(check);
         };
