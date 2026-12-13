@@ -1241,14 +1241,37 @@ function updateVmProgress() {
   async function loadZXing(){
     if(reader)return reader;
     if(!libraryPromise){
-      libraryPromise=new Promise((resolve,reject)=>{
-        const script=document.createElement("script");
-        script.src="https://unpkg.com/@zxing/browser@0.1.5/umd/index.min.js";
-        script.async=true;
-        script.onload=()=>window.ZXingBrowser?.BrowserMultiFormatReader?resolve(window.ZXingBrowser):reject(new Error("Barkod okuyucu modülü yüklenemedi."));
-        script.onerror=()=>reject(new Error("Barkod okuyucu indirilemedi. İnternet/CDN bağlantısını kontrol edin."));
-        document.head.appendChild(script);
-      });
+      libraryPromise=(async()=>{
+        const sources=[
+          "https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/umd/zxing-browser.min.js",
+          "https://unpkg.com/@zxing/browser@0.1.5/umd/zxing-browser.min.js"
+        ];
+        let lastError;
+        for(const src of sources){
+          try{
+            await new Promise((resolve,reject)=>{
+              const script=document.createElement("script");
+              let settled=false;
+              const finish=(error)=>{
+                if(settled)return;
+                settled=true;
+                clearTimeout(timer);
+                if(error){script.remove();reject(error);}
+                else if(window.ZXingBrowser?.BrowserMultiFormatReader)resolve();
+                else{script.remove();reject(new Error("Barkod okuyucu modülü yüklenemedi."));}
+              };
+              const timer=setTimeout(()=>finish(new Error("Barkod okuyucu zaman aşımına uğradı.")),12000);
+              script.async=true;
+              script.src=src;
+              script.onload=()=>finish();
+              script.onerror=()=>finish(new Error("Kaynak yüklenemedi: "+src));
+              document.head.appendChild(script);
+            });
+            return window.ZXingBrowser;
+          }catch(error){lastError=error;}
+        }
+        throw new Error("Barkod okuyucu iki kaynaktan da yüklenemedi. Son hata: "+(lastError?.message||"bağlantı hatası"));
+      })().catch(error=>{libraryPromise=null;throw error;});
     }
     const ZX=await libraryPromise;
     reader=new ZX.BrowserMultiFormatReader();
