@@ -1193,11 +1193,21 @@ function updateVmProgress() {
     const el=$("productCameraStatus");if(el)el.textContent=message;
     const modalEl=$("productCameraModalStatus");if(modalEl)modalEl.textContent=message;
   }
-  function normalize(value){return String(value||"").replace(/[^0-9]/g,"");}
-  function inventoryMatch(value){
+  function normalize(value){return String(value??"").trim().replace(/[^0-9]/g,"");}
+  function barcodeKeys(value){
     const code=normalize(value);
-    if(!code||!Array.isArray(products))return [];
-    const scanned=products.filter(item=>normalize(getBarkod(item))===code);
+    if(!code)return [];
+    // UPC-A 12 haneli barkodlar, Excel'deki EAN-13 kaydının başındaki 0 olmadan gelebilir.
+    const keys=[code];
+    if(code.length===12)keys.push("0"+code);
+    if(code.length===13&&code.startsWith("0"))keys.push(code.slice(1));
+    return [...new Set(keys)];
+  }
+  function inventoryMatch(value){
+    const keys=barcodeKeys(value);
+    if(!keys.length||!Array.isArray(products)||!products.length)return [];
+    const keySet=new Set(keys);
+    const scanned=products.filter(item=>keySet.has(normalize(getBarkod(item))));
     if(!scanned.length)return [];
     const codes=[...new Set(scanned.map(item=>String(getStokKodu(item)||"").trim()).filter(Boolean))];
     let matches=[];
