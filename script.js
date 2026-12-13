@@ -1315,13 +1315,6 @@ function updateVmProgress() {
       if(video.videoWidth===0)throw new Error("Kamera görüntüsü başlatılamadı.");
       scanning=true;starting=false;
       status("Kamera açık · Barkodu kadrajın ortasına tutun.");
-      const formats=[
-        ZX.BarcodeFormat.EAN_13,ZX.BarcodeFormat.EAN_8,ZX.BarcodeFormat.UPC_A,
-        ZX.BarcodeFormat.UPC_E,ZX.BarcodeFormat.CODE_128,ZX.BarcodeFormat.CODE_39,
-        ZX.BarcodeFormat.ITF
-      ].filter(Boolean);
-      try{reader=new ZX.BrowserMultiFormatReader(new ZX.DecodeHintType?new Map():undefined);}
-      catch(e){}
       // decodeFromVideoElement, açılmış MediaStream'i yeniden istemeden kullanır.
       scannerControls=await reader.decodeFromVideoElement(video,(result,err)=>{
         if(!scanning||opening||!result)return;
