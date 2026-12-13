@@ -1366,43 +1366,50 @@ function updateVmProgress() {
       }
       scanning=true;
       status("Kamera görüntüsü açık. Barkodu kadrajın ortasında tutun…");
+      let nativeDetector=null;
       if("BarcodeDetector" in window){
-        let detector;
-        try{detector=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e","code_128","code_39","itf"]});}
-        catch(error){detector=null;}
-        if(detector){
-          const detectLoop=async()=>{
-            if(!scanning||!stream)return;
-            try{
-              const found=await detector.detect(video);
-              if(found?.length){
-                const code=normalize(found[0].rawValue);
-                if(code){
-                  const matches=inventoryMatch(code);
-                  if(matches.length){await openProduct(code);return;}
-                  status(code+" okundu; stokta eşleşme yok. Taramaya devam ediliyor…");
-                }
-              }
-            }catch(error){}
-            if(scanning)setTimeout(detectLoop,180);
-          };
-          detectLoop();
-          return;
-        }
+        try{nativeDetector=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e","code_128","code_39","itf"]});}
+        catch(error){nativeDetector=null;}
       }
-      // Native tarayıcı yoksa ZXing görüntüyü okur; kamera akışına müdahale etmez.
-      status("Kamera açık. Barkod okuyucu yükleniyor…");
-      const ZX=await loadZXing();
-      if(!scanning)return;
-      const controls=await reader.decodeFromVideoElement(video,(result,error)=>{
-        if(!scanning||opening||!result)return;
-        const code=normalize(result.getText?.());
+      let decoderStarted=false;
+      const handleDecodedCode=async(rawValue)=>{
+        if(!scanning||opening)return;
+        const code=normalize(rawValue);
         if(!code)return;
         const matches=inventoryMatch(code);
-        if(matches.length)openProduct(code);
-        else status(code+" okundu; stokta eşleşme yok. Taramaya devam ediliyor…");
-      });
-      scannerControls=controls;
+        if(matches.length){await openProduct(code);return;}
+        status("Barkod algılandı: "+code+" · Yüklü stokta eşleşme bulunamadı. Okumaya devam ediliyor…");
+      };
+      const startZXingFallback=async()=>{
+        if(decoderStarted||!scanning)return;
+        decoderStarted=true;
+        status("Alternatif barkod okuyucu devreye giriyor…");
+        const ZX=await loadZXing();
+        if(!scanning)return;
+        const controls=await reader.decodeFromVideoElement(video,(result,error)=>{
+          if(!scanning||opening||!result)return;
+          handleDecodedCode(result.getText?.());
+        });
+        scannerControls=controls;
+        status("Barkod okuyucu aktif. Barkodu kameraya yaklaştırın…");
+      };
+      if(nativeDetector){
+        const detectLoop=async()=>{
+          if(!scanning||!stream||decoderStarted)return;
+          try{
+            const found=await nativeDetector.detect(video);
+            if(found?.length)await handleDecodedCode(found[0].rawValue);
+          }catch(error){}
+          if(scanning&&!decoderStarted)setTimeout(detectLoop,160);
+        };
+        detectLoop();
+        // iOS'un yerleşik BarcodeDetector'ı sessizce sonuç üretmezse ZXing'e geç.
+        setTimeout(()=>startZXingFallback().catch(error=>{
+          if(scanning)status("Barkod okuyucu başlatılamadı: "+(error?.message||"Bilinmeyen hata"));
+        }),2500);
+      }else{
+        await startZXingFallback();
+      }
     }catch(error){
       stop();
       const cameraError=error?.name==="NotAllowedError"?"iPhone/iPad kamera izni reddedildi. Ayarlar > Safari > Kamera bölümünden İzin Ver'i seçin; ayrıca web sitesi ayarında Kamera > İzin Ver olduğundan emin olun.":error?.name==="NotFoundError"?"Cihazda kullanılabilir kamera bulunamadı.":error?.name==="NotReadableError"?"Kamera başka bir uygulama tarafından kullanılıyor. Diğer kamera uygulamalarını kapatıp yeniden deneyin.":error?.name==="OverconstrainedError"?"Arka kamera seçilemedi; cihazın varsayılan kamerası denenemedi.":error?.name==="SecurityError"?"Safari güvenlik ayarı kamera erişimini engelliyor. Uygulamayı doğrudan HTTPS adresinden Safari'de açın.":(error.message||"Bilinmeyen hata");
