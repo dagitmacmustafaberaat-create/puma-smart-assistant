@@ -203,7 +203,7 @@ async function loadProducts() {
         products = data;
 
         try {
-            const locationResponse = await fetch("./shoe-shelf-locations.json?v=20261213-1", { cache: "no-store" });
+            const locationResponse = await fetch("./shoe-shelf-locations.json?v=20261213-2", { cache: "no-store" });
             if (locationResponse.ok) shoeShelfLocations = await locationResponse.json();
             else console.warn("Raf lokasyon dosyası yüklenemedi:", locationResponse.status);
         } catch (locationError) {
