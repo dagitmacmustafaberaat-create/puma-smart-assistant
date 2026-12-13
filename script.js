@@ -131,9 +131,9 @@ function getRafLokasyon(item) {
     const code = getStokKodu(item).replace(/\D/g, "");
     const season = getSezon(item).trim().toUpperCase();
     const record = shoeShelfLocations[code];
-    if (!record) return "-";
-    if (record[0] && season && record[0].toUpperCase() !== season) return "-";
-    return record[1] || "-";
+    if (!record) return "";
+    if (record[0] && season && record[0].toUpperCase() !== season) return "";
+    return record[1] || "";
 }
 
 // ======================================================
@@ -694,7 +694,7 @@ function renderProducts(list, container) {
                 <div><strong>Kategori:</strong> ${escapeHTML(product.kategori)}</div>
                 <div><strong>Cinsiyet:</strong> ${escapeHTML(product.cinsiyet)}</div>
                 <div><strong>Sezon:</strong> ${escapeHTML(product.sezon)}</div>
-                <div><strong>Raf Lokasyon No:</strong> ${escapeHTML(product.rafLokasyonNo)}</div>
+                ${product.rafLokasyonNo ? `<div><strong>Raf Lokasyon No:</strong> ${escapeHTML(product.rafLokasyonNo)}</div>` : ""}
                 <div><strong>TOPLAM RENK STOĞU:</strong> ${product.totalStock}</div>
                 <div class="size-title">BEDEN / STOK</div>
                 <div class="sizes">${sizeHTML}</div>
