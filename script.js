@@ -1,4 +1,5 @@
 let products = [];
+let shoeShelfLocations = {};
 
 // ======================================================
 // SUPABASE AYARLARI
@@ -126,6 +127,15 @@ function getSezon(item) {
     ).trim();
 }
 
+function getRafLokasyon(item) {
+    const code = getStokKodu(item).replace(/\\D/g, "");
+    const season = getSezon(item).trim().toUpperCase();
+    const record = shoeShelfLocations[code];
+    if (!record) return "-";
+    if (record[0] && season && record[0].toUpperCase() !== season) return "-";
+    return record[1] || "-";
+}
+
 // ======================================================
 // GÖRSEL
 // ======================================================
@@ -191,6 +201,15 @@ async function loadProducts() {
         }
 
         products = data;
+
+        try {
+            const locationResponse = await fetch("./shoe-shelf-locations.json?v=20261213-1", { cache: "no-store" });
+            if (locationResponse.ok) shoeShelfLocations = await locationResponse.json();
+            else console.warn("Raf lokasyon dosyası yüklenemedi:", locationResponse.status);
+        } catch (locationError) {
+            console.warn("Raf lokasyonları yüklenemedi:", locationError);
+            shoeShelfLocations = {};
+        }
 
         console.log("====================================");
         console.log("PUMA SMART ASSISTANT");
@@ -606,6 +625,7 @@ function renderProducts(list, container) {
                 kategori: getKategori(item) || "-",
                 cinsiyet: getCinsiyet(item) || "-",
                 sezon: getSezon(item) || "-",
+                rafLokasyonNo: getRafLokasyon(item),
                 gorsel: image || "",
                 totalStock: 0,
                 sizes: []
@@ -674,6 +694,7 @@ function renderProducts(list, container) {
                 <div><strong>Kategori:</strong> ${escapeHTML(product.kategori)}</div>
                 <div><strong>Cinsiyet:</strong> ${escapeHTML(product.cinsiyet)}</div>
                 <div><strong>Sezon:</strong> ${escapeHTML(product.sezon)}</div>
+                <div><strong>Raf Lokasyon No:</strong> ${escapeHTML(product.rafLokasyonNo)}</div>
                 <div><strong>TOPLAM RENK STOĞU:</strong> ${product.totalStock}</div>
                 <div class="size-title">BEDEN / STOK</div>
                 <div class="sizes">${sizeHTML}</div>
