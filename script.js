@@ -1289,9 +1289,8 @@ function updateVmProgress() {
     try{
       if(!window.isSecureContext)throw new Error("Kamera için uygulamayı HTTPS üzerinden açın.");
       if(!navigator.mediaDevices?.getUserMedia)throw new Error("Bu tarayıcı kamera erişimini desteklemiyor. iPhone'da Safari kullanın.");
-      const ZX=await loadZXing();
-      if(!starting)return;
-      // Kamerayı yalnızca bir kez aç. ZXing mevcut video akışını okuyacak.
+      // iOS Safari: Kamera iznini kullanıcı dokunuşunun hemen ardından iste.
+      // Ağdan barkod kütüphanesi yüklemeyi kamera izninden SONRA yap.
       let lastError=null;
       const constraints=[
         {audio:false,video:{facingMode:{exact:"environment"},width:{ideal:1280},height:{ideal:720}}},
@@ -1322,6 +1321,10 @@ function updateVmProgress() {
       });
       await video.play();
       if(video.videoWidth===0)throw new Error("Kamera görüntüsü başlatılamadı.");
+      if(!starting)return;
+      // Kamera akışı başladıktan sonra barkod motorunu yükle; ikinci kamera isteği yok.
+      const ZX=await loadZXing();
+      if(!starting)return;
       scanning=true;starting=false;
       status("Kamera açık · Barkodu kadrajın ortasına tutun.");
       // decodeFromVideoElement, açılmış MediaStream'i yeniden istemeden kullanır.
