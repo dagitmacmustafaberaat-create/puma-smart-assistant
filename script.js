@@ -1182,14 +1182,17 @@ function updateVmProgress() {
       #productCameraModal{position:fixed;inset:0;z-index:20000;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(0,0,0,.9)}
       #productCameraModal.pc-open{display:flex}
       #productCameraModal .pc-dialog{width:min(100%,560px);padding:14px;border:1px solid #4b2228;border-radius:15px;background:#101010;color:#fff}
-      #productCameraModal video{display:block;width:100%;max-height:62vh;min-height:230px;object-fit:contain;border-radius:10px;background:#000}
+      #productCameraModal video{display:block!important;width:100%!important;height:min(58vh,440px)!important;min-height:230px!important;max-height:62vh!important;object-fit:contain!important;border-radius:10px;background:#000}
       #productCameraModal .pc-guide{margin:12px 0;color:#ddd;font-size:12px;line-height:1.5;text-align:center}
       #productCameraModal .pc-modal-actions button{width:100%;min-height:46px;border:1px solid #555;border-radius:8px;background:#222;color:#fff;font-weight:800}
       @media(max-width:520px){#productCameraTools{padding:12px}#productCameraModal{padding:8px}#productCameraModal .pc-dialog{padding:11px}}
     `;
     document.head.appendChild(s);
   }
-  function status(message){const el=$("productCameraStatus");if(el)el.textContent=message;}
+  function status(message){
+    const el=$("productCameraStatus");if(el)el.textContent=message;
+    const modalEl=$("productCameraModalStatus");if(modalEl)modalEl.textContent=message;
+  }
   function normalize(value){return String(value||"").replace(/[^0-9]/g,"");}
   function inventoryMatch(value){
     const code=normalize(value);
@@ -1262,8 +1265,8 @@ function updateVmProgress() {
       if(!navigator.mediaDevices||typeof navigator.mediaDevices.getUserMedia!=="function")throw new Error("Bu tarayıcı kamera erişimini desteklemiyor. Uygulamayı güncel Safari'de açın.");
       // iPhone/iPad Safari için arka kamera tercihi; desteklenmeyen kısıtlar sırayla gevşetilir.
       const constraints=[
+        {audio:false,video:{facingMode:{exact:"environment"}}},
         {audio:false,video:{facingMode:{ideal:"environment"}}},
-        {audio:false,video:{facingMode:"environment"}},
         {audio:false,video:true}
       ];
       let lastError=null;
@@ -1297,13 +1300,19 @@ function updateVmProgress() {
 
       const waitForRealFrame=(timeoutMs)=>new Promise((resolve,reject)=>{
         const started=Date.now();
+        let frameCallbackId=null;
+        const finish=()=>{if(frameCallbackId!==null&&video.cancelVideoFrameCallback)video.cancelVideoFrameCallback(frameCallbackId);resolve();};
         const check=()=>{
           const track=stream?.getVideoTracks?.()[0];
-          if(video.videoWidth>0&&video.videoHeight>0&&video.readyState>=2&&track?.readyState==="live"&&!track.muted){
-            resolve();return;
+          if(video.videoWidth>0&&video.videoHeight>0&&video.readyState>=2&&track?.readyState==="live"){
+            if(typeof video.requestVideoFrameCallback==="function"){
+              frameCallbackId=video.requestVideoFrameCallback(()=>finish());
+              return;
+            }
+            finish();return;
           }
           if(Date.now()-started>=timeoutMs){
-            reject(new Error("Kamera bağlantısı kuruldu ancak iPhone görüntü karesi üretmedi."));
+            reject(new Error("Kamera izni alındı ancak iPhone video görüntüsü üretmedi. Safari sekmesini kapatıp yeniden açın."));
             return;
           }
           requestAnimationFrame(check);
@@ -1370,6 +1379,8 @@ function updateVmProgress() {
       stop();
       const cameraError=error?.name==="NotAllowedError"?"iPhone/iPad kamera izni reddedildi. Ayarlar > Safari > Kamera bölümünden İzin Ver'i seçin; ayrıca web sitesi ayarında Kamera > İzin Ver olduğundan emin olun.":error?.name==="NotFoundError"?"Cihazda kullanılabilir kamera bulunamadı.":error?.name==="NotReadableError"?"Kamera başka bir uygulama tarafından kullanılıyor. Diğer kamera uygulamalarını kapatıp yeniden deneyin.":error?.name==="OverconstrainedError"?"Arka kamera seçilemedi; cihazın varsayılan kamerası denenemedi.":error?.name==="SecurityError"?"Safari güvenlik ayarı kamera erişimini engelliyor. Uygulamayı doğrudan HTTPS adresinden Safari'de açın.":(error.message||"Bilinmeyen hata");
       status("Kamera hatası: "+cameraError);
+      const modalStatus=$("productCameraModalStatus");
+      if(modalStatus)modalStatus.textContent="Kamera açılamadı: "+cameraError;
     }
   }
   function mount(){
@@ -1380,7 +1391,7 @@ function updateVmProgress() {
     panel.innerHTML='<div class="pc-title">▦ CANLI BARKOD OKUTMA</div><div class="pc-help">Kamerayı açın ve ürünün barkodunu gösterin. Okunan barkod stok tablosundaki Barkod alanıyla eşleştiğinde ürün ve beden stokları otomatik açılır.</div><button type="button" id="productCameraOpen">BARKOD OKUT</button><div id="productCameraStatus" role="status" aria-live="polite">Barkod okutmak için kamerayı açın.</div>';
     input.insertAdjacentElement("afterend",panel);
     const modal=document.createElement("div");modal.id="productCameraModal";
-    modal.innerHTML='<div class="pc-dialog"><video id="productCameraVideo" autoplay muted playsinline webkit-playsinline></video><p class="pc-guide">Barkodu kameranın ortasında, düz ve net tutun. Okunduğunda ürün otomatik açılır.</p><div class="pc-modal-actions"><button type="button" id="productCameraClose">KAMERAYI KAPAT</button></div></div>';
+    modal.innerHTML='<div class="pc-dialog"><video id="productCameraVideo" autoplay muted playsinline webkit-playsinline></video><p id="productCameraModalStatus" class="pc-guide" role="status" aria-live="polite">Kamera bağlantısı kuruluyor…</p><p class="pc-guide">Barkodu kameranın ortasında, düz ve net tutun. Okunduğunda ürün otomatik açılır.</p><div class="pc-modal-actions"><button type="button" id="productCameraClose">KAMERAYI KAPAT</button></div></div>';
     document.body.appendChild(modal);
     $("productCameraOpen").addEventListener("click",start);
     $("productCameraClose").addEventListener("click",close);
