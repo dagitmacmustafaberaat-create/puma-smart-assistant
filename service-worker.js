@@ -1,4 +1,4 @@
-const CACHE_NAME = "buyaka-puma-app-v172-ios12-camera-fix";
+const CACHE_NAME = "buyaka-puma-app-v173-shoe-shelf-map-fix";
 const APP_SHELL = [
   "./",
   "./index.html",
