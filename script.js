@@ -1211,10 +1211,9 @@ function updateVmProgress() {
     return matches.filter(item=>getStok(item)>0);
   }
   function stop(){
-    scanning=false;starting=false;
+    scanning=false;starting=false;opening=false;
     try{scannerControls?.stop?.();}catch(e){}
     scannerControls=null;
-    try{reader?.reset?.();}catch(e){}
     if(stream){stream.getTracks().forEach(t=>{try{t.stop();}catch(e){}});stream=null;}
     const video=$("productCameraVideo");
     if(video){try{video.pause();}catch(e){};video.srcObject=null;}
