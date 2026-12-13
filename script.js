@@ -128,7 +128,7 @@ function getSezon(item) {
 }
 
 function getRafLokasyon(item) {
-    const code = getStokKodu(item).replace(/\\D/g, "");
+    const code = getStokKodu(item).replace(/\D/g, "");
     const season = getSezon(item).trim().toUpperCase();
     const record = shoeShelfLocations[code];
     if (!record) return "-";
