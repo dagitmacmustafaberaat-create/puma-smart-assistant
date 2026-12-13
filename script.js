@@ -1284,24 +1284,48 @@ function updateVmProgress() {
       video.setAttribute("webkit-playsinline","");
       video.setAttribute("x-webkit-airplay","deny");
       video.style.cssText="display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;height:auto!important;min-height:240px!important;max-height:62vh!important;object-fit:contain!important;background:#111!important;";
-      // iOS Safari bazen metadata olayını srcObject atanır atanmaz yayınlar;
-      // dinleyicileri önce kurarak ilk kare olayının kaçmasını önle.
-      const videoReady=new Promise((resolve,reject)=>{
-        let settled=false;
-        const done=()=>{if(settled)return;settled=true;clearTimeout(timer);resolve();};
-        const timer=setTimeout(()=>{if(settled)return;settled=true;reject(new Error("Kamera izni alındı fakat görüntü başlatılamadı. Safari'de sayfayı yenileyip yeniden deneyin."));},12000);
-        ["loadedmetadata","loadeddata","canplay","playing"].forEach(name=>video.addEventListener(name,done,{once:true}));
-      });
+      // iPhone Safari: inline oynatmayı srcObject atanmadan önce garanti et.
+      video.setAttribute("playsinline","");
+      video.setAttribute("webkit-playsinline","");
+      video.setAttribute("muted","");
+      video.playsInline=true;
+      video.muted=true;
+      video.defaultMuted=true;
+      video.autoplay=true;
+      video.controls=false;
       video.srcObject=stream;
-      const playAttempt=video.play();
-      if(playAttempt&&typeof playAttempt.then==="function")await playAttempt;
-      await videoReady;
-      if(video.videoWidth===0){
-        await new Promise((resolve,reject)=>{
-          const timer=setTimeout(()=>reject(new Error("Kameradan görüntü gelmiyor. Başka bir uygulama kamerayı kullanıyor olabilir.")),5000);
-          const check=()=>{if(video.videoWidth>0){clearTimeout(timer);resolve();}else requestAnimationFrame(check);};
-          check();
-        });
+
+      const waitForRealFrame=(timeoutMs)=>new Promise((resolve,reject)=>{
+        const started=Date.now();
+        const check=()=>{
+          const track=stream?.getVideoTracks?.()[0];
+          if(video.videoWidth>0&&video.videoHeight>0&&video.readyState>=2&&track?.readyState==="live"&&!track.muted){
+            resolve();return;
+          }
+          if(Date.now()-started>=timeoutMs){
+            reject(new Error("Kamera bağlantısı kuruldu ancak iPhone görüntü karesi üretmedi."));
+            return;
+          }
+          requestAnimationFrame(check);
+        };
+        check();
+      });
+      const playInline=async()=>{
+        const result=video.play();
+        if(result&&typeof result.then==="function")await result;
+      };
+      await playInline();
+      try{
+        await waitForRealFrame(7000);
+      }catch(firstFrameError){
+        // WebKit bazen canlı MediaStream'i bağlasa da video katmanını siyah bırakır.
+        // Akışı kapatmadan video katmanını yeniden oluşturup tekrar oynat.
+        video.pause();
+        video.srcObject=null;
+        await new Promise(resolve=>setTimeout(resolve,180));
+        video.srcObject=stream;
+        await playInline();
+        await waitForRealFrame(7000);
       }
       scanning=true;
       status("Kamera görüntüsü açık. Barkodu kadrajın ortasında tutun…");
