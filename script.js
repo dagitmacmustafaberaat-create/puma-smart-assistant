@@ -1162,12 +1162,12 @@ function updateVmProgress() {
 
 
 /* ======================================================
-   CANLI BARKOD OKUMA · SÜREKLİ ZXING TARAMA
+   YENİ KAMERA SİSTEMİ · TEK AKIŞ / ZXING
    ====================================================== */
 (function initBarcodeScanner(){
   "use strict";
   let stream=null, reader=null, scannerControls=null, libraryPromise=null;
-  let scanning=false, opening=false;
+  let scanning=false, opening=false, starting=false;
   const $=id=>document.getElementById(id);
 
   function styles(){
@@ -1197,31 +1197,31 @@ function updateVmProgress() {
   function inventoryMatch(value){
     const code=normalize(value);
     if(!code||!Array.isArray(products))return [];
-    // Önce okutulan barkodun tam kaydını bul; ardından aynı ürün koduna
-    // (renk varyantına) ait tüm beden kayıtlarını getir.
-    const scannedRecords=products.filter(item=>normalize(getBarkod(item))===code);
-    if(!scannedRecords.length)return [];
-    const productCodes=[...new Set(scannedRecords.map(item=>String(getStokKodu(item)||"").trim()).filter(Boolean))];
+    const scanned=products.filter(item=>normalize(getBarkod(item))===code);
+    if(!scanned.length)return [];
+    const codes=[...new Set(scanned.map(item=>String(getStokKodu(item)||"").trim()).filter(Boolean))];
     let matches=[];
-    if(productCodes.length){
-      const codeSet=new Set(productCodes.map(v=>v.toLocaleLowerCase("tr-TR")));
-      matches=products.filter(item=>codeSet.has(String(getStokKodu(item)||"").trim().toLocaleLowerCase("tr-TR")));
+    if(codes.length){
+      const set=new Set(codes.map(v=>v.toLocaleLowerCase("tr-TR")));
+      matches=products.filter(item=>set.has(String(getStokKodu(item)||"").trim().toLocaleLowerCase("tr-TR")));
     }else{
-      const names=[...new Set(scannedRecords.map(item=>getUrun(item).trim()).filter(Boolean))];
+      const names=[...new Set(scanned.map(item=>getUrun(item).trim()).filter(Boolean))];
       matches=products.filter(item=>names.includes(getUrun(item).trim()));
     }
     return matches.filter(item=>getStok(item)>0);
   }
   function stop(){
-    scanning=false;opening=false;
-    try{scannerControls?.stop?.();}catch(error){}
+    scanning=false;starting=false;
+    try{scannerControls?.stop?.();}catch(e){}
     scannerControls=null;
-    if(stream){stream.getTracks().forEach(track=>track.stop());stream=null;}
-    const video=$("productCameraVideo");if(video){video.pause?.();video.srcObject=null;}
-    try{reader?.reset?.();}catch(error){}
+    try{reader?.reset?.();}catch(e){}
+    if(stream){stream.getTracks().forEach(t=>{try{t.stop();}catch(e){}});stream=null;}
+    const video=$("productCameraVideo");
+    if(video){try{video.pause();}catch(e){};video.srcObject=null;}
   }
   function close(){
-    stop();$("productCameraModal")?.classList.remove("pc-open");
+    stop();
+    $("productCameraModal")?.classList.remove("pc-open");
   }
   async function openProduct(barcode){
     const code=normalize(barcode),matches=inventoryMatch(code);
@@ -1246,176 +1246,95 @@ function updateVmProgress() {
           "https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/umd/zxing-browser.min.js",
           "https://unpkg.com/@zxing/browser@0.1.5/umd/zxing-browser.min.js"
         ];
-        let lastError;
+        let last;
         for(const src of sources){
           try{
             await new Promise((resolve,reject)=>{
-              const script=document.createElement("script");
-              let settled=false;
-              const finish=(error)=>{
-                if(settled)return;
-                settled=true;
-                clearTimeout(timer);
-                if(error){script.remove();reject(error);}
+              const script=document.createElement("script");let done=false;
+              const finish=err=>{
+                if(done)return;done=true;clearTimeout(timer);
+                if(err){script.remove();reject(err);}
                 else if(window.ZXingBrowser?.BrowserMultiFormatReader)resolve();
-                else{script.remove();reject(new Error("Barkod okuyucu modülü yüklenemedi."));}
+                else{script.remove();reject(new Error("ZXing modülü yüklenemedi."));}
               };
-              const timer=setTimeout(()=>finish(new Error("Barkod okuyucu zaman aşımına uğradı.")),12000);
-              script.async=true;
-              script.src=src;
-              script.onload=()=>finish();
-              script.onerror=()=>finish(new Error("Kaynak yüklenemedi: "+src));
+              const timer=setTimeout(()=>finish(new Error("Barkod modülü zaman aşımı.")),10000);
+              script.async=true;script.src=src;script.onload=()=>finish();script.onerror=()=>finish(new Error("CDN bağlantısı başarısız."));
               document.head.appendChild(script);
             });
             return window.ZXingBrowser;
-          }catch(error){lastError=error;}
+          }catch(e){last=e;}
         }
-        throw new Error("Barkod okuyucu iki kaynaktan da yüklenemedi. Son hata: "+(lastError?.message||"bağlantı hatası"));
-      })().catch(error=>{libraryPromise=null;throw error;});
+        throw last||new Error("Barkod okuyucu yüklenemedi.");
+      })().catch(e=>{libraryPromise=null;throw e;});
     }
     const ZX=await libraryPromise;
     reader=new ZX.BrowserMultiFormatReader();
     return reader;
   }
   async function start(){
-    if(scanning)return;
+    if(scanning||starting)return;
     const modal=$("productCameraModal"),video=$("productCameraVideo");
     if(!modal||!video)return;
-    modal.classList.add("pc-open");
-    status("Kamera bağlantısı kuruluyor…");
+    starting=true;modal.classList.add("pc-open");
+    status("Kamera hazırlanıyor…");
     try{
-      if(!window.isSecureContext)throw new Error("Apple cihazında kamera için uygulamayı HTTPS adresinden Safari ile açın.");
-      if(!navigator.mediaDevices||typeof navigator.mediaDevices.getUserMedia!=="function")throw new Error("Bu tarayıcı kamera erişimini desteklemiyor. Uygulamayı güncel Safari'de açın.");
-      // iPhone/iPad Safari için arka kamera tercihi; desteklenmeyen kısıtlar sırayla gevşetilir.
+      if(!window.isSecureContext)throw new Error("Kamera için uygulamayı HTTPS üzerinden açın.");
+      if(!navigator.mediaDevices?.getUserMedia)throw new Error("Bu tarayıcı kamera erişimini desteklemiyor. iPhone'da Safari kullanın.");
+      const ZX=await loadZXing();
+      if(!starting)return;
+      // Kamerayı yalnızca bir kez aç. ZXing mevcut video akışını okuyacak.
+      let lastError=null;
       const constraints=[
-        {audio:false,video:{facingMode:{exact:"environment"}}},
+        {audio:false,video:{facingMode:{exact:"environment"},width:{ideal:1280},height:{ideal:720}}},
         {audio:false,video:{facingMode:{ideal:"environment"}}},
         {audio:false,video:true}
       ];
-      let lastError=null;
-      for(const constraint of constraints){
-        try{stream=await navigator.mediaDevices.getUserMedia(constraint);break;}
-        catch(error){lastError=error;if(error?.name==="NotAllowedError"||error?.name==="SecurityError")break;}
+      for(const c of constraints){
+        try{stream=await navigator.mediaDevices.getUserMedia(c);break;}
+        catch(e){lastError=e;if(e.name==="NotAllowedError"||e.name==="SecurityError")break;}
       }
       if(!stream)throw lastError||new Error("Kamera açılamadı.");
+      if(!starting){stream.getTracks().forEach(t=>t.stop());stream=null;return;}
       video.pause();
-      try{video.srcObject=null;}catch(error){}
-      video.muted=true;
-      video.defaultMuted=true;
-      video.autoplay=true;
-      video.playsInline=true;
+      video.removeAttribute("src");
       video.setAttribute("autoplay","");
       video.setAttribute("muted","");
       video.setAttribute("playsinline","");
       video.setAttribute("webkit-playsinline","");
-      video.setAttribute("x-webkit-airplay","deny");
-      video.style.cssText="display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;height:auto!important;min-height:240px!important;max-height:62vh!important;object-fit:contain!important;background:#111!important;";
-      // iPhone Safari: inline oynatmayı srcObject atanmadan önce garanti et.
-      video.setAttribute("playsinline","");
-      video.setAttribute("webkit-playsinline","");
-      video.setAttribute("muted","");
-      video.playsInline=true;
-      video.muted=true;
-      video.defaultMuted=true;
-      video.autoplay=true;
-      video.controls=false;
+      video.autoplay=true;video.muted=true;video.defaultMuted=true;video.playsInline=true;video.controls=false;
       video.srcObject=stream;
-
-      const waitForRealFrame=(timeoutMs)=>new Promise((resolve,reject)=>{
-        let frameCallbackId=null,settled=false;
-        const timer=setTimeout(()=>{
-          if(settled)return;settled=true;
-          if(frameCallbackId!==null&&video.cancelVideoFrameCallback)video.cancelVideoFrameCallback(frameCallbackId);
-          reject(new Error("Kamera izni alındı ancak iPhone video görüntüsü üretmedi. Safari sekmesini kapatıp yeniden açın."));
-        },timeoutMs);
-        const finish=()=>{
-          if(settled)return;settled=true;clearTimeout(timer);
-          if(frameCallbackId!==null&&video.cancelVideoFrameCallback)video.cancelVideoFrameCallback(frameCallbackId);
-          resolve();
-        };
-        const check=()=>{
-          if(settled)return;
-          const track=stream?.getVideoTracks?.()[0];
-          if(video.videoWidth>0&&video.videoHeight>0&&video.readyState>=2&&track?.readyState==="live"){
-            if(typeof video.requestVideoFrameCallback==="function"){
-              frameCallbackId=video.requestVideoFrameCallback(()=>finish());
-              return;
-            }
-            finish();return;
-          }
-          requestAnimationFrame(check);
-        };
-        check();
+      await new Promise((resolve,reject)=>{
+        let settled=false;
+        const finish=err=>{if(settled)return;settled=true;clearTimeout(timer);video.removeEventListener("loadedmetadata",ready);if(err)reject(err);else resolve();};
+        const ready=()=>{if(video.videoWidth>0)finish();};
+        const timer=setTimeout(()=>finish(new Error("Kamera görüntüsü alınamadı. Safari'de kamera iznini kontrol edin.")),9000);
+        video.addEventListener("loadedmetadata",ready);
+        if(video.readyState>=1&&video.videoWidth>0)ready();
       });
-      const playInline=async()=>{
-        const result=video.play();
-        if(result&&typeof result.then==="function")await result;
-      };
-      await playInline();
-      try{
-        await waitForRealFrame(7000);
-      }catch(firstFrameError){
-        // WebKit bazen canlı MediaStream'i bağlasa da video katmanını siyah bırakır.
-        // Akışı kapatmadan video katmanını yeniden oluşturup tekrar oynat.
-        video.pause();
-        video.srcObject=null;
-        await new Promise(resolve=>setTimeout(resolve,180));
-        video.srcObject=stream;
-        await playInline();
-        await waitForRealFrame(7000);
-      }
-      scanning=true;
-      status("Kamera görüntüsü açık. Barkodu kadrajın ortasında tutun…");
-      let nativeDetector=null;
-      if("BarcodeDetector" in window){
-        try{nativeDetector=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e","code_128","code_39","itf"]});}
-        catch(error){nativeDetector=null;}
-      }
-      let decoderStarted=false;
-      const handleDecodedCode=async(rawValue)=>{
-        if(!scanning||opening)return;
-        const code=normalize(rawValue);
+      await video.play();
+      if(video.videoWidth===0)throw new Error("Kamera görüntüsü başlatılamadı.");
+      scanning=true;starting=false;
+      status("Kamera açık · Barkodu kadrajın ortasına tutun.");
+      const formats=[
+        ZX.BarcodeFormat.EAN_13,ZX.BarcodeFormat.EAN_8,ZX.BarcodeFormat.UPC_A,
+        ZX.BarcodeFormat.UPC_E,ZX.BarcodeFormat.CODE_128,ZX.BarcodeFormat.CODE_39,
+        ZX.BarcodeFormat.ITF
+      ].filter(Boolean);
+      try{reader=new ZX.BrowserMultiFormatReader(new ZX.DecodeHintType?new Map():undefined);}
+      catch(e){}
+      // decodeFromVideoElement, açılmış MediaStream'i yeniden istemeden kullanır.
+      scannerControls=await reader.decodeFromVideoElement(video,(result,err)=>{
+        if(!scanning||opening||!result)return;
+        const code=normalize(result.getText?.());
         if(!code)return;
-        const matches=inventoryMatch(code);
-        if(matches.length){await openProduct(code);return;}
-        status("Barkod algılandı: "+code+" · Yüklü stokta eşleşme bulunamadı. Okumaya devam ediliyor…");
-      };
-      const startZXingFallback=async()=>{
-        if(decoderStarted||!scanning)return;
-        decoderStarted=true;
-        status("Alternatif barkod okuyucu devreye giriyor…");
-        const ZX=await loadZXing();
-        if(!scanning)return;
-        const controls=await reader.decodeFromVideoElement(video,(result,error)=>{
-          if(!scanning||opening||!result)return;
-          handleDecodedCode(result.getText?.());
-        });
-        scannerControls=controls;
-        status("Barkod okuyucu aktif. Barkodu kameraya yaklaştırın…");
-      };
-      if(nativeDetector){
-        const detectLoop=async()=>{
-          if(!scanning||!stream||decoderStarted)return;
-          try{
-            const found=await nativeDetector.detect(video);
-            if(found?.length)await handleDecodedCode(found[0].rawValue);
-          }catch(error){}
-          if(scanning&&!decoderStarted)setTimeout(detectLoop,160);
-        };
-        detectLoop();
-        // iOS'un yerleşik BarcodeDetector'ı sessizce sonuç üretmezse ZXing'e geç.
-        setTimeout(()=>startZXingFallback().catch(error=>{
-          if(scanning)status("Barkod okuyucu başlatılamadı: "+(error?.message||"Bilinmeyen hata"));
-        }),2500);
-      }else{
-        await startZXingFallback();
-      }
+        if(inventoryMatch(code).length)openProduct(code);
+        else status("Barkod okundu: "+code+" · Stok eşleşmesi yok, tarama sürüyor…");
+      });
+      status("Barkod taraması aktif. Ürünün barkodunu gösterin.");
     }catch(error){
       stop();
-      const cameraError=error?.name==="NotAllowedError"?"iPhone/iPad kamera izni reddedildi. Ayarlar > Safari > Kamera bölümünden İzin Ver'i seçin; ayrıca web sitesi ayarında Kamera > İzin Ver olduğundan emin olun.":error?.name==="NotFoundError"?"Cihazda kullanılabilir kamera bulunamadı.":error?.name==="NotReadableError"?"Kamera başka bir uygulama tarafından kullanılıyor. Diğer kamera uygulamalarını kapatıp yeniden deneyin.":error?.name==="OverconstrainedError"?"Arka kamera seçilemedi; cihazın varsayılan kamerası denenemedi.":error?.name==="SecurityError"?"Safari güvenlik ayarı kamera erişimini engelliyor. Uygulamayı doğrudan HTTPS adresinden Safari'de açın.":(error.message||"Bilinmeyen hata");
-      status("Kamera hatası: "+cameraError);
-      const modalStatus=$("productCameraModalStatus");
-      if(modalStatus)modalStatus.textContent="Kamera açılamadı: "+cameraError;
+      const message=error?.name==="NotAllowedError"?"Kamera izni reddedildi. iPhone Ayarlar > Safari > Kamera bölümünden izin verin.":error?.name==="NotReadableError"?"Kamera başka bir uygulama tarafından kullanılıyor.":error?.name==="NotFoundError"?"Cihazda kamera bulunamadı.":(error?.message||"Bilinmeyen kamera hatası");
+      status("Kamera açılamadı: "+message);
     }
   }
   function mount(){
@@ -1423,16 +1342,16 @@ function updateVmProgress() {
     if(!area||!input||$("productCameraTools"))return;
     styles();
     const panel=document.createElement("section");panel.id="productCameraTools";
-    panel.innerHTML='<div class="pc-title">▦ CANLI BARKOD OKUTMA</div><div class="pc-help">Kamerayı açın ve ürünün barkodunu gösterin. Okunan barkod stok tablosundaki Barkod alanıyla eşleştiğinde ürün ve beden stokları otomatik açılır.</div><button type="button" id="productCameraOpen">BARKOD OKUT</button><div id="productCameraStatus" role="status" aria-live="polite">Barkod okutmak için kamerayı açın.</div>';
+    panel.innerHTML='<div class="pc-title">▦ CANLI BARKOD OKUTMA</div><div class="pc-help">Kamerayı açın ve barkodu gösterin. Okunduğunda aynı ürün ve renge ait tüm beden stokları otomatik listelenir.</div><button type="button" id="productCameraOpen">BARKOD OKUT</button><div id="productCameraStatus" role="status" aria-live="polite">Barkod okutmak için kamerayı açın.</div>';
     input.insertAdjacentElement("afterend",panel);
     const modal=document.createElement("div");modal.id="productCameraModal";
-    modal.innerHTML='<div class="pc-dialog"><video id="productCameraVideo" autoplay muted playsinline webkit-playsinline></video><p id="productCameraModalStatus" class="pc-guide" role="status" aria-live="polite">Kamera bağlantısı kuruluyor…</p><p class="pc-guide">Barkodu kameranın ortasında, düz ve net tutun. Okunduğunda ürün otomatik açılır.</p><div class="pc-modal-actions"><button type="button" id="productCameraClose">KAMERAYI KAPAT</button></div></div>';
+    modal.innerHTML='<div class="pc-dialog"><video id="productCameraVideo" autoplay muted playsinline webkit-playsinline></video><p id="productCameraModalStatus" class="pc-guide" role="status" aria-live="polite">Kamera hazırlanıyor…</p><p class="pc-guide">Barkodu kameranın ortasında, düz ve net tutun. Okunduğunda ürün otomatik açılır.</p><div class="pc-modal-actions"><button type="button" id="productCameraClose">KAMERAYI KAPAT</button></div></div>';
     document.body.appendChild(modal);
     $("productCameraOpen").addEventListener("click",start);
     $("productCameraClose").addEventListener("click",close);
-    modal.addEventListener("click",event=>{if(event.target===modal)close();});
+    modal.addEventListener("click",e=>{if(e.target===modal)close();});
     document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();});
+    window.addEventListener("pagehide",stop);
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount,{once:true});else mount();
-  window.addEventListener("pagehide",stop);
 })();
