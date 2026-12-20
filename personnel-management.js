@@ -1,6 +1,7 @@
 /* BUYAKA PUMA — PERSONEL YÖNETİM MERKEZİ */
 (function(){
   const STAFF=["Sinem Palaz","Serkan Canik","Cem Aktaş","Merve Çetin","Ecenur Temür"];
+  const isStaff=name=>STAFF.some(person=>String(person).toLocaleLowerCase("tr-TR").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ı/g,"i").replace(/[^a-z]/g,"")===String(name||"").toLocaleLowerCase("tr-TR").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ı/g,"i").replace(/[^a-z]/g,""));
   const $=id=>document.getElementById(id);
   const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const num=(v,d=0)=>new Intl.NumberFormat("tr-TR",{minimumFractionDigits:d,maximumFractionDigits:d}).format(Number(v)||0);
@@ -10,7 +11,7 @@
   function status(message){const el=$("pmxStatus");if(el)el.textContent=message;}
   function summary(items){return '<div class="pmx-statline">'+items.map(x=>'<article class="pmx-stat"><span>'+esc(x.label)+'</span><strong>'+esc(x.value)+'</strong></article>').join("")+'</div>';}
   function renderSD(){
-    const root=$("pmxSdData"),rows=(window.BUYAKA_SD_KARNE_ROWS||[]).filter(p=>STAFF.includes(p.name));
+    const root=$("pmxSdData"),rows=(window.BUYAKA_SD_KARNE_ROWS||[]).filter(p=>isStaff(p.name));
     if(!root)return;
     if(!rows.length){root.innerHTML='<div class="pmx-empty">SD Karne raporundaki personel verileri yüklenemedi. Excel kaynağını kontrol edin.</div>';return;}
     const total=rows.reduce((n,p)=>n+Number(p.ciro||0),0);
