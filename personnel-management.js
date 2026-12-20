@@ -20,7 +20,7 @@
       const metrics=[
         ["CİRO",money(p.ciro)],["FATURA",p.hasInvoices?num(p.invoices):"—"],["ÜRÜN",p.hasProducts?num(p.products):"—"],
         ["ATV",p.atv?money(p.atv):"—"],["ASP",p.asp?money(p.asp):"—"],["UPT",num(p.upt,2)],
-        ["CR",num(p.cr,2)+"%"],["AY SONU KAPANIŞ",p.closingRevenue?money(p.closingRevenue):"—"],["HGO",p.hgo?pct(p.hgo):"—"]
+        ["CR",num(p.cr,2)+"%"],["KAPANIŞ CİROSU",p.closingRevenue!=null?money(p.closingRevenue):"—"],["ANLIK KAZANÇ",p.currentEarnings!=null?money(p.currentEarnings):"—"],["AY SONU KAZANÇ",p.monthEndEarnings!=null?money(p.monthEndEarnings):"—"],["HGO",p.hgo!=null?pct(p.hgo):"—"]
       ];
       return '<article class="pmx-person-card"><header class="pmx-person-card-head"><span class="pmx-rank">#'+(i+1)+'</span><div><strong>'+esc(p.name)+'</strong><small>PERSONEL PERFORMANS KARNESİ</small></div><span class="pmx-bonus"><small>AY SONU KAZANÇ</small><b>'+money(p.bonus)+'</b></span></header><div class="pmx-metrics-grid">'+metrics.map(m=>'<div class="pmx-metric"><span>'+m[0]+'</span><strong>'+esc(m[1])+'</strong></div>').join("")+'</div></article>';
     }).join("");
@@ -99,6 +99,38 @@
     }
     root.innerHTML='<div class="pmx-shift-roster-wrap"><div class="pmx-section-head"><div><small>EKİP KADROSU</small><h3>Haftalık vardiya ekibi</h3></div><span class="pmx-roster-count">6 KİŞİ · MÜDÜR DAHİL</span></div><div class="pmx-shift-roster">'+roster+'</div></div>'+schedule;
   }
+  let sdLoadPromise=null;
+  window.loadSDKarneData=async function(force){
+    if(!force&&Array.isArray(window.BUYAKA_SD_KARNE_ROWS)&&window.BUYAKA_SD_KARNE_ROWS.length)return window.BUYAKA_SD_KARNE_ROWS;
+    if(sdLoadPromise)return sdLoadPromise;
+    sdLoadPromise=(async function(){
+      if(!window.XLSX){
+        const urls=["https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js","https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"];
+        let ready=false;
+        for(const url of urls){try{await new Promise((resolve,reject)=>{const tag=document.createElement("script");tag.src=url;tag.onload=resolve;tag.onerror=()=>{tag.remove();reject(new Error("Excel kütüphanesi yüklenemedi"));};document.head.appendChild(tag);});if(window.XLSX){ready=true;break;}}catch(e){}}
+        if(!ready)throw new Error("Excel okuma kütüphanesine erişilemedi.");
+      }
+      const base="https://raw.githubusercontent.com/dagitmacmustafaberaat-create/puma-smart-assistant/main/";
+      const response=await fetch(base+encodeURIComponent("GÜNCEL UYGULAMA TABLOLARI.xlsx")+"?v="+Date.now(),{cache:"no-store"});
+      if(!response.ok)throw new Error("GÜNCEL UYGULAMA TABLOLARI.xlsx indirilemedi (HTTP "+response.status+").");
+      const book=window.XLSX.read(await response.arrayBuffer(),{type:"array",cellDates:true});
+      const sheetName=book.SheetNames.find(name=>String(name).trim().toLocaleLowerCase("tr-TR")==="sd karne");
+      if(!sheetName||!book.Sheets[sheetName])throw new Error("Excel içinde Sd Karne sayfası bulunamadı.");
+      const matrix=window.XLSX.utils.sheet_to_json(book.Sheets[sheetName],{header:1,defval:null,raw:true});
+      const headerIndex=matrix.findIndex(row=>String(row[1]||"").trim().toLocaleUpperCase("tr-TR")==="ADI SOYADI");
+      if(headerIndex<0)throw new Error("Sd Karne sayfasında ADI SOYADI başlığı bulunamadı.");
+      const people=matrix.slice(headerIndex+1).map(row=>{
+        const name=String(row[1]||"").trim();
+        if(!name||/mağaza toplamı/i.test(name))return null;
+        const value=(i)=>row[i]==null||row[i]===""?null:Number(row[i]);
+        return {name,role:String(row[0]||""),target:value(2),invoices:value(3),products:value(4),upt:value(5),atv:value(6),asp:value(7),ciro:value(8),hgo:value(9)==null?null:value(9)*100,cr:value(20)==null?null:value(20)*100,currentEarnings:value(11),closingRevenue:value(16),monthEndEarnings:value(18),bonus:value(18),hasInvoices:value(3)!=null,hasProducts:value(4)!=null};
+      }).filter(Boolean);
+      if(!people.length)throw new Error("Sd Karne sayfasında personel satırı bulunamadı.");
+      window.BUYAKA_SD_KARNE_ROWS=people;
+      return people;
+    })();
+    try{return await sdLoadPromise;}finally{sdLoadPromise=null;}
+  };
   window.renderPersonnelEducationDay=renderEducationDay;
   window.renderPersonnelShiftWeek=function(value){activeWeek=Number(value)||0;renderShift();};
   window.selectPersonnelShiftStaff=function(index){activeShiftPerson=Number(index);renderShift();};
