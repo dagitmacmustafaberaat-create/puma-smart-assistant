@@ -210,6 +210,14 @@
     }
   }
 </style>
+<style id="navigation-usability-update">
+/* Geri dönüş butonları kaldırıldı; sekmeler arası geçiş menü düğmesinden yapılır. */
+.back-button{display:none!important}
+/* Menü düğmesi ve açılır menü tüm modüllerde erişilebilir kalır. */
+#appMenuToggle{display:grid!important;z-index:11020!important}
+body.app-module-open #appSideNav{display:flex!important}
+body.app-module-open #appSideNav.is-hidden{display:flex!important}
+</style>
 </head>
 
 <body>
@@ -257,12 +265,12 @@
         });
         if (typeof openPage === "function") openPage();
 
-        // Modül açıldığında sol menüyü zorunlu olarak gizle; içerik tam ekranı kullansın.
+        // Modül açıkken de menü düğmesi görünür kalır; dokununca tüm sekmeler açılır.
         document.body.classList.add("app-module-open");
         const sideNav = document.getElementById("appSideNav");
         if (sideNav) {
-          sideNav.classList.add("is-hidden");
-          sideNav.style.setProperty("display", "none", "important");
+          sideNav.classList.remove("is-hidden");
+          sideNav.style.removeProperty("display");
           sideNav.querySelectorAll("button").forEach(function(button){button.removeAttribute("aria-current");});
           if (selectedButton) selectedButton.setAttribute("aria-current","page");
         }
