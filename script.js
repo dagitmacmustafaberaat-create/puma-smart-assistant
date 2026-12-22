@@ -626,93 +626,56 @@ function searchProducts(text) {
 // ======================================================
 function renderProducts(list, container) {
     const grouped = {};
-    (list || []).forEach(function (item) {
+    (list || []).forEach(function(item) {
         if (getStok(item) <= 0) return;
-        const code = getStokKodu(item), barcode = getBarkod(item), name = getUrun(item);
-        const key = code || barcode || name;
-        if (!grouped[key]) grouped[key] = {
-            urun: name || "PUMA Ürün", stokKodu: code || "-", barkod: barcode || "-",
-            kategori: getKategori(item) || "-", cinsiyet: getCinsiyet(item) || "-",
-            sezon: getSezon(item) || "-", rafLokasyonNo: getRafLokasyon(item),
-            gorsel: getGorsel(item) || "", totalStock: 0, sizes: []
-        };
-        if (!grouped[key].gorsel && getGorsel(item)) grouped[key].gorsel = getGorsel(item);
-        grouped[key].totalStock += getStok(item);
+        const code=getStokKodu(item), barcode=getBarkod(item), name=getUrun(item);
+        const key=code||barcode||name;
+        if(!grouped[key]) grouped[key]={urun:name||"PUMA Ürün",stokKodu:code||"-",barkod:barcode||"-",kategori:getKategori(item)||"-",cinsiyet:getCinsiyet(item)||"-",sezon:getSezon(item)||"-",rafLokasyonNo:getRafLokasyon(item),gorsel:getGorsel(item)||"",totalStock:0,sizes:[]};
+        if(!grouped[key].gorsel&&getGorsel(item))grouped[key].gorsel=getGorsel(item);
+        grouped[key].totalStock+=getStok(item);
         grouped[key].sizes.push({beden:getBeden(item)||"-",stok:getStok(item)});
     });
-    const catalog = Object.values(grouped).map(function(p){
-        const sizeMap={};
-        p.sizes.forEach(s=>{
-            const k=String(s.beden).trim().toLocaleLowerCase("tr-TR");
-            if(!sizeMap[k])sizeMap[k]={beden:s.beden,stok:0};
-            sizeMap[k].stok+=Number(s.stok)||0;
-        });
-        p.sizes=Object.values(sizeMap).filter(s=>s.stok>0).sort((a,b)=>{
-            const an=parseFloat(String(a.beden).replace(",",".")),bn=parseFloat(String(b.beden).replace(",","."));
-            if(!Number.isNaN(an)&&!Number.isNaN(bn))return an-bn;
-            return String(a.beden).localeCompare(String(b.beden),"tr-TR");
-        });
+    const catalog=Object.values(grouped).map(p=>{
+        const map={};
+        p.sizes.forEach(s=>{const k=String(s.beden).trim().toLocaleLowerCase("tr-TR");if(!map[k])map[k]={beden:s.beden,stok:0};map[k].stok+=Number(s.stok)||0;});
+        p.sizes=Object.values(map).filter(s=>s.stok>0).sort((a,b)=>{const x=parseFloat(String(a.beden).replace(",",".")),y=parseFloat(String(b.beden).replace(",","."));return !Number.isNaN(x)&&!Number.isNaN(y)?x-y:String(a.beden).localeCompare(String(b.beden),"tr-TR");});
         p.gorsel=findImage(p)||p.gorsel;
-        p.sizeCount=p.sizes.length;
         return p;
     }).filter(p=>p.sizes.length);
     const sort=document.getElementById("productSort")?.value||"featured";
     if(sort==="name")catalog.sort((a,b)=>a.urun.localeCompare(b.urun,"tr"));
     if(sort==="stock")catalog.sort((a,b)=>b.totalStock-a.totalStock);
     container._pumaCatalog=catalog;
-
-    function renderGrid(){
-        const activeCategory=document.getElementById("productCategoryFilter")?.value||"";
-        const categoryLabel=activeCategory||"TÜM KOLEKSİYON";
+    function grid(){
+        const category=document.getElementById("productCategoryFilter")?.value||"";
+        const gender=document.getElementById("productGenderFilter")?.value||"";
+        const genderLabel={kadin:"KADIN",erkek:"ERKEK",unisex:"UNISEX"}[gender]||"TÜM ÜRÜNLER";
         container.innerHTML=`
-          <div class="puma-store-results-head">
-            <div><span class="puma-store-eyebrow">PUMA · BUYAKA STORE</span><h2>${escapeHTML(categoryLabel)}</h2><p>${catalog.length} ürün modeli · Mağaza stoklarına göre</p></div>
-            <label class="puma-sort-label">SIRALA <select id="productSort" aria-label="Ürünleri sırala"><option value="featured">Öne çıkanlar</option><option value="name">Ürün adı</option><option value="stock">Stok miktarı</option></select></label>
-          </div>
-          <div class="puma-store-grid">${catalog.map((p,i)=>{
-            const image=p.gorsel?`<img src="${escapeHTML(p.gorsel)}" alt="${escapeHTML(p.urun)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none';this.parentElement.classList.add('image-unavailable')">`:``;
-            return `<button type="button" class="puma-store-product" data-store-product="${i}">
-              <span class="puma-store-product-image">${image}<span class="puma-image-fallback">PUMA</span></span>
-              <span class="puma-store-product-meta"><span class="puma-store-product-category">${escapeHTML(p.kategori)} · ${escapeHTML(p.cinsiyet)}</span><strong>${escapeHTML(p.urun)}</strong><span class="puma-store-product-code">Style ${escapeHTML(p.stokKodu)}</span><span class="puma-store-product-stock">Mağazada mevcut</span></span>
-            </button>`;
-          }).join("")}</div>`;
-        const sortSelect=container.querySelector("#productSort");
-        if(sortSelect){sortSelect.value=sort;sortSelect.addEventListener("change",function(){document.getElementById("productSort").value=this.value;renderProducts(list,container);});}
+          <div class="puma-shop-toolbar"><div><span class="puma-shop-kicker">PUMA / BUYAKA STORE</span><h2>${escapeHTML(category||genderLabel)}</h2><p>${catalog.length} ürün · Buyaka mağazasında mevcut</p></div><label>SIRALA <select id="productSort"><option value="featured">Öne çıkanlar</option><option value="name">Ürün adı</option><option value="stock">Stok miktarı</option></select></label></div>
+          <div class="puma-shop-grid">${catalog.map((p,i)=>`
+            <article class="puma-shop-item">
+              <button type="button" class="puma-shop-product" data-store-product="${i}" aria-label="${escapeHTML(p.urun)} ürün detayını aç">
+                <span class="puma-shop-image">${p.gorsel?`<img src="${escapeHTML(p.gorsel)}" alt="${escapeHTML(p.urun)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none';this.parentElement.classList.add('no-photo')">`:''}<span class="puma-shop-image-mark">PUMA</span><span class="puma-shop-view">ÜRÜNÜ İNCELE <b>↗</b></span></span>
+                <span class="puma-shop-copy"><small>${escapeHTML(p.kategori)} · ${escapeHTML(p.cinsiyet)}</small><strong>${escapeHTML(p.urun)}</strong><span>Style: ${escapeHTML(p.stokKodu)}</span><em>MAĞAZADA MEVCUT</em></span>
+              </button>
+            </article>`).join("")}</div>`;
+        const select=container.querySelector("#productSort");
+        if(select){select.value=sort;select.addEventListener("change",()=>{document.getElementById("productSort").value=select.value;renderProducts(list,container);});}
     }
-    function renderDetail(index){
+    function detail(index){
         const p=catalog[index];if(!p)return;
-        const image=p.gorsel?`<img src="${escapeHTML(p.gorsel)}" alt="${escapeHTML(p.urun)}" referrerpolicy="no-referrer" onerror="this.style.display='none';this.parentElement.classList.add('image-unavailable')">`:``;
-        const sizes=p.sizes.map(s=>`<button type="button" class="puma-size-option" data-size="${escapeHTML(s.beden)}"><span>${escapeHTML(s.beden)}</span><small>${s.stok} adet</small></button>`).join("");
+        const sizes=p.sizes.map(s=>`<button type="button" class="puma-shop-size" data-size="${escapeHTML(s.beden)}"><b>${escapeHTML(s.beden)}</b><small>${s.stok} adet</small></button>`).join("");
         container.innerHTML=`
-          <button type="button" class="puma-store-back" data-store-back>← KOLEKSİYONA DÖN</button>
-          <div class="puma-store-detail">
-            <div class="puma-store-detail-image"><span class="puma-detail-image-fallback">PUMA</span>${image}</div>
-            <div class="puma-store-detail-info">
-              <div class="puma-store-eyebrow">PUMA · BUYAKA STORE</div>
-              <div class="puma-detail-category">${escapeHTML(p.kategori)} / ${escapeHTML(p.cinsiyet)}</div>
-              <h2>${escapeHTML(p.urun)}</h2>
-              <div class="puma-detail-code">STYLE NO. ${escapeHTML(p.stokKodu)}</div>
-              <div class="puma-detail-divider"></div>
-              <div class="puma-detail-size-title">BEDENİNİ SEÇ</div>
-              <div class="puma-detail-size-grid">${sizes}</div>
-              <div class="puma-detail-stock-summary"><span>BUYAKA MAĞAZA STOĞU</span><strong>${p.totalStock} <small>ADET</small></strong></div>
-              <div class="puma-detail-location"><span>RAF LOKASYONU</span><strong>${p.rafLokasyonNo?escapeHTML(p.rafLokasyonNo):"—"}</strong></div>
-              <div class="puma-detail-extra"><span>SEZON</span><b>${escapeHTML(p.sezon)}</b><span>BARKOD</span><b>${escapeHTML(p.barkod)}</b></div>
-              <p class="puma-detail-note">Beden seçenekleri ve adetler Buyaka mağazasının güncel stok dosyasından alınır.</p>
-            </div>
+          <button type="button" class="puma-shop-back" data-store-back>← ÜRÜNLERE DÖN</button>
+          <div class="puma-shop-detail">
+            <div class="puma-shop-gallery"><div class="puma-shop-main-photo">${p.gorsel?`<img src="${escapeHTML(p.gorsel)}" alt="${escapeHTML(p.urun)}" referrerpolicy="no-referrer" onerror="this.style.display='none';this.parentElement.classList.add('no-photo')">`:''}<span class="puma-shop-image-mark">PUMA</span></div><div class="puma-shop-gallery-caption">PUMA ORIGINAL PRODUCT · BUYAKA STORE</div></div>
+            <section class="puma-shop-product-info"><div class="puma-shop-kicker">PUMA / BUYAKA STORE</div><small>${escapeHTML(p.kategori)} · ${escapeHTML(p.cinsiyet)}</small><h2>${escapeHTML(p.urun)}</h2><p class="puma-shop-style">STYLE NO. ${escapeHTML(p.stokKodu)}</p><div class="puma-shop-rule"></div><h3>BEDENİNİ SEÇ</h3><div class="puma-shop-sizes">${sizes}</div><div class="puma-shop-stock-panel"><div><span>BUYAKA MAĞAZA STOĞU</span><strong>${p.totalStock} <small>ADET</small></strong></div><div><span>RAF LOKASYONU</span><strong>${p.rafLokasyonNo?escapeHTML(p.rafLokasyonNo):"—"}</strong></div></div><div class="puma-shop-data"><span>SEZON</span><b>${escapeHTML(p.sezon)}</b><span>BARKOD</span><b>${escapeHTML(p.barkod)}</b></div><p class="puma-shop-footnote">Beden adetleri ve raf lokasyonu güncel Buyaka stok verisinden gösterilir.</p></section>
           </div>`;
-        container.querySelectorAll("[data-size]").forEach(btn=>btn.addEventListener("click",()=>{
-            container.querySelectorAll("[data-size]").forEach(x=>x.classList.remove("selected"));
-            btn.classList.add("selected");
-        }));
+        container.querySelectorAll("[data-size]").forEach(btn=>btn.addEventListener("click",()=>{container.querySelectorAll("[data-size]").forEach(x=>x.classList.remove("selected"));btn.classList.add("selected");}));
     }
-    container.onclick=function(event){
-        const productButton=event.target.closest("[data-store-product]");
-        if(productButton){renderDetail(Number(productButton.dataset.storeProduct));return;}
-        if(event.target.closest("[data-store-back]"))renderGrid();
-    };
+    container.onclick=function(e){const item=e.target.closest("[data-store-product]");if(item){detail(Number(item.dataset.storeProduct));return;}if(e.target.closest("[data-store-back]"))grid();};
     if(!catalog.length){container.innerHTML="<div class='puma-store-empty'>Bu filtrelerde stokta ürün bulunamadı.</div>";return;}
-    renderGrid();
+    grid();
 }
 
 // ======================================================
