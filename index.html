@@ -218,6 +218,18 @@
 body.app-module-open #appSideNav{display:flex!important}
 body.app-module-open #appSideNav.is-hidden{display:flex!important}
 </style>
+<style id="product-query-layout-style">
+.product-search-layout{display:grid;grid-template-columns:minmax(185px,235px) minmax(0,1fr);gap:18px;align-items:start;margin-top:16px}
+.product-query-menu{display:flex;flex-direction:column;gap:10px;position:sticky;top:12px;background:#101010;border:1px solid #383838;border-radius:15px;padding:12px}
+.query-menu-title{color:#ef1734;font-weight:900;letter-spacing:.8px;font-size:13px;padding:5px 4px 10px;border-bottom:1px solid #333}
+.query-menu-item{display:flex;flex-direction:column;gap:7px;padding:11px;background:#1b1b1b;border:1px solid #3a3a3a;border-radius:11px;color:#fff;font-size:12px}
+.query-menu-item>span{font-size:22px;line-height:1}
+.query-menu-item b{font-size:12px}
+.query-menu-item input,.query-menu-item select{width:100%;min-width:0;background:#0c1728;color:#fff;border:1px solid #50647e;border-radius:8px;padding:10px;font-size:13px}
+.product-gallery-area{min-width:0}
+@media(max-width:650px){.product-search-layout{grid-template-columns:112px minmax(0,1fr);gap:8px}.product-query-menu{padding:7px;gap:7px;top:6px}.query-menu-title{font-size:10px;padding:4px 2px 7px}.query-menu-item{padding:8px 6px;gap:5px;font-size:10px}.query-menu-item>span{font-size:19px}.query-menu-item b{font-size:10px}.query-menu-item input,.query-menu-item select{font-size:11px;padding:8px 5px}.product-gallery-area{overflow:hidden}}
+@media(max-width:390px){.product-search-layout{grid-template-columns:100px minmax(0,1fr);gap:6px}}
+</style>
 </head>
 
 <body>
@@ -545,18 +557,16 @@ body.app-module-open #appSideNav.is-hidden{display:flex!important}
             ← Ana Menü
         </button>
 
-        <input
-            type="text"
-            id="searchInput"
-            placeholder="Barkod • Ürün Kodu • Ürün Adı"
-            autocomplete="off"
-        >
-        <div class="stock-filter-row">
-          <select id="productCategoryFilter" class="stock-filter" aria-label="Kategoriye göre filtrele" onchange="searchProducts(document.getElementById('searchInput').value)"><option value="">Tüm kategoriler</option></select>
-          <select id="productGenderFilter" class="stock-filter" aria-label="Cinsiyete göre filtrele" onchange="searchProducts(document.getElementById('searchInput').value)"><option value="">Tüm cinsiyetler</option><option value="erkek">Erkek</option><option value="kadin">Kadın / Kız</option><option value="unisex">Unisex</option></select>
-          <select id="productSizeFilter" class="stock-filter" aria-label="Bedene göre filtrele" onchange="searchProducts(document.getElementById('searchInput').value)"><option value="">Tüm bedenler</option></select>
+        <div class="product-search-layout">
+          <aside class="product-query-menu" aria-label="Ürün sorgulama araçları">
+            <div class="query-menu-title">🔎 ÜRÜN SORGULA</div>
+            <label class="query-menu-item"><span>⌨️</span><b>Ürün / Barkod Ara</b><input type="text" id="searchInput" placeholder="Barkod, kod veya ürün adı" autocomplete="off"></label>
+            <label class="query-menu-item"><span>👟</span><b>Kategori</b><select id="productCategoryFilter" class="stock-filter" aria-label="Kategoriye göre filtrele" onchange="searchProducts(document.getElementById('searchInput').value)"><option value="">Tüm kategoriler</option></select></label>
+            <label class="query-menu-item"><span>👤</span><b>Cinsiyet</b><select id="productGenderFilter" class="stock-filter" aria-label="Cinsiyete göre filtrele" onchange="searchProducts(document.getElementById('searchInput').value)"><option value="">Tüm cinsiyetler</option><option value="erkek">Erkek</option><option value="kadin">Kadın / Kız</option><option value="unisex">Unisex</option></select></label>
+            <label class="query-menu-item"><span>📏</span><b>Beden</b><select id="productSizeFilter" class="stock-filter" aria-label="Bedene göre filtrele" onchange="searchProducts(document.getElementById('searchInput').value)"><option value="">Tüm bedenler</option></select></label>
+          </aside>
+          <div class="product-gallery-area"><div id="results" class="results"></div></div>
         </div>
-        <div id="results" class="results"></div>
 
     </div>
 
