@@ -544,33 +544,35 @@ body.app-module-open #appSideNav.is-hidden{display:flex!important}
       <div id="storeManagementContent"><div class="sm-loading">Mağaza raporu hazırlanıyor…</div></div>
     </section>
 
-    <!-- ÜRÜN SORGULAMA -->
-    <div
-        id="productSearchArea"
-        class="search-area"
-        style="display:none;"
-    >
-
-        <button
-            class="back-button"
-            type="button"
-            onclick="showMainMenu()"
-        >
-            ← Ana Menü
-        </button>
-
-        <div class="product-search-layout">
-          <aside class="product-query-menu" aria-label="Ürün sorgulama araçları">
-            <div class="query-menu-title">🔎 ÜRÜN SORGULA</div>
-            <label class="query-menu-item"><span>⌨️</span><b>Ürün / Barkod Ara</b><input type="text" id="searchInput" placeholder="Barkod, kod veya ürün adı" autocomplete="off"></label>
-            <label class="query-menu-item"><span>👟</span><b>Kategori</b><select id="productCategoryFilter" class="stock-filter" aria-label="Kategoriye göre filtrele" onchange="searchProducts(document.getElementById('searchInput').value)"><option value="">Tüm kategoriler</option></select></label>
-            <label class="query-menu-item"><span>👤</span><b>Cinsiyet</b><select id="productGenderFilter" class="stock-filter" aria-label="Cinsiyete göre filtrele" onchange="searchProducts(document.getElementById('searchInput').value)"><option value="">Tüm cinsiyetler</option><option value="erkek">Erkek</option><option value="kadin">Kadın / Kız</option><option value="unisex">Unisex</option></select></label>
-            <label class="query-menu-item"><span>📏</span><b>Beden</b><select id="productSizeFilter" class="stock-filter" aria-label="Bedene göre filtrele" onchange="searchProducts(document.getElementById('searchInput').value)"><option value="">Tüm bedenler</option></select></label>
-          </aside>
-          <div class="product-gallery-area"><div id="results" class="results"></div></div>
+    <!-- PUMA ONLINE STORE · ÜRÜN SORGULAMA -->
+    <section id="productSearchArea" class="puma-storefront" style="display:none;">
+      <div class="puma-store-topline"><span>BUYAKA MAĞAZA STOKLARI · GÜNCEL ÜRÜN KOLEKSİYONU</span><button type="button" onclick="showMainMenu()">← ANA MENÜ</button></div>
+      <header class="puma-store-header">
+        <div class="puma-store-brand">PUMA<span>®</span></div>
+        <nav class="puma-store-main-nav" aria-label="Koleksiyon kategorileri">
+          <button type="button" class="active" onclick="setProductCategory('')">TÜM ÜRÜNLER</button>
+          <button type="button" onclick="setProductCategory('AYAKKABI')">AYAKKABI</button>
+          <button type="button" onclick="setProductCategory('TEKSTİL')">GİYİM</button>
+          <button type="button" onclick="setProductCategory('AKSESUAR')">AKSESUAR</button>
+        </nav>
+        <div class="puma-store-header-mark">FOREVER. FASTER.</div>
+      </header>
+      <section class="puma-store-hero">
+        <div class="puma-store-hero-copy"><span>THE PUMA COLLECTION</span><h1>PERFORMANCE<br>MEETS STYLE.</h1><p>Buyaka mağazasındaki ürünleri keşfet.</p></div>
+        <div class="puma-store-hero-word">PUMA</div>
+      </section>
+      <section class="puma-store-discovery">
+        <div class="puma-store-search-row">
+          <label class="puma-store-search"><span aria-hidden="true">⌕</span><input type="search" id="searchInput" placeholder="Ürün, ürün kodu veya barkod ara" autocomplete="off"></label>
+          <div class="puma-store-filter"><label for="productCategoryFilter">KATEGORİ</label><select id="productCategoryFilter" onchange="searchProducts(document.getElementById('searchInput').value)"><option value="">Tüm kategoriler</option></select></div>
+          <div class="puma-store-filter"><label for="productGenderFilter">CİNSİYET</label><select id="productGenderFilter" onchange="searchProducts(document.getElementById('searchInput').value)"><option value="">Tümü</option><option value="erkek">Erkek</option><option value="kadin">Kadın / Kız</option><option value="unisex">Unisex</option></select></div>
+          <div class="puma-store-filter"><label for="productSizeFilter">BEDEN</label><select id="productSizeFilter" onchange="searchProducts(document.getElementById('searchInput').value)"><option value="">Tüm bedenler</option></select></div>
         </div>
-
-    </div>
+        <div class="puma-store-collection-heading"><div><span>SHOP THE COLLECTION</span><h2>ÜRÜNLERİ KEŞFET</h2></div><p>Stokta bulunan modeller</p></div>
+        <div id="results" class="puma-store-results" aria-live="polite"></div>
+      </section>
+      <footer class="puma-store-footer"><strong>PUMA</strong><span>FOREVER. FASTER. · BUYAKA STORE</span></footer>
+    </section>
 
     <!-- BEDEN BAZLI SORGULAMA -->
     <div
