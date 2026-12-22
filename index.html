@@ -231,64 +231,7 @@ body.app-module-open #appSideNav.is-hidden{display:flex!important}
 @media(max-width:390px){.product-search-layout{grid-template-columns:100px minmax(0,1fr);gap:6px}}
 </style>
 
-<style id="puma-product-page-redesign">
-/* Yalnızca Ürün Sorgulama: Dribbble referansındaki açık, beyaz ve kırmızı PUMA ürün sayfası dili. */
-#productSearchArea{background:#fff!important;color:#171717!important;min-height:100vh;padding:24px clamp(14px,3vw,42px) 56px!important;max-width:none!important}
-#productSearchArea *{box-sizing:border-box}
-#productSearchArea .product-search-layout{display:flex!important;flex-direction:column!important;gap:20px!important;margin:0 auto!important;max-width:1180px}
-#productSearchArea .product-query-menu{position:relative!important;top:auto!important;display:grid!important;grid-template-columns:minmax(230px,1.7fr) repeat(3,minmax(130px,1fr))!important;gap:10px!important;padding:0!important;background:transparent!important;border:0!important;border-radius:0!important}
-#productSearchArea .query-menu-title{display:none!important}
-#productSearchArea .query-menu-item{display:flex!important;flex-direction:column!important;gap:7px!important;padding:0!important;background:transparent!important;border:0!important;border-radius:0!important;color:#222!important;font-size:10px!important;font-weight:800!important;letter-spacing:.6px!important}
-#productSearchArea .query-menu-item>span{display:none!important}
-#productSearchArea .query-menu-item b{color:#333!important;font-size:10px!important;letter-spacing:.7px!important;text-transform:uppercase}
-#productSearchArea .query-menu-item input,#productSearchArea .query-menu-item select{width:100%!important;min-height:48px!important;padding:0 14px!important;border:1px solid #dedede!important;border-radius:2px!important;background:#f7f7f7!important;color:#171717!important;font:13px Tahoma,Arial,sans-serif!important;box-shadow:none!important}
-#productSearchArea .query-menu-item input::placeholder{color:#888!important}
-#productSearchArea #productCameraTools{display:flex!important;align-items:center!important;margin:0!important}
-#productSearchArea #productCameraOpen{width:48px!important;height:48px!important;border:0!important;border-radius:2px!important;background:#fa1747!important;color:#fff!important;box-shadow:none!important}
-#productSearchArea .product-gallery-area{width:100%!important;min-width:0!important;overflow:visible!important}
-#productSearchArea #results{margin:0!important;padding:0!important;background:#fff!important;color:#171717!important}
-#productSearchArea .puma-product-page{width:100%;padding:22px 0 30px;background:#fff!important;color:#171717!important}
-#productSearchArea .puma-product-main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(320px,.95fr);gap:clamp(24px,5vw,70px);align-items:center}
-#productSearchArea .puma-product-visual{height:clamp(300px,43vw,520px);display:flex;align-items:center;justify-content:center;overflow:hidden;background:#f5f5f5!important}
-#productSearchArea .puma-product-visual img{width:100%;height:100%;object-fit:contain;display:block;border:0!important;border-radius:0!important;background:transparent!important}
-#productSearchArea .puma-no-image span{font-size:44px;font-weight:900;font-style:italic;color:#d7193f!important}
-#productSearchArea .puma-product-info{min-width:0;padding:8px 0;color:#171717!important}
-#productSearchArea .puma-product-kicker{margin-bottom:12px;color:#e6002b!important;font-size:10px;font-weight:900;letter-spacing:1.8px}
-#productSearchArea .puma-product-info h2{margin:0 0 9px;color:#171717!important;font-size:clamp(25px,3vw,38px);line-height:1.12;font-weight:900;letter-spacing:-.8px}
-#productSearchArea .puma-product-code{color:#777!important;font-size:13px}
-#productSearchArea .puma-product-rule{height:1px;margin:22px 0;background:#e5e5e5}
-#productSearchArea .puma-product-label{margin:0 0 13px;color:#777!important;font-size:10px;font-weight:900;letter-spacing:1.2px}
-#productSearchArea .puma-product-facts{display:grid;grid-template-columns:1fr 1.2fr;gap:11px 16px;font-size:12px}
-#productSearchArea .puma-product-facts span{color:#777!important}
-#productSearchArea .puma-product-facts b{color:#171717!important;text-align:right;font-weight:700;overflow-wrap:anywhere}
-#productSearchArea .puma-product-stock-total{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:24px;padding:16px 0;border-top:1px solid #e5e5e5;border-bottom:1px solid #e5e5e5}
-#productSearchArea .puma-product-stock-total span{color:#555!important;font-size:12px}
-#productSearchArea .puma-product-stock-total strong{color:#171717!important;font-size:24px;font-weight:900}
-#productSearchArea .puma-product-stock-total small{font-size:11px;font-weight:500;color:#777!important}
-#productSearchArea .puma-product-stock-section{margin:26px 0 0;padding:0}
-#productSearchArea .puma-size-stock-list{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 22px}
-#productSearchArea .puma-size-stock{min-width:54px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 12px;border:1px solid #dedede;background:#fff!important;color:#171717!important}
-#productSearchArea .puma-size-stock span{color:#171717!important;font-size:12px;font-weight:800}
-#productSearchArea .puma-size-stock b{color:#e6002b!important;font-size:11px;font-weight:900}
-#productSearchArea .puma-product-location{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;background:#f5f5f5!important}
-#productSearchArea .puma-product-location span{color:#666!important;font-size:10px;font-weight:900;letter-spacing:1px}
-#productSearchArea .puma-product-location strong{color:#171717!important;font-size:18px;font-weight:900}
-#productSearchArea .puma-product-separator{height:1px;margin:6px 0;background:#e6e6e6}
-#productSearchArea .notfound{padding:28px 0;background:#fff!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#555!important}
-@media(max-width:760px){
- #productSearchArea{padding:18px 16px 40px!important}
- #productSearchArea .product-query-menu{grid-template-columns:1fr 1fr!important;gap:12px 9px!important}
- #productSearchArea .query-menu-item:first-of-type{grid-column:1/-1}
- #productSearchArea .puma-product-page{padding:12px 0 24px}
- #productSearchArea .puma-product-main{grid-template-columns:1fr;gap:20px}
- #productSearchArea .puma-product-visual{height:clamp(270px,82vw,390px)}
- #productSearchArea .puma-product-info{padding:0 2px}
- #productSearchArea .puma-product-info h2{font-size:27px}
- #productSearchArea .puma-product-rule{margin:17px 0}
- #productSearchArea .puma-product-stock-section{margin-top:23px}
- #productSearchArea .puma-size-stock{min-width:49px;padding:9px 10px}
-}
-</style>
+
 </head>
 
 <body>
