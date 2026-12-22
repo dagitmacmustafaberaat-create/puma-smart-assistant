@@ -373,6 +373,10 @@ function showProductSearch() {
     if (sizeArea) sizeArea.style.display = "none";
     if (!area) return;
     area.style.display = "block";
+    area.style.position = "fixed";
+    area.style.inset = "0";
+    area.style.zIndex = "9000";
+    area.style.overflow = "auto";
     area.style.padding = "0";
     area.style.margin = "0";
     area.style.width = "100%";
