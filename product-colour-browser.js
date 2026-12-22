@@ -9,9 +9,9 @@
   .sr-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;gap:8px}
   .sr-head strong{font-size:15px;letter-spacing:1.5px;color:#ff2941}
   .sr-count{font-size:12px;color:#bbb}
-  .sr-stage{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#fff 20%,#e5e5e5 100%);height:clamp(260px,43vw,470px);touch-action:pan-y;isolation:isolate}
+  .sr-stage{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#252525 0%,#080808 72%,#000 100%);height:clamp(260px,43vw,470px);touch-action:pan-y;isolation:isolate}
   .sr-shoe{position:absolute;top:50%;left:50%;width:57%;height:75%;border:0;background:none;padding:0;cursor:pointer;transition:transform .45s cubic-bezier(.2,.75,.2,1),opacity .4s;display:flex;align-items:center;justify-content:center}
-  .sr-shoe img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;pointer-events:none;filter:drop-shadow(0 10px 8px #0002)}
+  .sr-shoe img{width:100%;height:100%;object-fit:contain;mix-blend-mode:screen;pointer-events:none;filter:drop-shadow(0 10px 8px #0005)}
   .sr-shoe:focus-visible{outline:2px solid #d5001c;outline-offset:-4px}
   .sr-missing{color:#555;font-weight:bold;font-size:14px;text-align:center}
   .sr-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:#191919}
@@ -29,7 +29,7 @@
   .sr-detail .product-card{margin:0;max-width:none;width:100%}
   .sr-detail .product-image{display:none}
   .sr-close{background:#333;border-radius:8px;padding:9px 12px;margin:0 0 10px}
-  @media(max-width:550px){.sr-shoe{width:66%;height:72%}.sr-info{align-items:stretch;flex-direction:column}.sr-open{width:100%}.sr-stage{height:280px}.sr-head,.sr-info{padding:12px}}
+  @media(max-width:550px){.sr-shoe{width:76%;height:76%}.sr-info{align-items:stretch;flex-direction:column}.sr-open{width:100%}.sr-stage{height:340px}.sr-head,.sr-info{padding:12px}}
   @media(prefers-reduced-motion:reduce){.sr-shoe{transition:none}}
   `;
   document.head.appendChild(style);
@@ -60,7 +60,7 @@
       current=(i+data.length)%data.length;opened=false;detail.hidden=true;detail.replaceChildren();
       shoes.forEach((b,j)=>{
         const d=j-current, visible=Math.abs(d)<=2;
-        b.style.transform="translate(-50%,-50%) translate("+d*44+"%, "+Math.abs(d)*-12+"%) scale("+ (d===0?1:Math.abs(d)===1?.52:.32)+")";
+        b.style.transform="translate(-50%,-50%) translate("+d*49+"%, "+Math.abs(d)*-12+"%) scale("+ (d===0?1:Math.abs(d)===1?.48:.28)+")";
         b.style.opacity=visible?(d===0?"1":".65"):"0";b.style.zIndex=String(10-Math.abs(d));b.style.pointerEvents=visible?"auto":"none";b.tabIndex=visible?0:-1;
         b.setAttribute("aria-pressed",String(d===0));
       });
