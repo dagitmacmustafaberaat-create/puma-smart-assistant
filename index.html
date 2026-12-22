@@ -551,24 +551,36 @@ body.app-module-open #appSideNav.is-hidden{display:flex!important}
         <div class="puma-store-brand">PUMA<span>®</span></div>
         <nav class="puma-store-main-nav" aria-label="Koleksiyon kategorileri">
           <button type="button" class="active" onclick="setProductCategory('')">TÜM ÜRÜNLER</button>
-          <button type="button" onclick="setProductCategory('AYAKKABI')">AYAKKABI</button>
-          <button type="button" onclick="setProductCategory('TEKSTİL')">GİYİM</button>
-          <button type="button" onclick="setProductCategory('AKSESUAR')">AKSESUAR</button>
+          <button type="button" onclick="setProductCategory('Ayakkabı')">AYAKKABI</button>
+          <button type="button" onclick="setProductCategory('Tekstil')">GİYİM</button>
+          <button type="button" onclick="setProductCategory('Aksesuar')">AKSESUAR</button>
         </nav>
         <div class="puma-store-header-mark">FOREVER. FASTER.</div>
       </header>
       <section class="puma-store-hero">
-        <div class="puma-store-hero-copy"><span>THE PUMA COLLECTION</span><h1>PERFORMANCE<br>MEETS STYLE.</h1><p>Buyaka mağazasındaki ürünleri keşfet.</p></div>
+        <div class="puma-store-hero-copy"><span>FOREVER. FASTER.</span><h1>FIND YOUR<br>NEW FAVORITE.</h1><p>Buyaka mağazasındaki PUMA koleksiyonunu keşfet.</p><button type="button" onclick="document.getElementById('productResultsStart').scrollIntoView({behavior:'smooth'})">KOLEKSİYONU KEŞFET <b>→</b></button></div>
         <div class="puma-store-hero-word">PUMA</div>
       </section>
       <section class="puma-store-discovery">
+        <div class="puma-store-audience" aria-label="Cinsiyete göre ürünler">
+          <button type="button" class="active" onclick="setProductGender('')">TÜMÜ</button>
+          <button type="button" onclick="setProductGender('kadin')">KADIN</button>
+          <button type="button" onclick="setProductGender('erkek')">ERKEK</button>
+          <button type="button" onclick="setProductGender('unisex')">UNISEX</button>
+        </div>
+        <div class="puma-store-category-strip" aria-label="Hızlı kategori seçimi">
+          <button type="button" onclick="setProductCategory('')">Tüm koleksiyon <span>→</span></button>
+          <button type="button" onclick="setProductCategory('Ayakkabı')">Ayakkabı <span>→</span></button>
+          <button type="button" onclick="setProductCategory('Tekstil')">Giyim <span>→</span></button>
+          <button type="button" onclick="setProductCategory('Aksesuar')">Aksesuar <span>→</span></button>
+        </div>
         <div class="puma-store-search-row">
           <label class="puma-store-search"><span aria-hidden="true">⌕</span><input type="search" id="searchInput" placeholder="Ürün, ürün kodu veya barkod ara" autocomplete="off"></label>
           <div class="puma-store-filter"><label for="productCategoryFilter">KATEGORİ</label><select id="productCategoryFilter" onchange="searchProducts(document.getElementById('searchInput').value)"><option value="">Tüm kategoriler</option></select></div>
           <div class="puma-store-filter"><label for="productGenderFilter">CİNSİYET</label><select id="productGenderFilter" onchange="searchProducts(document.getElementById('searchInput').value)"><option value="">Tümü</option><option value="erkek">Erkek</option><option value="kadin">Kadın / Kız</option><option value="unisex">Unisex</option></select></div>
           <div class="puma-store-filter"><label for="productSizeFilter">BEDEN</label><select id="productSizeFilter" onchange="searchProducts(document.getElementById('searchInput').value)"><option value="">Tüm bedenler</option></select></div>
         </div>
-        <div class="puma-store-collection-heading"><div><span>SHOP THE COLLECTION</span><h2>ÜRÜNLERİ KEŞFET</h2></div><p>Stokta bulunan modeller</p></div>
+        <div id="productResultsStart" class="puma-store-collection-heading"><div><span>SHOP THE COLLECTION</span><h2>ÜRÜNLERİ KEŞFET</h2></div><p>Stokta bulunan modeller</p></div>
         <div id="results" class="puma-store-results" aria-live="polite"></div>
       </section>
       <footer class="puma-store-footer"><strong>PUMA</strong><span>FOREVER. FASTER. · BUYAKA STORE</span></footer>
