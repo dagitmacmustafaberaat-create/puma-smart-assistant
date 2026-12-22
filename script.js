@@ -521,9 +521,24 @@ function populateProductFilters() {
 }
 function setProductCategory(category) {
     const select=document.getElementById("productCategoryFilter");
-    if(select)select.value=category||"";
-    document.querySelectorAll("#productSearchArea .puma-store-main-nav button").forEach(button=>{
-        button.classList.toggle("active",button.getAttribute("onclick")===`setProductCategory('${category||""}')`);
+    if(select){
+        const wanted=String(category||"").toLocaleLowerCase("tr-TR");
+        const option=[...select.options].find(o=>String(o.value).toLocaleLowerCase("tr-TR")===wanted);
+        select.value=option?option.value:"";
+    }
+    const active=String(category||"").toLocaleLowerCase("tr-TR");
+    document.querySelectorAll("#productSearchArea .puma-store-main-nav button,#productSearchArea .puma-store-category-strip button").forEach(button=>{
+        const match=button.getAttribute("onclick")||"";
+        button.classList.toggle("active",match.includes("setProductCategory('"+(category||"")+"')"));
+    });
+    searchProducts(document.getElementById("searchInput")?.value||"");
+}
+function setProductGender(gender) {
+    const select=document.getElementById("productGenderFilter");
+    if(select)select.value=gender||"";
+    document.querySelectorAll("#productSearchArea .puma-store-audience button").forEach(button=>{
+        const match=button.getAttribute("onclick")||"";
+        button.classList.toggle("active",match.includes("setProductGender('"+(gender||"")+"')"));
     });
     searchProducts(document.getElementById("searchInput")?.value||"");
 }
