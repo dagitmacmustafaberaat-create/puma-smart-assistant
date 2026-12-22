@@ -366,25 +366,24 @@ function showMainMenu() {
 // ÜRÜN SORGULAMA
 // ======================================================
 function showProductSearch() {
-    const mainMenu = document.getElementById("mainMenu");
-    const productSearchArea = document.getElementById("productSearchArea");
-    const sizeSearchArea = document.getElementById("sizeSearchArea");
-    const educationArea = document.getElementById("educationArea");
-    const dailyTasksArea = document.getElementById("dailyTasksArea");
-    const vmStandardsArea = document.getElementById("vmStandardsArea");
-    if (mainMenu) mainMenu.style.display = "none";
-    if (dailyTasksArea) dailyTasksArea.style.display = "none";
-    if (vmStandardsArea) vmStandardsArea.style.display = "none";
-    if (productSearchArea) productSearchArea.style.display = "block";
-    if (sizeSearchArea) sizeSearchArea.style.display = "none";
-    if (educationArea) educationArea.style.display = "none";
-    const input = document.getElementById("searchInput");
-    if (input) {
-        input.value = "";
-        setTimeout(function () { input.focus(); }, 100);
-    }
-    const results = document.getElementById("results");
-    if (results) results.innerHTML = "";
+    const mainMenu=document.getElementById("mainMenu");
+    const area=document.getElementById("productSearchArea");
+    const sizeArea=document.getElementById("sizeSearchArea");
+    ["educationArea","dailyTasksArea","vmStandardsArea","shiftProgramArea","sdKarneArea"].forEach(id=>{
+        const el=document.getElementById(id);if(el)el.style.display="none";
+    });
+    if(mainMenu)mainMenu.style.display="none";
+    if(sizeArea)sizeArea.style.display="none";
+    if(area)area.style.display="block";
+    document.body.classList.add("app-module-open");
+    const input=document.getElementById("searchInput");
+    if(input)input.value="";
+    ["productCategoryFilter","productGenderFilter","productSizeFilter"].forEach(id=>{
+        const el=document.getElementById(id);if(el)el.value="";
+    });
+    const results=document.getElementById("results");
+    if(results)renderProducts(products,results);
+    window.scrollTo({top:0,behavior:"smooth"});
 }
 
 // ======================================================
@@ -527,10 +526,7 @@ function searchProducts(text) {
     const selectedCategory = document.getElementById("productCategoryFilter")?.value || "";
     const selectedGender = document.getElementById("productGenderFilter")?.value || "";
     const selectedSize = (document.getElementById("productSizeFilter")?.value || "").trim().toLocaleLowerCase("tr-TR");
-    if (!search && !selectedCategory && !selectedGender && !selectedSize) {
-        results.innerHTML = "";
-        return;
-    }
+    // Mağaza görünümünde boş arama tüm stoklu koleksiyonu gösterir.
 
     const searchNormal = normalizeSearch(search);
     const searchCode = normalizeCode(search);
@@ -606,61 +602,93 @@ function searchProducts(text) {
 // ======================================================
 function renderProducts(list, container) {
     const grouped = {};
-    list.forEach(function (item) {
+    (list || []).forEach(function (item) {
         if (getStok(item) <= 0) return;
-        const stokKodu = getStokKodu(item), barkod = getBarkod(item), urun = getUrun(item), image = getGorsel(item);
-        const key = stokKodu || barkod || urun;
-        if (!grouped[key]) grouped[key] = { urun: urun || "-", stokKodu: stokKodu || "-", barkod: barkod || "-", kategori: getKategori(item) || "-", cinsiyet: getCinsiyet(item) || "-", sezon: getSezon(item) || "-", rafLokasyonNo: getRafLokasyon(item), gorsel: image || "", totalStock: 0, sizes: [] };
-        else if (!grouped[key].gorsel && image) grouped[key].gorsel = image;
-        grouped[key].sizes.push({ beden: getBeden(item) || "-", stok: getStok(item) });
+        const code = getStokKodu(item), barcode = getBarkod(item), name = getUrun(item);
+        const key = code || barcode || name;
+        if (!grouped[key]) grouped[key] = {
+            urun: name || "PUMA Ürün", stokKodu: code || "-", barkod: barcode || "-",
+            kategori: getKategori(item) || "-", cinsiyet: getCinsiyet(item) || "-",
+            sezon: getSezon(item) || "-", rafLokasyonNo: getRafLokasyon(item),
+            gorsel: getGorsel(item) || "", totalStock: 0, sizes: []
+        };
+        if (!grouped[key].gorsel && getGorsel(item)) grouped[key].gorsel = getGorsel(item);
         grouped[key].totalStock += getStok(item);
+        grouped[key].sizes.push({beden:getBeden(item)||"-",stok:getStok(item)});
     });
-    const productsToShow = Object.values(grouped).map(function (product) {
-        const sizeMap = {};
-        product.sizes.forEach(function (size) {
-            const key = String(size.beden).trim().toLocaleLowerCase("tr-TR");
-            if (!sizeMap[key]) sizeMap[key] = { beden: size.beden, stok: 0 };
-            sizeMap[key].stok += Number(size.stok) || 0;
+    const catalog = Object.values(grouped).map(function(p){
+        const sizeMap={};
+        p.sizes.forEach(s=>{
+            const k=String(s.beden).trim().toLocaleLowerCase("tr-TR");
+            if(!sizeMap[k])sizeMap[k]={beden:s.beden,stok:0};
+            sizeMap[k].stok+=Number(s.stok)||0;
         });
-        product.sizes = Object.values(sizeMap).filter(size => size.stok > 0);
-        product.sizes.sort(function (a, b) {
-            const an = parseFloat(String(a.beden).replace(",", ".")), bn = parseFloat(String(b.beden).replace(",", "."));
-            if (!isNaN(an) && !isNaN(bn)) return an - bn;
-            return String(a.beden).localeCompare(String(b.beden), "tr-TR");
+        p.sizes=Object.values(sizeMap).filter(s=>s.stok>0).sort((a,b)=>{
+            const an=parseFloat(String(a.beden).replace(",",".")),bn=parseFloat(String(b.beden).replace(",","."));
+            if(!Number.isNaN(an)&&!Number.isNaN(bn))return an-bn;
+            return String(a.beden).localeCompare(String(b.beden),"tr-TR");
         });
-        product.gorsel = findImage(product) || product.gorsel;
-        return product;
-    }).filter(product => product.sizes.length);
-    container._pumaProducts = productsToShow;
-    if (!productsToShow.length) { container.innerHTML = "<div class='notfound'>Stokta ürün bulunamadı.</div>"; return; }
-    function showCatalog() {
-        container.innerHTML = `
-          <div class="puma-catalog-head"><div><span class="puma-catalog-eyebrow">BUYAKA · PUMA</span><h2>ÜRÜN KATALOĞU</h2></div><span class="puma-catalog-count">${productsToShow.length} ÜRÜN</span></div>
-          <div class="puma-catalog-grid">${productsToShow.map(function (product, index) {
-            const visual = product.gorsel ? `<img src="${escapeHTML(product.gorsel)}" alt="${escapeHTML(product.urun)}" loading="lazy" referrerpolicy="no-referrer" onerror="tryNextImage(this)">` : `<div class="puma-catalog-no-image">PUMA</div>`;
-            return `<button type="button" class="puma-catalog-item" data-puma-open="${index}"><span class="puma-catalog-image">${visual}</span><span class="puma-catalog-name">${escapeHTML(product.urun)}</span><span class="puma-catalog-code">STYLE ${escapeHTML(product.stokKodu)}</span><span class="puma-catalog-stock">${product.totalStock} ADET · STOĞA GÖRE</span></button>`;
+        p.gorsel=findImage(p)||p.gorsel;
+        p.sizeCount=p.sizes.length;
+        return p;
+    }).filter(p=>p.sizes.length);
+    const sort=document.getElementById("productSort")?.value||"featured";
+    if(sort==="name")catalog.sort((a,b)=>a.urun.localeCompare(b.urun,"tr"));
+    if(sort==="stock")catalog.sort((a,b)=>b.totalStock-a.totalStock);
+    container._pumaCatalog=catalog;
+
+    function renderGrid(){
+        const activeCategory=document.getElementById("productCategoryFilter")?.value||"";
+        const categoryLabel=activeCategory||"TÜM KOLEKSİYON";
+        container.innerHTML=`
+          <div class="puma-store-results-head">
+            <div><span class="puma-store-eyebrow">PUMA · BUYAKA STORE</span><h2>${escapeHTML(categoryLabel)}</h2><p>${catalog.length} ürün modeli · Mağaza stoklarına göre</p></div>
+            <label class="puma-sort-label">SIRALA <select id="productSort" aria-label="Ürünleri sırala"><option value="featured">Öne çıkanlar</option><option value="name">Ürün adı</option><option value="stock">Stok miktarı</option></select></label>
+          </div>
+          <div class="puma-store-grid">${catalog.map((p,i)=>{
+            const image=p.gorsel?`<img src="${escapeHTML(p.gorsel)}" alt="${escapeHTML(p.urun)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none';this.parentElement.classList.add('image-unavailable')">`:``;
+            return `<button type="button" class="puma-store-product" data-store-product="${i}">
+              <span class="puma-store-product-image">${image}<span class="puma-image-fallback">PUMA</span></span>
+              <span class="puma-store-product-meta"><span class="puma-store-product-category">${escapeHTML(p.kategori)} · ${escapeHTML(p.cinsiyet)}</span><strong>${escapeHTML(p.urun)}</strong><span class="puma-store-product-code">Style ${escapeHTML(p.stokKodu)}</span><span class="puma-store-product-stock">Mağazada mevcut</span></span>
+            </button>`;
           }).join("")}</div>`;
+        const sortSelect=container.querySelector("#productSort");
+        if(sortSelect){sortSelect.value=sort;sortSelect.addEventListener("change",function(){document.getElementById("productSort").value=this.value;renderProducts(list,container);});}
     }
-    function showDetail(index) {
-        const product = productsToShow[index]; if (!product) return;
-        const visual = product.gorsel ? `<img src="${escapeHTML(product.gorsel)}" alt="${escapeHTML(product.urun)}" referrerpolicy="no-referrer" onerror="tryNextImage(this)">` : `<div class="puma-detail-no-image">PUMA</div>`;
-        const sizes = product.sizes.map(size => `<div class="puma-detail-size"><span>${escapeHTML(size.beden)}</span><b>${size.stok}</b></div>`).join("");
-        container.innerHTML = `
-          <button type="button" class="puma-detail-back" data-puma-back>‹ TÜM ÜRÜNLER</button>
-          <div class="puma-detail-layout"><div class="puma-detail-visual">${visual}</div><div class="puma-detail-content">
-            <span class="puma-catalog-eyebrow">PUMA · BUYAKA STOCK</span><h2>${escapeHTML(product.urun)}</h2><div class="puma-detail-style">STYLE NO. ${escapeHTML(product.stokKodu)}</div>
-            <div class="puma-detail-total"><span>TOPLAM MAĞAZA STOĞU</span><strong>${product.totalStock} <small>ADET</small></strong></div>
-            <div class="puma-detail-section-title">BEDEN / STOK DAĞILIMI</div><div class="puma-detail-sizes">${sizes}</div>
-            <div class="puma-detail-location"><span>RAF LOKASYONU</span><strong>${product.rafLokasyonNo ? escapeHTML(product.rafLokasyonNo) : "—"}</strong></div>
-            <div class="puma-detail-facts"><div><span>KATEGORİ</span><b>${escapeHTML(product.kategori)}</b></div><div><span>CİNSİYET</span><b>${escapeHTML(product.cinsiyet)}</b></div><div><span>SEZON</span><b>${escapeHTML(product.sezon)}</b></div><div><span>BARKOD</span><b>${escapeHTML(product.barkod)}</b></div></div>
-          </div></div>`;
+    function renderDetail(index){
+        const p=catalog[index];if(!p)return;
+        const image=p.gorsel?`<img src="${escapeHTML(p.gorsel)}" alt="${escapeHTML(p.urun)}" referrerpolicy="no-referrer" onerror="this.style.display='none';this.parentElement.classList.add('image-unavailable')">`:``;
+        const sizes=p.sizes.map(s=>`<button type="button" class="puma-size-option" data-size="${escapeHTML(s.beden)}"><span>${escapeHTML(s.beden)}</span><small>${s.stok} adet</small></button>`).join("");
+        container.innerHTML=`
+          <button type="button" class="puma-store-back" data-store-back>← KOLEKSİYONA DÖN</button>
+          <div class="puma-store-detail">
+            <div class="puma-store-detail-image"><span class="puma-detail-image-fallback">PUMA</span>${image}</div>
+            <div class="puma-store-detail-info">
+              <div class="puma-store-eyebrow">PUMA · BUYAKA STORE</div>
+              <div class="puma-detail-category">${escapeHTML(p.kategori)} / ${escapeHTML(p.cinsiyet)}</div>
+              <h2>${escapeHTML(p.urun)}</h2>
+              <div class="puma-detail-code">STYLE NO. ${escapeHTML(p.stokKodu)}</div>
+              <div class="puma-detail-divider"></div>
+              <div class="puma-detail-size-title">BEDENİNİ SEÇ</div>
+              <div class="puma-detail-size-grid">${sizes}</div>
+              <div class="puma-detail-stock-summary"><span>BUYAKA MAĞAZA STOĞU</span><strong>${p.totalStock} <small>ADET</small></strong></div>
+              <div class="puma-detail-location"><span>RAF LOKASYONU</span><strong>${p.rafLokasyonNo?escapeHTML(p.rafLokasyonNo):"—"}</strong></div>
+              <div class="puma-detail-extra"><span>SEZON</span><b>${escapeHTML(p.sezon)}</b><span>BARKOD</span><b>${escapeHTML(p.barkod)}</b></div>
+              <p class="puma-detail-note">Beden seçenekleri ve adetler Buyaka mağazasının güncel stok dosyasından alınır.</p>
+            </div>
+          </div>`;
+        container.querySelectorAll("[data-size]").forEach(btn=>btn.addEventListener("click",()=>{
+            container.querySelectorAll("[data-size]").forEach(x=>x.classList.remove("selected"));
+            btn.classList.add("selected");
+        }));
     }
-    container.onclick = function (event) {
-        const openButton = event.target.closest("[data-puma-open]");
-        if (openButton && container.contains(openButton)) { showDetail(Number(openButton.getAttribute("data-puma-open"))); return; }
-        if (event.target.closest("[data-puma-back]")) showCatalog();
+    container.onclick=function(event){
+        const productButton=event.target.closest("[data-store-product]");
+        if(productButton){renderDetail(Number(productButton.dataset.storeProduct));return;}
+        if(event.target.closest("[data-store-back]"))renderGrid();
     };
-    showCatalog();
+    if(!catalog.length){container.innerHTML="<div class='puma-store-empty'>Bu filtrelerde stokta ürün bulunamadı.</div>";return;}
+    renderGrid();
 }
 
 // ======================================================
