@@ -608,90 +608,59 @@ function renderProducts(list, container) {
     const grouped = {};
     list.forEach(function (item) {
         if (getStok(item) <= 0) return;
-        const stokKodu = getStokKodu(item);
-        const barkod = getBarkod(item);
-        const urun = getUrun(item);
-        const image = getGorsel(item);
+        const stokKodu = getStokKodu(item), barkod = getBarkod(item), urun = getUrun(item), image = getGorsel(item);
         const key = stokKodu || barkod || urun;
-        if (!grouped[key]) {
-            grouped[key] = {
-                urun: urun || "-",
-                stokKodu: stokKodu || "-",
-                barkod: barkod || "-",
-                kategori: getKategori(item) || "-",
-                cinsiyet: getCinsiyet(item) || "-",
-                sezon: getSezon(item) || "-",
-                rafLokasyonNo: getRafLokasyon(item),
-                gorsel: image || "",
-                totalStock: 0,
-                sizes: []
-            };
-        } else if (!grouped[key].gorsel && image) {
-            grouped[key].gorsel = image;
-        }
+        if (!grouped[key]) grouped[key] = { urun: urun || "-", stokKodu: stokKodu || "-", barkod: barkod || "-", kategori: getKategori(item) || "-", cinsiyet: getCinsiyet(item) || "-", sezon: getSezon(item) || "-", rafLokasyonNo: getRafLokasyon(item), gorsel: image || "", totalStock: 0, sizes: [] };
+        else if (!grouped[key].gorsel && image) grouped[key].gorsel = image;
         grouped[key].sizes.push({ beden: getBeden(item) || "-", stok: getStok(item) });
         grouped[key].totalStock += getStok(item);
     });
-
-    const productsToShow = Object.values(grouped).map(function(product) {
+    const productsToShow = Object.values(grouped).map(function (product) {
         const sizeMap = {};
-        product.sizes.forEach(function(size) {
+        product.sizes.forEach(function (size) {
             const key = String(size.beden).trim().toLocaleLowerCase("tr-TR");
             if (!sizeMap[key]) sizeMap[key] = { beden: size.beden, stok: 0 };
             sizeMap[key].stok += Number(size.stok) || 0;
         });
         product.sizes = Object.values(sizeMap).filter(size => size.stok > 0);
-        product.sizes.sort(function(a,b) {
-            const an = parseFloat(String(a.beden).replace(",", "."));
-            const bn = parseFloat(String(b.beden).replace(",", "."));
+        product.sizes.sort(function (a, b) {
+            const an = parseFloat(String(a.beden).replace(",", ".")), bn = parseFloat(String(b.beden).replace(",", "."));
             if (!isNaN(an) && !isNaN(bn)) return an - bn;
             return String(a.beden).localeCompare(String(b.beden), "tr-TR");
         });
         product.gorsel = findImage(product) || product.gorsel;
         return product;
     }).filter(product => product.sizes.length);
-
-    if (!productsToShow.length) {
-        container.innerHTML = "<div class='notfound'>Stokta ürün bulunamadı.</div>";
-        return;
+    container._pumaProducts = productsToShow;
+    if (!productsToShow.length) { container.innerHTML = "<div class='notfound'>Stokta ürün bulunamadı.</div>"; return; }
+    function showCatalog() {
+        container.innerHTML = `
+          <div class="puma-catalog-head"><div><span class="puma-catalog-eyebrow">BUYAKA · PUMA</span><h2>ÜRÜN KATALOĞU</h2></div><span class="puma-catalog-count">${productsToShow.length} ÜRÜN</span></div>
+          <div class="puma-catalog-grid">${productsToShow.map(function (product, index) {
+            const visual = product.gorsel ? `<img src="${escapeHTML(product.gorsel)}" alt="${escapeHTML(product.urun)}" loading="lazy" referrerpolicy="no-referrer" onerror="tryNextImage(this)">` : `<div class="puma-catalog-no-image">PUMA</div>`;
+            return `<button type="button" class="puma-catalog-item" data-puma-open="${index}"><span class="puma-catalog-image">${visual}</span><span class="puma-catalog-name">${escapeHTML(product.urun)}</span><span class="puma-catalog-code">STYLE ${escapeHTML(product.stokKodu)}</span><span class="puma-catalog-stock">${product.totalStock} ADET · STOĞA GÖRE</span></button>`;
+          }).join("")}</div>`;
     }
-
-    container.innerHTML = productsToShow.map(function(product, index) {
-        const sizesHTML = product.sizes.map(function(size) {
-            return `<div class="puma-size-stock"><span>${escapeHTML(size.beden)}</span><b>${size.stok}</b></div>`;
-        }).join("");
-        const imageHTML = product.gorsel
-            ? `<div class="puma-product-visual"><img src="${escapeHTML(product.gorsel)}" alt="${escapeHTML(product.urun)}" loading="lazy" referrerpolicy="no-referrer" onerror="tryNextImage(this)"></div>`
-            : `<div class="puma-product-visual puma-no-image"><span>PUMA</span></div>`;
-        return `
-          <article class="puma-product-page" data-product-index="${index}">
-            <div class="puma-product-main">
-              ${imageHTML}
-              <div class="puma-product-info">
-                <div class="puma-product-kicker">PUMA · BUYAKA STOCK FINDER</div>
-                <h2>${escapeHTML(product.urun)}</h2>
-                <div class="puma-product-code">Ürün Kodu: ${escapeHTML(product.stokKodu)}</div>
-                <div class="puma-product-rule"></div>
-                <div class="puma-product-label">ÜRÜN BİLGİLERİ</div>
-                <div class="puma-product-facts">
-                  <span>Kategori</span><b>${escapeHTML(product.kategori)}</b>
-                  <span>Cinsiyet</span><b>${escapeHTML(product.cinsiyet)}</b>
-                  <span>Sezon</span><b>${escapeHTML(product.sezon)}</b>
-                  <span>Barkod</span><b>${escapeHTML(product.barkod)}</b>
-                </div>
-                <div class="puma-product-stock-total"><span>Mağaza toplam stoğu</span><strong>${product.totalStock} <small>adet</small></strong></div>
-              </div>
-            </div>
-            <section class="puma-product-stock-section">
-              <div class="puma-product-label">BEDEN SEÇENEKLERİ VE STOK</div>
-              <div class="puma-size-stock-list">${sizesHTML}</div>
-              <div class="puma-product-location">
-                <span>RAF LOKASYONU</span>
-                <strong>${product.rafLokasyonNo ? escapeHTML(product.rafLokasyonNo) : "Bilgi bulunamadı"}</strong>
-              </div>
-            </section>
-          </article>`;
-    }).join('<div class="puma-product-separator"></div>');
+    function showDetail(index) {
+        const product = productsToShow[index]; if (!product) return;
+        const visual = product.gorsel ? `<img src="${escapeHTML(product.gorsel)}" alt="${escapeHTML(product.urun)}" referrerpolicy="no-referrer" onerror="tryNextImage(this)">` : `<div class="puma-detail-no-image">PUMA</div>`;
+        const sizes = product.sizes.map(size => `<div class="puma-detail-size"><span>${escapeHTML(size.beden)}</span><b>${size.stok}</b></div>`).join("");
+        container.innerHTML = `
+          <button type="button" class="puma-detail-back" data-puma-back>‹ TÜM ÜRÜNLER</button>
+          <div class="puma-detail-layout"><div class="puma-detail-visual">${visual}</div><div class="puma-detail-content">
+            <span class="puma-catalog-eyebrow">PUMA · BUYAKA STOCK</span><h2>${escapeHTML(product.urun)}</h2><div class="puma-detail-style">STYLE NO. ${escapeHTML(product.stokKodu)}</div>
+            <div class="puma-detail-total"><span>TOPLAM MAĞAZA STOĞU</span><strong>${product.totalStock} <small>ADET</small></strong></div>
+            <div class="puma-detail-section-title">BEDEN / STOK DAĞILIMI</div><div class="puma-detail-sizes">${sizes}</div>
+            <div class="puma-detail-location"><span>RAF LOKASYONU</span><strong>${product.rafLokasyonNo ? escapeHTML(product.rafLokasyonNo) : "—"}</strong></div>
+            <div class="puma-detail-facts"><div><span>KATEGORİ</span><b>${escapeHTML(product.kategori)}</b></div><div><span>CİNSİYET</span><b>${escapeHTML(product.cinsiyet)}</b></div><div><span>SEZON</span><b>${escapeHTML(product.sezon)}</b></div><div><span>BARKOD</span><b>${escapeHTML(product.barkod)}</b></div></div>
+          </div></div>`;
+    }
+    container.onclick = function (event) {
+        const openButton = event.target.closest("[data-puma-open]");
+        if (openButton && container.contains(openButton)) { showDetail(Number(openButton.getAttribute("data-puma-open"))); return; }
+        if (event.target.closest("[data-puma-back]")) showCatalog();
+    };
+    showCatalog();
 }
 
 // ======================================================
