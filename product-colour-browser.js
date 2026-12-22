@@ -1,113 +1,90 @@
-/* Product family colour orbit: one curved colour carousel per searched model. */
+/* Minimal circular colour carousel: images only on the orbit; stock detail stays below. */
 (function(){
  if(typeof renderProducts!=="function")return;
  const original=renderProducts;
  const css=document.createElement("style");
  css.textContent=`
- .colour-family{background:#090909;border:1px solid #343434;border-radius:18px;margin:0 0 18px;overflow:hidden;color:#fff}
- .colour-family-head{display:flex;justify-content:space-between;align-items:center;padding:12px 15px;border-bottom:1px solid #282828}
- .colour-family-head strong{font-size:13px;letter-spacing:1px}.colour-family-head span{font-size:11px;color:#aaa}
- .colour-orbit{height:clamp(255px,34vw,370px);position:relative;overflow:hidden;perspective:850px;touch-action:pan-y;background:radial-gradient(ellipse at 50% 52%,#242424 0%,#111 48%,#080808 78%,#050505 100%)}
- .colour-orbit-item{position:absolute;left:50%;top:50%;width:58%;height:64%;border:0;padding:0;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .55s cubic-bezier(.18,.76,.2,1),opacity .4s;filter:drop-shadow(0 14px 10px #0008)}
- .colour-orbit-item img,.colour-orbit-item canvas{width:100%;height:100%;object-fit:contain;background:transparent!important;mix-blend-mode:normal;pointer-events:none}
- .colour-orbit-item .colour-no-image{font-size:12px;color:#bbb}
- .colour-orbit-meta{padding:12px 15px 15px}
- .colour-orbit-name{font-size:clamp(18px,3vw,25px);font-weight:900;color:#ef1734;margin-bottom:4px}
- .colour-orbit-code{font-size:12px;color:#bbb}
- .colour-orbit-controls{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-top:1px solid #292929}
- .colour-orbit-controls button{width:34px;height:34px;border:0;border-radius:50%;background:#292929;color:white;font-size:22px;cursor:pointer}
- .colour-orbit-dots{display:flex;gap:7px;align-items:center;justify-content:center}
- .colour-orbit-dots i{width:7px;height:7px;border-radius:50%;background:#555}
- .colour-orbit-dots i.active{background:#ef1734;box-shadow:0 0 0 3px #ef173433}
- .colour-stock-detail{padding:12px;border-top:1px solid #333;background:#111}
- .colour-stock-detail[hidden]{display:none}
- .colour-stock-detail .product-card{background:transparent;color:#fff;border:0;box-shadow:none;margin:0;padding:0;max-width:none}
- .colour-stock-detail .product-image{display:none}
- .colour-stock-detail .product-card>div{margin-bottom:7px}
- .colour-stock-detail .sizes{display:flex;flex-wrap:wrap;gap:6px}
- .colour-stock-detail .size-box{background:#202020;border:1px solid #444;border-radius:7px;padding:8px;min-width:48px}
- @media(max-width:650px){.colour-orbit{height:255px}.colour-orbit-item{width:78%;height:65%}.colour-family-head{padding:10px 12px}}
+ #results .colour-showcase{width:100%;background:transparent;color:#fff}
+ #results .colour-showcase-head{display:flex;justify-content:space-between;align-items:center;padding:6px 2px 10px;font-size:12px;letter-spacing:1px}
+ #results .colour-showcase-head span{color:#aaa;letter-spacing:0}
+ #results .colour-orbit{height:clamp(300px,72vw,470px);max-height:470px;position:relative;overflow:hidden;touch-action:pan-y;background:transparent;isolation:isolate}
+ #results .colour-orbit-item{position:absolute;left:50%;top:50%;width:48%;height:45%;padding:0;margin:0;border:0;outline:0;background:transparent!important;box-shadow:none!important;border-radius:0!important;display:flex;align-items:center;justify-content:center;transition:transform .48s cubic-bezier(.2,.75,.2,1),opacity .35s;cursor:pointer}
+ #results .colour-orbit-item img,#results .colour-orbit-item canvas{display:block;width:100%;height:100%;object-fit:contain;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;mix-blend-mode:normal;pointer-events:none}
+ #results .colour-orbit-item:focus-visible{outline:1px solid #d5001c;outline-offset:2px}
+ #results .colour-showcase-controls{display:flex;align-items:center;justify-content:space-between;padding:8px 0 12px}
+ #results .colour-showcase-controls button{width:36px;height:36px;border:0;border-radius:50%;background:#252525;color:#fff;font-size:23px;cursor:pointer}
+ #results .colour-showcase-dots{display:flex;gap:7px;align-items:center}
+ #results .colour-showcase-dots i{width:7px;height:7px;border-radius:50%;background:#555}
+ #results .colour-showcase-dots i.active{background:#e60023;box-shadow:0 0 0 3px #e6002333}
+ #results .colour-current{padding:4px 0 12px}
+ #results .colour-current-name{font-size:20px;font-weight:800;color:#e60023}
+ #results .colour-current-code{font-size:12px;color:#aaa;margin-top:3px}
+ #results .colour-stock-toggle{width:100%;border:0;border-radius:9px;background:#d5001c;color:#fff;padding:13px;font-weight:800;font-size:14px;cursor:pointer}
+ #results .colour-stock-detail{padding:12px 0;background:transparent}
+ #results .colour-stock-detail[hidden]{display:none}
+ #results .colour-stock-detail .product-card{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;color:#fff!important;margin:0!important;padding:12px 0!important;max-width:none!important}
+ #results .colour-stock-detail .product-image{display:none!important}
+ #results .colour-stock-detail .product-name{font-size:18px;color:#fff}
+ #results .colour-stock-detail .sizes{display:flex;flex-wrap:wrap;gap:7px}
+ #results .colour-stock-detail .size-box{background:#191919;border:1px solid #444;border-radius:8px;padding:8px;min-width:50px}
+ @media(max-width:600px){#results .colour-orbit{height:310px}#results .colour-orbit-item{width:62%;height:46%}}
  `;
  document.head.appendChild(css);
- function stripBackground(img){
+ function removeFlatBg(img){
   try{
    const w=img.naturalWidth,h=img.naturalHeight;if(!w||!h)return;
-   const c=document.createElement("canvas"),scale=Math.min(1,800/Math.max(w,h));c.width=Math.round(w*scale);c.height=Math.round(h*scale);
+   const c=document.createElement("canvas"),scale=Math.min(1,850/Math.max(w,h));c.width=Math.round(w*scale);c.height=Math.round(h*scale);
    const ctx=c.getContext("2d",{willReadFrequently:true});ctx.drawImage(img,0,0,c.width,c.height);
-   const im=ctx.getImageData(0,0,c.width,c.height),a=im.data,W=c.width,H=c.height;
-   const corners=[0,(W-1)*4,(H-1)*W*4,(W*H-1)*4].filter(i=>a[i+3]>20);
-   if(corners.length<3)return;
-   const bg=[0,1,2].map(ch=>corners.reduce((sum,i)=>sum+a[i+ch],0)/corners.length);
-   if(corners.some(i=>Math.max(...[0,1,2].map(ch=>Math.abs(a[i+ch]-bg[ch])))>32))return;
+   const im=ctx.getImageData(0,0,c.width,c.height),p=im.data,W=c.width,H=c.height;
+   const corners=[0,(W-1)*4,(H-1)*W*4,(W*H-1)*4],samples=corners.filter(i=>p[i+3]>20);
+   if(samples.length<3)return;
+   const bg=[0,1,2].map(ch=>samples.reduce((n,i)=>n+p[i+ch],0)/samples.length);
+   if(samples.some(i=>Math.max(Math.abs(p[i]-bg[0]),Math.abs(p[i+1]-bg[1]),Math.abs(p[i+2]-bg[2]))>30))return;
    const seen=new Uint8Array(W*H),queue=new Int32Array(W*H);let head=0,tail=0;
-   function add(n){if(n<0||n>=W*H||seen[n])return;seen[n]=1;const p=n*4;if(a[p+3]<16||(Math.abs(a[p]-bg[0])<34&&Math.abs(a[p+1]-bg[1])<34&&Math.abs(a[p+2]-bg[2])<34))queue[tail++]=n;}
+   const add=n=>{if(n<0||n>=W*H||seen[n])return;seen[n]=1;const i=n*4;if(p[i+3]<15||(Math.abs(p[i]-bg[0])<32&&Math.abs(p[i+1]-bg[1])<32&&Math.abs(p[i+2]-bg[2])<32))queue[tail++]=n;};
    for(let x=0;x<W;x++){add(x);add((H-1)*W+x)}for(let y=0;y<H;y++){add(y*W);add(y*W+W-1)}
-   while(head<tail){const n=queue[head++],x=n%W;a[n*4+3]=0;if(x)add(n-1);if(x<W-1)add(n+1);add(n-W);add(n+W)}
+   while(head<tail){const n=queue[head++],x=n%W;p[n*4+3]=0;if(x>0)add(n-1);if(x<W-1)add(n+1);add(n-W);add(n+W)}
    ctx.putImageData(im,0,0);c.setAttribute("role","img");c.setAttribute("aria-label",img.alt);img.replaceWith(c);
-  }catch(e){/* Remote image host may disallow canvas access. */}
+  }catch(e){/* If image host blocks canvas access, leave original product photo untouched. */}
  }
- function addImage(host,url,name){
-  if(!url)return;const img=document.createElement("img");img.alt=name;img.loading="lazy";img.referrerPolicy="no-referrer";img.crossOrigin="anonymous";
-  img.onload=()=>stripBackground(img);img.onerror=()=>{img.onerror=null;img.onload=null;img.removeAttribute("crossorigin");img.src=url;};img.src=url;host.appendChild(img);
+ function mountImage(host,url,label){
+  if(!url)return;const img=document.createElement("img");img.alt=label;img.loading="lazy";img.referrerPolicy="no-referrer";img.crossOrigin="anonymous";
+  img.onload=()=>removeFlatBg(img);img.onerror=()=>{img.onerror=null;img.onload=null;img.removeAttribute("crossorigin");img.src=url;};img.src=url;host.appendChild(img);
  }
- function familyKey(item){
-  const code=String(getStokKodu(item)||"").replace(/\s/g,"");
-  return /^\d{8}$/.test(code)?code.slice(0,6):String(getUrun(item)||code).toLocaleLowerCase("tr-TR");
- }
- function makeColourCard(rows){
-  const holder=document.createElement("div");original(rows,holder);return holder.querySelector(".product-card");
- }
+ function keyOf(item){const code=String(getStokKodu(item)||"").replace(/\D/g,"");return /^\d{8}$/.test(code)?code.slice(0,6):getUrun(item).toLocaleLowerCase("tr-TR");}
  renderProducts=function(list,container){
   if(!container)return;
-  const families=new Map();
-  list.forEach(item=>{if(getStok(item)<=0)return;const key=familyKey(item);if(!families.has(key))families.set(key,[]);families.get(key).push(item);});
-  if(!families.size){original(list,container);return;}
-  const allFamilies=[];
-  families.forEach((matched,key)=>{
-   // Expand a searched colour/barcode to every stocked colour sharing the same 6-digit PUMA style prefix.
-   let rows=matched;
-   const sample=matched[0],code=String(getStokKodu(sample)||"").replace(/\s/g,"");
-   if(/^\d{8}$/.test(code)){
-    rows=products.filter(p=>getStok(p)>0&&familyKey(p)===key);
-    const category=document.getElementById("productCategoryFilter")?.value||"";
-    const gender=document.getElementById("productGenderFilter")?.value||"";
-    if(category)rows=rows.filter(p=>getKategori(p)===category);
-    if(gender){rows=rows.filter(p=>{const g=getCinsiyet(p).toLocaleLowerCase("tr-TR");return gender==="erkek"?g.includes("erkek"):gender==="kadin"?(g.includes("kad")||g.includes("kız")||g.includes("kiz")):g==="unisex";});}
+  const searched=list.filter(p=>getStok(p)>0);
+  if(!searched.length){original(list,container);return;}
+  const familyKeys=[...new Set(searched.map(keyOf))];
+  const source=typeof products!=="undefined"&&Array.isArray(products)?products:searched;
+  const queryCategory=document.getElementById("productCategoryFilter")?.value||"";
+  const queryGender=document.getElementById("productGenderFilter")?.value||"";
+  const querySize=(document.getElementById("productSizeFilter")?.value||"").trim().toLocaleLowerCase("tr-TR");
+  const families=familyKeys.map(key=>{
+   let rows=source.filter(p=>getStok(p)>0&&keyOf(p)===key);
+   if(queryCategory)rows=rows.filter(p=>getKategori(p)===queryCategory);
+   if(queryGender){rows=rows.filter(p=>{const g=getCinsiyet(p).toLocaleLowerCase("tr-TR");return queryGender==="erkek"?g.includes("erkek"):queryGender==="kadin"?(g.includes("kad")||g.includes("kız")||g.includes("kiz")):g==="unisex";});}
+   if(querySize)rows=rows.filter(p=>getBeden(p).trim().toLocaleLowerCase("tr-TR")===querySize);
+   const byColour=new Map();rows.forEach(p=>{const code=getStokKodu(p)||getBarkod(p);if(!byColour.has(code))byColour.set(code,[]);byColour.get(code).push(p);});
+   const variants=[...byColour.values()].map(items=>{const temp=document.createElement("div");original(items,temp);return {items,card:temp.querySelector(".product-card"),name:getUrun(items[0]),code:getStokKodu(items[0]),image:getGorsel(items[0])};}).filter(v=>v.card);
+   return {name:getUrun(rows[0]||searched[0]),variants};
+  }).filter(f=>f.variants.length);
+  if(!families.length){original(list,container);return;}
+  const root=document.createElement("div");root.className="colour-showcase";
+  families.forEach(family=>{
+   const section=document.createElement("section");section.innerHTML='<div class="colour-showcase-head"><b>ÜRÜN RENKLERİ</b><span class="colour-counter"></span></div><div class="colour-orbit" aria-label="Dairesel renk galerisi"></div><div class="colour-showcase-controls"><button type="button" class="colour-back" aria-label="Önceki renk">‹</button><div class="colour-showcase-dots"></div><button type="button" class="colour-forward" aria-label="Sonraki renk">›</button></div><div class="colour-current"><div class="colour-current-name"></div><div class="colour-current-code"></div></div><button type="button" class="colour-stock-toggle">STOK DETAYLARINI GÖSTER</button><div class="colour-stock-detail" hidden></div>';
+   const q=s=>section.querySelector(s),orbit=q(".colour-orbit"),dots=q(".colour-showcase-dots"),detail=q(".colour-stock-detail"),nodes=[];
+   family.variants.forEach((v,i)=>{const b=document.createElement("button");b.type="button";b.className="colour-orbit-item";b.setAttribute("aria-label","Renk "+(i+1));mountImage(b,v.image,v.name);orbit.appendChild(b);nodes.push(b);const d=document.createElement("i");dots.appendChild(d);b.addEventListener("click",()=>select(i));});
+   let active=0,opened=false;
+   function select(i){active=(i+nodes.length)%nodes.length;opened=false;detail.hidden=true;detail.replaceChildren();q(".colour-stock-toggle").textContent="STOK DETAYLARINI GÖSTER";
+    nodes.forEach((node,j)=>{let d=j-active;while(d>nodes.length/2)d-=nodes.length;while(d< -nodes.length/2)d+=nodes.length;const angle=d*(Math.PI*2/Math.max(5,nodes.length));const x=Math.sin(angle)*73;const y=(1-Math.cos(angle))*-43;const dist=Math.abs(d);const scale=dist===0?1:dist===1?.58:dist===2?.36:.23;node.style.transform="translate(-50%,-50%) translate("+x+"%, "+y+"%) scale("+scale+")";node.style.opacity=dist===0?1:dist===1?.72:dist===2?.35:0;node.style.zIndex=String(30-dist);node.style.pointerEvents=dist<=2?"auto":"none";});
+    [...dots.children].forEach((d,j)=>d.className=j===active?"active":"");q(".colour-counter").textContent=(active+1)+" / "+nodes.length;q(".colour-current-name").textContent=family.variants[active].name;q(".colour-current-code").textContent="Ürün kodu: "+family.variants[active].code;
    }
-   const colours=new Map();rows.forEach(p=>{const k=String(getStokKodu(p)||getBarkod(p));if(!colours.has(k))colours.set(k,[]);colours.get(k).push(p);});
-   const cards=[];
-   colours.forEach(items=>{const card=makeColourCard(items);if(card)cards.push({items,card,code:getStokKodu(items[0]),name:getUrun(items[0]),image:getGorsel(items[0])});});
-   if(cards.length)allFamilies.push({key,name:getUrun(sample)||"Ürün",cards});
-  });
-  if(!allFamilies.length){original(list,container);return;}
-  const root=document.createElement("div");
-  allFamilies.forEach(family=>{
-   const section=document.createElement("section");section.className="colour-family";
-   section.innerHTML='<div class="colour-family-head"><strong>🎨 RENK SEÇENEKLERİ</strong><span class="colour-count"></span></div><div class="colour-orbit" tabindex="0" aria-label="Ürünün renkleri arasında kavisli gezinme"></div><div class="colour-orbit-controls"><button type="button" class="colour-prev" aria-label="Önceki renk">‹</button><div class="colour-orbit-dots"></div><button type="button" class="colour-next" aria-label="Sonraki renk">›</button></div><div class="colour-orbit-meta"><div class="colour-orbit-name"></div><div class="colour-orbit-code"></div><button type="button" class="arc-detail-btn" style="margin-top:12px;width:100%;padding:12px;border:0;border-radius:9px;background:#d5001c;color:#fff;font-weight:800">📦 Stok detaylarını göster</button></div><div class="colour-stock-detail" hidden></div>';
-   const q=s=>section.querySelector(s),orbit=q(".colour-orbit"),dots=q(".colour-orbit-dots"),detail=q(".colour-stock-detail");
-   const nodes=[];
-   family.cards.forEach((c,i)=>{
-    const b=document.createElement("button");b.type="button";b.className="colour-orbit-item";b.setAttribute("aria-label",c.name+" renk "+(i+1));
-    addImage(b,c.image,c.name);if(!c.image){const t=document.createElement("span");t.className="colour-no-image";t.textContent=c.code;b.appendChild(t)}
-    b.onclick=()=>{if(i!==active)select(i);};orbit.appendChild(b);nodes.push(b);
-    const d=document.createElement("i");dots.appendChild(d);
-   });
-   let active=0,showDetail=false;
-   function select(i){
-    active=(i+nodes.length)%nodes.length;showDetail=false;detail.hidden=true;detail.replaceChildren();q(".arc-detail-btn").textContent="📦 Stok detaylarını göster";
-    nodes.forEach((node,j)=>{let d=j-active;while(d>nodes.length/2)d-=nodes.length;while(d< -nodes.length/2)d+=nodes.length;
-     const angle=d*.62,x=Math.sin(angle)*88,y=(1-Math.cos(angle))*-62,dist=Math.abs(d),scale=dist===0?1:dist===1?.62:dist===2?.4:.26;
-     node.style.transform="translate(-50%,-50%) translate("+x+"%, "+y+"%) rotate("+(-d*8)+"deg) scale("+scale+")";
-     node.style.opacity=dist===0?1:dist===1?.82:dist===2?.38:0;node.style.zIndex=String(20-dist);node.style.pointerEvents=dist<=1?"auto":"none";
-    });
-    Array.from(dots.children).forEach((d,j)=>d.className=j===active?"active":"");
-    q(".colour-count").textContent=(active+1)+" / "+nodes.length;q(".colour-orbit-name").textContent=family.cards[active].name;q(".colour-orbit-code").textContent="Ürün kodu: "+family.cards[active].code;
-   }
-   function toggle(){showDetail=!showDetail;detail.hidden=!showDetail;detail.replaceChildren();if(showDetail)detail.appendChild(family.cards[active].card);q(".arc-detail-btn").textContent=showDetail?"Detayları gizle ↑":"📦 Stok detaylarını göster";}
-   q(".colour-prev").onclick=()=>select(active-1);q(".colour-next").onclick=()=>select(active+1);q(".arc-detail-btn").onclick=toggle;
-   let x0=null;orbit.addEventListener("touchstart",e=>x0=e.touches[0].clientX,{passive:true});orbit.addEventListener("touchend",e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>35)select(active+(dx<0?1:-1));},{passive:true});
-   orbit.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();select(active+(e.key==="ArrowRight"?1:-1));}});
-   if(nodes.length===1)q(".colour-orbit-controls").style.display="none";select(0);root.appendChild(section);
+   function toggle(){opened=!opened;detail.hidden=!opened;detail.replaceChildren();if(opened)detail.appendChild(family.variants[active].card);q(".colour-stock-toggle").textContent=opened?"STOK DETAYLARINI GİZLE":"STOK DETAYLARINI GÖSTER";}
+   q(".colour-back").onclick=()=>select(active-1);q(".colour-forward").onclick=()=>select(active+1);q(".colour-stock-toggle").onclick=toggle;
+   let x=null;orbit.addEventListener("touchstart",e=>x=e.touches[0].clientX,{passive:true});orbit.addEventListener("touchend",e=>{if(x===null)return;const dx=e.changedTouches[0].clientX-x;x=null;if(Math.abs(dx)>35)select(active+(dx<0?1:-1));},{passive:true});
+   if(nodes.length<2)q(".colour-showcase-controls").style.display="none";select(0);root.appendChild(section);
   });
   container.replaceChildren(root);
  };
