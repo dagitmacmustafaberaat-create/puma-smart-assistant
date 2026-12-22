@@ -366,25 +366,32 @@ function showMainMenu() {
 // ÜRÜN SORGULAMA
 // ======================================================
 function showProductSearch() {
-    const mainMenu=document.getElementById("mainMenu");
-    const area=document.getElementById("productSearchArea");
-    const sizeArea=document.getElementById("sizeSearchArea");
-    ["educationArea","dailyTasksArea","vmStandardsArea","shiftProgramArea","sdKarneArea"].forEach(id=>{
-        const el=document.getElementById(id);if(el)el.style.display="none";
-    });
-    if(mainMenu)mainMenu.style.display="none";
-    if(sizeArea)sizeArea.style.display="none";
-    if(area)area.style.display="block";
+    const mainMenu = document.getElementById("mainMenu");
+    const area = document.getElementById("productSearchArea");
+    const sizeArea = document.getElementById("sizeSearchArea");
+    if (mainMenu) mainMenu.style.display = "none";
+    if (sizeArea) sizeArea.style.display = "none";
+    if (!area) return;
+    area.style.display = "block";
+    area.style.padding = "0";
+    area.style.margin = "0";
+    area.style.width = "100%";
+    area.style.maxWidth = "none";
+    area.style.minHeight = "100vh";
+    area.style.background = "#090909";
+    if (!area.querySelector("#pumaStandaloneStore")) {
+        area.innerHTML = '<iframe id="pumaStandaloneStore" title="PUMA Buyaka Ürün Mağazası" src="/product-store/index.html?v=1" style="display:block;width:100%;height:100vh;min-height:100vh;border:0;background:#090909" allow="camera; fullscreen" allowfullscreen></iframe>';
+    }
     document.body.classList.add("app-module-open");
-    const input=document.getElementById("searchInput");
-    if(input)input.value="";
-    ["productCategoryFilter","productGenderFilter","productSizeFilter"].forEach(id=>{
-        const el=document.getElementById(id);if(el)el.value="";
-    });
-    const results=document.getElementById("results");
-    if(results)renderProducts(products,results);
-    window.scrollTo({top:0,behavior:"smooth"});
+    window.scrollTo({ top: 0, behavior: "instant" });
 }
+
+window.addEventListener("message", function(event) {
+    if (event.origin !== window.location.origin) return;
+    if (event.data && event.data.type === "PUMA_PORTAL_CLOSE") {
+        showMainMenu();
+    }
+});
 
 // ======================================================
 // BEDEN SORGULAMA
