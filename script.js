@@ -519,6 +519,15 @@ function populateProductFilters() {
         if (sizes.includes(selected)) sizeSelect.value = selected;
     }
 }
+function setProductCategory(category) {
+    const select=document.getElementById("productCategoryFilter");
+    if(select)select.value=category||"";
+    document.querySelectorAll("#productSearchArea .puma-store-main-nav button").forEach(button=>{
+        button.classList.toggle("active",button.getAttribute("onclick")===`setProductCategory('${category||""}')`);
+    });
+    searchProducts(document.getElementById("searchInput")?.value||"");
+}
+
 function searchProducts(text) {
     const results = document.getElementById("results");
     if (!results) return;
