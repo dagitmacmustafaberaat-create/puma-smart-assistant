@@ -384,7 +384,7 @@ function showProductSearch() {
     area.style.minHeight = "100vh";
     area.style.background = "#090909";
     if (!area.querySelector("#pumaStandaloneStore")) {
-        area.innerHTML = '<iframe id="pumaStandaloneStore" title="PUMA Buyaka Ürün Mağazası" src="/product-store/index.html?v=1" style="display:block;width:100%;height:100vh;min-height:100vh;border:0;background:#090909" allow="camera; fullscreen" allowfullscreen></iframe>';
+        area.innerHTML = '<iframe id="pumaStandaloneStore" title="PUMA Buyaka Ürün Mağazası" src="/product-store/index.html?v=2" style="display:block;width:100%;height:100vh;min-height:100vh;border:0;background:#090909" allow="camera; fullscreen" allowfullscreen></iframe>';
     }
     document.body.classList.add("app-module-open");
     window.scrollTo({ top: 0, behavior: "instant" });
