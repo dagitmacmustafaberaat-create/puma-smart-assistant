@@ -5618,3 +5618,24 @@ body svg text{fill:#fff!important}
 @media(max-width:1000px){#productSearchArea .puma-store-grid{grid-template-columns:repeat(3,minmax(0,1fr))}#productSearchArea .puma-store-header-mark{display:none}}
 @media(max-width:700px){#productSearchArea .puma-store-header{height:auto;min-height:72px;flex-wrap:wrap;gap:0;padding:13px 4.5% 0}#productSearchArea .puma-store-brand{font-size:30px}#productSearchArea .puma-store-main-nav{order:3;flex-basis:100%;justify-content:space-between;gap:10px;margin-top:12px}#productSearchArea .puma-store-main-nav button{height:42px;font-size:9px}#productSearchArea .puma-store-hero{min-height:190px;padding:25px 6%}#productSearchArea .puma-store-hero h1{font-size:36px}#productSearchArea .puma-store-hero-word{font-size:27vw;right:3%}#productSearchArea .puma-store-discovery{padding:22px 4% 40px}#productSearchArea .puma-store-search-row{grid-template-columns:1fr 1fr;gap:12px}#productSearchArea .puma-store-search{grid-column:1/-1}#productSearchArea .puma-store-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:25px 12px}#productSearchArea .puma-store-product-meta{padding-top:9px}#productSearchArea .puma-store-product-meta strong{font-size:12px}#productSearchArea .puma-store-collection-heading{margin:25px 0 15px}#productSearchArea .puma-store-collection-heading p{display:none}#productSearchArea .puma-store-results-head h2{font-size:17px}#productSearchArea .puma-sort-label{font-size:8px}#productSearchArea .puma-sort-label select{max-width:120px;font-size:10px}#productSearchArea .puma-store-detail{grid-template-columns:1fr;gap:22px}#productSearchArea .puma-store-detail-image{max-height:430px}#productSearchArea .puma-store-detail-info{padding:0 2px}#productSearchArea .puma-detail-size-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:380px){#productSearchArea .puma-store-main-nav button{font-size:8px;letter-spacing:0}#productSearchArea .puma-store-grid{gap:20px 9px}}
+
+/* Sneaks Up inspired discovery navigation — PUMA/Buyaka styling */
+#productSearchArea .puma-store-hero{min-height:290px;padding-left:8%;background:linear-gradient(90deg,#090909 0%,#171717 58%,#292929 100%)!important}
+#productSearchArea .puma-store-hero-copy button{margin-top:22px;padding:13px 17px;border:0;background:#d5001c;color:#fff;font-size:10px;font-weight:900;letter-spacing:1px;cursor:pointer}
+#productSearchArea .puma-store-hero-copy button b{margin-left:16px;font-size:16px}
+#productSearchArea .puma-store-audience{display:flex;align-items:center;justify-content:center;gap:clamp(24px,6vw,76px);padding:18px 0;border-bottom:1px solid #e6e6e6}
+#productSearchArea .puma-store-audience button{padding:8px 2px;border:0;border-bottom:2px solid transparent;background:transparent;color:#222;font-size:12px;font-weight:900;letter-spacing:1px;cursor:pointer}
+#productSearchArea .puma-store-audience button.active{border-bottom-color:#d5001c;color:#d5001c}
+#productSearchArea .puma-store-category-strip{display:flex;gap:10px;overflow-x:auto;padding:18px 0 21px;border-bottom:1px solid #e6e6e6;scrollbar-width:none}
+#productSearchArea .puma-store-category-strip::-webkit-scrollbar{display:none}
+#productSearchArea .puma-store-category-strip button{flex:0 0 auto;display:flex;align-items:center;gap:24px;padding:12px 16px;border:1px solid #dedede;background:#fff;color:#171717;font-size:11px;font-weight:800;cursor:pointer}
+#productSearchArea .puma-store-category-strip button span{color:#d5001c;font-size:16px}
+#productSearchArea .puma-store-category-strip button.active{border-color:#171717;background:#171717;color:#fff}
+#productSearchArea .puma-store-category-strip button.active span{color:#fff}
+@media(max-width:700px){
+ #productSearchArea .puma-store-hero{min-height:225px;padding:24px 6%}
+ #productSearchArea .puma-store-audience{justify-content:space-around;gap:8px;padding:14px 0}
+ #productSearchArea .puma-store-audience button{font-size:10px}
+ #productSearchArea .puma-store-category-strip{gap:8px;padding:13px 0 16px}
+ #productSearchArea .puma-store-category-strip button{padding:11px 13px;font-size:10px}
+}
