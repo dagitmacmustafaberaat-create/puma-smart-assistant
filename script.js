@@ -1195,11 +1195,10 @@ function updateVmProgress() {
     if($("barcodeScannerStyles"))return;
     const s=document.createElement("style");s.id="barcodeScannerStyles";
     s.textContent=`
-      #productCameraTools{margin:0 0 16px;padding:15px;border:1px solid #5a1720;border-left:4px solid #d5001c;border-radius:12px;background:linear-gradient(135deg,#111,#1b090c);color:#fff}
-      #productCameraTools .pc-title{font-size:13px;font-weight:900;letter-spacing:.6px;margin-bottom:6px}
-      #productCameraTools .pc-help{font-size:11px;line-height:1.5;color:#c9c9c9;margin-bottom:12px}
-      #productCameraTools button{min-height:43px;padding:10px 14px;border:1px solid #d5001c;border-radius:9px;background:#d5001c;color:#fff;font-weight:800;font-size:12px;cursor:pointer}
-      #productCameraStatus{margin-top:10px;color:#eee;font-size:12px;line-height:1.5}
+      #productCameraTools{display:inline-flex;margin:4px 0;padding:0;border:0;background:transparent;color:#fff;vertical-align:middle}
+      #productCameraTools .pc-camera-icon{display:grid;place-items:center;width:43px;height:43px;min-height:43px;padding:0;border:1px solid #d5001c;border-radius:12px;background:#d5001c;color:#fff;font-size:23px;line-height:1;cursor:pointer}
+      #productCameraTools .pc-status-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+      #productCameraStatus{display:none}
       #productCameraModal{position:fixed;inset:0;z-index:20000;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(0,0,0,.9)}
       #productCameraModal.pc-open{display:flex}
       #productCameraModal .pc-dialog{width:min(100%,560px);padding:14px;border:1px solid #4b2228;border-radius:15px;background:#101010;color:#fff}
@@ -1368,7 +1367,7 @@ function updateVmProgress() {
     if(!area||!input||$("productCameraTools"))return;
     styles();
     const panel=document.createElement("section");panel.id="productCameraTools";
-    panel.innerHTML='<div class="pc-title">▦ CANLI BARKOD OKUTMA</div><div class="pc-help">Kamerayı açın ve barkodu gösterin. Okunduğunda aynı ürün ve renge ait tüm beden stokları otomatik listelenir.</div><button type="button" id="productCameraOpen">BARKOD OKUT</button><div id="productCameraStatus" role="status" aria-live="polite">Barkod okutmak için kamerayı açın.</div>';
+    panel.innerHTML='<button type="button" id="productCameraOpen" class="pc-camera-icon" aria-label="Kamerayla barkod okut" title="Kamerayla barkod okut">📷</button><span id="productCameraStatus" role="status" aria-live="polite" class="pc-status-sr"></span>';
     input.insertAdjacentElement("afterend",panel);
     const modal=document.createElement("div");modal.id="productCameraModal";
     modal.innerHTML='<div class="pc-dialog"><video id="productCameraVideo" autoplay muted playsinline webkit-playsinline></video><p id="productCameraModalStatus" class="pc-guide" role="status" aria-live="polite">Kamera hazırlanıyor…</p><p class="pc-guide">Barkodu kameranın ortasında, düz ve net tutun. Okunduğunda ürün otomatik açılır.</p><div class="pc-modal-actions"><button type="button" id="productCameraClose">KAMERAYI KAPAT</button></div></div>';
