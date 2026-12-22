@@ -606,17 +606,13 @@ function searchProducts(text) {
 // ======================================================
 function renderProducts(list, container) {
     const grouped = {};
-
     list.forEach(function (item) {
         if (getStok(item) <= 0) return;
-
         const stokKodu = getStokKodu(item);
         const barkod = getBarkod(item);
         const urun = getUrun(item);
         const image = getGorsel(item);
-
         const key = stokKodu || barkod || urun;
-
         if (!grouped[key]) {
             grouped[key] = {
                 urun: urun || "-",
@@ -633,81 +629,69 @@ function renderProducts(list, container) {
         } else if (!grouped[key].gorsel && image) {
             grouped[key].gorsel = image;
         }
-
-        grouped[key].sizes.push({
-            beden: getBeden(item) || "-",
-            stok: getStok(item)
-        });
+        grouped[key].sizes.push({ beden: getBeden(item) || "-", stok: getStok(item) });
         grouped[key].totalStock += getStok(item);
     });
 
-    let html = "";
-
-    Object.values(grouped).forEach(function (product) {
+    const productsToShow = Object.values(grouped).map(function(product) {
         const sizeMap = {};
-
-        product.sizes.forEach(function (size) {
+        product.sizes.forEach(function(size) {
             const key = String(size.beden).trim().toLocaleLowerCase("tr-TR");
-            if (!sizeMap[key]) {
-                sizeMap[key] = { beden: size.beden, stok: 0 };
-            }
+            if (!sizeMap[key]) sizeMap[key] = { beden: size.beden, stok: 0 };
             sizeMap[key].stok += Number(size.stok) || 0;
         });
-
         product.sizes = Object.values(sizeMap).filter(size => size.stok > 0);
-
-        if (product.sizes.length === 0) return;
-
-        product.sizes.sort(function (a, b) {
-            const aNum = parseFloat(String(a.beden).replace(",", "."));
-            const bNum = parseFloat(String(b.beden).replace(",", "."));
-
-            if (!isNaN(aNum) && !isNaN(bNum)) {
-                return aNum - bNum;
-            }
+        product.sizes.sort(function(a,b) {
+            const an = parseFloat(String(a.beden).replace(",", "."));
+            const bn = parseFloat(String(b.beden).replace(",", "."));
+            if (!isNaN(an) && !isNaN(bn)) return an - bn;
             return String(a.beden).localeCompare(String(b.beden), "tr-TR");
         });
+        product.gorsel = findImage(product) || product.gorsel;
+        return product;
+    }).filter(product => product.sizes.length);
 
-        let sizeHTML = "";
-        product.sizes.forEach(function (size) {
-            let stockClass = size.stok <= 2 ? "low-stock" : "";
-            sizeHTML += `
-                <div class="size-box ${stockClass}">
-                    <span class="size">${escapeHTML(size.beden)}</span>
-                    <span class="quantity">${size.stok}</span>
-                </div>
-            `;
-        });
-
-        const image = findImage(product);
-
-        html += `
-            <div class="product-card">
-                ${image ? `
-                <div class="product-image">
-                    <img src="${escapeHTML(image)}" alt="${escapeHTML(product.urun)}" loading="lazy" referrerpolicy="no-referrer" onerror="tryNextImage(this);">
-                </div>
-                ` : ""}
-                <div class="product-name">${escapeHTML(product.urun)}</div>
-                <div><strong>Ürün Kodu:</strong> ${escapeHTML(product.stokKodu)}</div>
-                <div><strong>Barkod:</strong> ${escapeHTML(product.barkod)}</div>
-                <div><strong>Kategori:</strong> ${escapeHTML(product.kategori)}</div>
-                <div><strong>Cinsiyet:</strong> ${escapeHTML(product.cinsiyet)}</div>
-                <div><strong>Sezon:</strong> ${escapeHTML(product.sezon)}</div>
-                ${product.rafLokasyonNo ? `<div><strong>Raf Lokasyon No:</strong> ${escapeHTML(product.rafLokasyonNo)}</div>` : ""}
-                <div><strong>TOPLAM RENK STOĞU:</strong> ${product.totalStock}</div>
-                <div class="size-title">BEDEN / STOK</div>
-                <div class="sizes">${sizeHTML}</div>
-            </div>
-        `;
-    });
-
-    if (!html.trim()) {
-        container.innerHTML = "<div class='notfound'>❌ Stokta ürün bulunamadı.</div>";
+    if (!productsToShow.length) {
+        container.innerHTML = "<div class='notfound'>Stokta ürün bulunamadı.</div>";
         return;
     }
 
-    container.innerHTML = html;
+    container.innerHTML = productsToShow.map(function(product, index) {
+        const sizesHTML = product.sizes.map(function(size) {
+            return `<div class="puma-size-stock"><span>${escapeHTML(size.beden)}</span><b>${size.stok}</b></div>`;
+        }).join("");
+        const imageHTML = product.gorsel
+            ? `<div class="puma-product-visual"><img src="${escapeHTML(product.gorsel)}" alt="${escapeHTML(product.urun)}" loading="lazy" referrerpolicy="no-referrer" onerror="tryNextImage(this)"></div>`
+            : `<div class="puma-product-visual puma-no-image"><span>PUMA</span></div>`;
+        return `
+          <article class="puma-product-page" data-product-index="${index}">
+            <div class="puma-product-main">
+              ${imageHTML}
+              <div class="puma-product-info">
+                <div class="puma-product-kicker">PUMA · BUYAKA STOCK FINDER</div>
+                <h2>${escapeHTML(product.urun)}</h2>
+                <div class="puma-product-code">Ürün Kodu: ${escapeHTML(product.stokKodu)}</div>
+                <div class="puma-product-rule"></div>
+                <div class="puma-product-label">ÜRÜN BİLGİLERİ</div>
+                <div class="puma-product-facts">
+                  <span>Kategori</span><b>${escapeHTML(product.kategori)}</b>
+                  <span>Cinsiyet</span><b>${escapeHTML(product.cinsiyet)}</b>
+                  <span>Sezon</span><b>${escapeHTML(product.sezon)}</b>
+                  <span>Barkod</span><b>${escapeHTML(product.barkod)}</b>
+                </div>
+                <div class="puma-product-stock-total"><span>Mağaza toplam stoğu</span><strong>${product.totalStock} <small>adet</small></strong></div>
+              </div>
+            </div>
+            <section class="puma-product-stock-section">
+              <div class="puma-product-label">BEDEN SEÇENEKLERİ VE STOK</div>
+              <div class="puma-size-stock-list">${sizesHTML}</div>
+              <div class="puma-product-location">
+                <span>RAF LOKASYONU</span>
+                <strong>${product.rafLokasyonNo ? escapeHTML(product.rafLokasyonNo) : "Bilgi bulunamadı"}</strong>
+              </div>
+            </section>
+          </article>`;
+    }).join('<div class="puma-product-separator"></div>');
 }
 
 // ======================================================
