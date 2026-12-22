@@ -646,21 +646,31 @@ function renderProducts(list, container) {
     if(sort==="name")catalog.sort((a,b)=>a.urun.localeCompare(b.urun,"tr"));
     if(sort==="stock")catalog.sort((a,b)=>b.totalStock-a.totalStock);
     container._pumaCatalog=catalog;
+
     function grid(){
         const category=document.getElementById("productCategoryFilter")?.value||"";
         const gender=document.getElementById("productGenderFilter")?.value||"";
-        const genderLabel={kadin:"KADIN",erkek:"ERKEK",unisex:"UNISEX"}[gender]||"TÜM ÜRÜNLER";
+        const genderLabel={kadin:"KADIN",erkek:"ERKEK",unisex:"UNISEX"}[gender]||"";
         container.innerHTML=`
-          <div class="puma-shop-toolbar"><div><span class="puma-shop-kicker">PUMA / BUYAKA STORE</span><h2>${escapeHTML(category||genderLabel)}</h2><p>${catalog.length} ürün · Buyaka mağazasında mevcut</p></div><label>SIRALA <select id="productSort"><option value="featured">Öne çıkanlar</option><option value="name">Ürün adı</option><option value="stock">Stok miktarı</option></select></label></div>
-          <div class="puma-shop-grid">${catalog.map((p,i)=>`
+          <div class="puma-shop-controls">
+            <span class="puma-shop-result-context">${escapeHTML(category||genderLabel||"KOLEKSİYON")}</span>
+            <label for="productSort">SIRALA
+              <select id="productSort">
+                <option value="featured">Öne çıkanlar</option>
+                <option value="name">Ürün adı</option>
+                <option value="stock">Stok miktarı</option>
+              </select>
+            </label>
+          </div>
+          <div class="puma-shop-grid" aria-label="PUMA ürün koleksiyonu">${catalog.map((p,i)=>`
             <article class="puma-shop-item">
               <button type="button" class="puma-shop-product" data-store-product="${i}" aria-label="${escapeHTML(p.urun)} ürün detayını aç">
-                <span class="puma-shop-image">${p.gorsel?`<img src="${escapeHTML(p.gorsel)}" alt="${escapeHTML(p.urun)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none';this.parentElement.classList.add('no-photo')">`:''}<span class="puma-shop-image-mark">PUMA</span><span class="puma-shop-view">ÜRÜNÜ İNCELE <b>↗</b></span></span>
-                <span class="puma-shop-copy"><small>${escapeHTML(p.kategori)} · ${escapeHTML(p.cinsiyet)}</small><strong>${escapeHTML(p.urun)}</strong><span>Style: ${escapeHTML(p.stokKodu)}</span><em>MAĞAZADA MEVCUT</em></span>
+                <span class="puma-shop-image">${p.gorsel?`<img src="${escapeHTML(p.gorsel)}" alt="${escapeHTML(p.urun)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none';this.parentElement.classList.add('no-photo')">`:''}<span class="puma-shop-image-mark">PUMA</span></span>
+                <span class="puma-shop-copy"><small>${escapeHTML(p.kategori)} · ${escapeHTML(p.cinsiyet)}</small><strong>${escapeHTML(p.urun)}</strong><span>Style: ${escapeHTML(p.stokKodu)}</span></span>
               </button>
             </article>`).join("")}</div>`;
         const select=container.querySelector("#productSort");
-        if(select){select.value=sort;select.addEventListener("change",()=>{document.getElementById("productSort").value=select.value;renderProducts(list,container);});}
+        if(select){select.value=sort;select.addEventListener("change",()=>{renderProducts(list,container);});}
     }
     function detail(index){
         const p=catalog[index];if(!p)return;
@@ -668,8 +678,8 @@ function renderProducts(list, container) {
         container.innerHTML=`
           <button type="button" class="puma-shop-back" data-store-back>← ÜRÜNLERE DÖN</button>
           <div class="puma-shop-detail">
-            <div class="puma-shop-gallery"><div class="puma-shop-main-photo">${p.gorsel?`<img src="${escapeHTML(p.gorsel)}" alt="${escapeHTML(p.urun)}" referrerpolicy="no-referrer" onerror="this.style.display='none';this.parentElement.classList.add('no-photo')">`:''}<span class="puma-shop-image-mark">PUMA</span></div><div class="puma-shop-gallery-caption">PUMA ORIGINAL PRODUCT · BUYAKA STORE</div></div>
-            <section class="puma-shop-product-info"><div class="puma-shop-kicker">PUMA / BUYAKA STORE</div><small>${escapeHTML(p.kategori)} · ${escapeHTML(p.cinsiyet)}</small><h2>${escapeHTML(p.urun)}</h2><p class="puma-shop-style">STYLE NO. ${escapeHTML(p.stokKodu)}</p><div class="puma-shop-rule"></div><h3>BEDENİNİ SEÇ</h3><div class="puma-shop-sizes">${sizes}</div><div class="puma-shop-stock-panel"><div><span>BUYAKA MAĞAZA STOĞU</span><strong>${p.totalStock} <small>ADET</small></strong></div><div><span>RAF LOKASYONU</span><strong>${p.rafLokasyonNo?escapeHTML(p.rafLokasyonNo):"—"}</strong></div></div><div class="puma-shop-data"><span>SEZON</span><b>${escapeHTML(p.sezon)}</b><span>BARKOD</span><b>${escapeHTML(p.barkod)}</b></div><p class="puma-shop-footnote">Beden adetleri ve raf lokasyonu güncel Buyaka stok verisinden gösterilir.</p></section>
+            <div class="puma-shop-gallery"><div class="puma-shop-main-photo">${p.gorsel?`<img src="${escapeHTML(p.gorsel)}" alt="${escapeHTML(p.urun)}" referrerpolicy="no-referrer" onerror="this.style.display='none';this.parentElement.classList.add('no-photo')">`:''}<span class="puma-shop-image-mark">PUMA</span></div></div>
+            <section class="puma-shop-product-info"><small>${escapeHTML(p.kategori)} · ${escapeHTML(p.cinsiyet)}</small><h2>${escapeHTML(p.urun)}</h2><p class="puma-shop-style">STYLE NO. ${escapeHTML(p.stokKodu)}</p><div class="puma-shop-rule"></div><h3>BEDENİNİ SEÇ</h3><div class="puma-shop-sizes">${sizes}</div><div class="puma-shop-stock-panel"><div><span>BUYAKA MAĞAZA STOĞU</span><strong>${p.totalStock} <small>ADET</small></strong></div><div><span>RAF LOKASYONU</span><strong>${p.rafLokasyonNo?escapeHTML(p.rafLokasyonNo):"—"}</strong></div></div><div class="puma-shop-data"><span>SEZON</span><b>${escapeHTML(p.sezon)}</b><span>BARKOD</span><b>${escapeHTML(p.barkod)}</b></div><p class="puma-shop-footnote">Beden adetleri ve raf lokasyonu güncel Buyaka stok verisinden gösterilir.</p></section>
           </div>`;
         container.querySelectorAll("[data-size]").forEach(btn=>btn.addEventListener("click",()=>{container.querySelectorAll("[data-size]").forEach(x=>x.classList.remove("selected"));btn.classList.add("selected");}));
     }
