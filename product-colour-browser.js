@@ -53,7 +53,7 @@
       const b=document.createElement("button");b.type="button";b.className="sr-shoe";b.setAttribute("aria-label",p.name+" "+p.code);
       if(p.image){const img=document.createElement("img");img.src=p.image;img.alt=p.name;img.draggable=false;img.onerror=()=>{img.remove();const t=document.createElement("span");t.className="sr-missing";t.textContent=p.name;b.appendChild(t);};b.appendChild(img);}
       else{const t=document.createElement("span");t.className="sr-missing";t.textContent=p.name;b.appendChild(t);}
-      b.addEventListener("click",()=>{if(i===current)showDetail();else select(i);});stage.appendChild(b);shoes.push(b);
+      b.addEventListener("click",()=>{if(i!==current)select(i);showDetail();});stage.appendChild(b);shoes.push(b);
       const dot=document.createElement("button");dot.type="button";dot.className="sr-dot";dot.setAttribute("aria-label",p.name+" "+p.code);dot.addEventListener("click",()=>select(i));dots.appendChild(dot);markers.push(dot);
     });
     function select(i){
