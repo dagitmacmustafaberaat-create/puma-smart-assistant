@@ -5828,3 +5828,75 @@ body svg text{fill:#fff!important}
  #productSearchArea .puma-store-header-clean{height:64px;min-height:64px;padding:0 16px!important}
  #productSearchArea .puma-store-brand{font-size:30px!important}
 }
+
+
+/* APPROVED STORE DEMO — campaign-led hero and clean product gallery */
+#productSearchArea .puma-store-hero{
+  min-height:clamp(330px,42vw,560px)!important;
+  padding:clamp(28px,6vw,82px)!important;
+  align-items:center!important;
+  background-color:#050505!important;
+  background-image:linear-gradient(90deg,rgba(0,0,0,.92) 0%,rgba(0,0,0,.72) 42%,rgba(0,0,0,.12) 100%),url("./Puma Forever Faster_ Bolt'un İkonik Pozu (1).png")!important;
+  background-size:cover!important;
+  background-position:center right!important;
+  background-repeat:no-repeat!important;
+}
+#productSearchArea .puma-store-hero-copy{max-width:560px!important}
+#productSearchArea .puma-store-hero-word{display:none!important}
+#productSearchArea .puma-store-collection-heading{display:none!important}
+#productSearchArea .puma-shop-toolbar{display:none!important}
+#productSearchArea .puma-shop-controls{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  margin:4px 0 18px;padding:0 0 13px;border-bottom:1px solid #282828;
+}
+#productSearchArea .puma-shop-result-context{
+  color:#e31837;font-size:10px;font-weight:900;letter-spacing:1.6px;
+}
+#productSearchArea .puma-shop-controls label{
+  display:flex;align-items:center;gap:10px;color:#aaa;font-size:9px;
+  font-weight:900;letter-spacing:1px;
+}
+#productSearchArea .puma-shop-controls select{
+  height:36px;min-width:132px;padding:0 10px;border:1px solid #3b3b3b;
+  border-radius:0;background:#111;color:#fff;font-size:11px;
+}
+#productSearchArea .puma-shop-grid{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:34px 18px!important;
+}
+#productSearchArea .puma-shop-item,
+#productSearchArea .puma-shop-product{
+  border:0!important;border-radius:0!important;background:transparent!important;
+  box-shadow:none!important;outline:0!important;
+}
+#productSearchArea .puma-shop-image{
+  aspect-ratio:1/1!important;background:#111!important;
+}
+#productSearchArea .puma-shop-image img{
+  mix-blend-mode:normal!important;object-fit:contain!important;padding:8px;
+}
+#productSearchArea .puma-shop-copy{padding:12px 0 0!important}
+#productSearchArea .puma-shop-copy small{color:#e31837!important;font-size:9px!important}
+#productSearchArea .puma-shop-copy strong{color:#fff!important;font-size:13px!important}
+#productSearchArea .puma-shop-copy>span{color:#999!important}
+#productSearchArea .puma-shop-copy em,
+#productSearchArea .puma-shop-view{display:none!important}
+#productSearchArea .puma-shop-product-info .puma-shop-kicker,
+#productSearchArea .puma-shop-gallery-caption{display:none!important}
+#productSearchArea .puma-shop-main-photo{background:#111!important}
+@media(max-width:900px){
+  #productSearchArea .puma-shop-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:26px 14px!important}
+}
+@media(max-width:640px){
+  #productSearchArea .puma-store-hero{
+    min-height:360px!important;padding:28px 20px!important;
+    background-image:linear-gradient(90deg,rgba(0,0,0,.84) 0%,rgba(0,0,0,.45) 68%,rgba(0,0,0,.15) 100%),url("./Puma Forever Faster_ Bolt'un İkonik Pozu (1).png")!important;
+    background-position:62% center!important;
+  }
+  #productSearchArea .puma-store-hero h1{font-size:clamp(32px,9vw,46px)!important}
+  #productSearchArea .puma-shop-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:24px 12px!important}
+  #productSearchArea .puma-shop-controls{margin-bottom:13px}
+  #productSearchArea .puma-shop-controls select{min-width:112px;max-width:124px}
+  #productSearchArea .puma-shop-copy strong{font-size:11px!important}
+  #productSearchArea .puma-shop-copy small{font-size:8px!important}
+}
