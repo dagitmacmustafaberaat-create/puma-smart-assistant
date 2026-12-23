@@ -3,29 +3,63 @@
 <style>
 :root{color-scheme:dark;--bg:#090909;--panel:#141414;--muted:#999;--red:#e6002b;--line:#292929}*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:#fff;font-family:Arial,Helvetica,sans-serif}button,input,select{font:inherit}button{cursor:pointer}.store{min-height:100vh}.hero{height:min(62vh,560px);min-height:340px;position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:flex-end;padding:clamp(24px,6vw,76px);background:#090909}.hero:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.72),rgba(0,0,0,.08)),linear-gradient(0deg,#090909 0%,transparent 58%)}.hero-video{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;object-position:center;opacity:0;transition:opacity .22s linear}.hero-video.active{opacity:1}.detail-mode #listing > :not(.hero){display:none!important}.detail-mode #listing .hero{display:flex!important}.hero-copy{position:relative;z-index:2;max-width:680px}.hero .top{z-index:2}.eyebrow{font-size:11px;letter-spacing:3px;color:#ff3153;font-weight:800}.hero h1{font-size:clamp(42px,8vw,92px);line-height:.88;letter-spacing:-4px;margin:14px 0;text-transform:uppercase}.hero p{color:#ddd;font-size:14px;letter-spacing:.3px}.top{position:absolute;left:clamp(24px,6vw,76px);right:clamp(24px,6vw,76px);top:22px;display:flex;align-items:center;justify-content:space-between}.logo{font-weight:1000;font-size:26px;font-style:italic;letter-spacing:-2px}.back{border:1px solid #ffffff55;background:#08080899;color:#fff;padding:10px 16px;text-transform:uppercase;font-size:10px;letter-spacing:1px}.nav{display:flex;gap:28px;align-items:center;padding:22px clamp(20px,5vw,68px);border-bottom:1px solid var(--line);overflow:auto;white-space:nowrap}.nav button{border:0;background:none;color:#aaa;font-weight:800;font-size:12px;letter-spacing:1px;padding:5px 0}.nav button.active,.nav button:hover{color:#fff;border-bottom:2px solid var(--red)}.filters{padding:25px clamp(20px,5vw,68px) 10px;display:grid;grid-template-columns:minmax(240px,1fr) repeat(3,minmax(130px,180px)) auto;gap:10px}.search{display:flex;align-items:center;border-bottom:1px solid #666;padding:0 4px}.search input{width:100%;border:0;outline:0;background:transparent;color:#fff;padding:13px 8px}.filters select{background:#111;border:1px solid #333;color:#eee;padding:12px;min-width:0}.scan{border:0;background:var(--red);color:white;padding:0 18px;font-weight:900}.section-head{padding:32px clamp(20px,5vw,68px) 18px;display:flex;justify-content:space-between;align-items:end}.section-head small{color:#999;font-size:10px;letter-spacing:2px}.section-head h2{margin:8px 0 0;font-size:clamp(24px,4vw,38px);letter-spacing:-1px}.count{color:#999;font-size:12px}.grid{padding:0 clamp(14px,4vw,56px) 70px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 16px}.product{min-width:0;cursor:pointer}.photo{aspect-ratio: .88;background:#161616;overflow:hidden;position:relative}.photo img{width:100%;height:100%;object-fit:contain;mix-blend-mode:normal;transition:transform .35s}.product:hover img{transform:scale(1.045)}.stocktag{position:absolute;left:10px;bottom:10px;background:#090909dd;padding:6px 8px;font-size:9px;letter-spacing:1px}.pname{font-size:13px;font-weight:800;margin:13px 0 5px;text-transform:uppercase}.meta{font-size:10px;color:#999;letter-spacing:.8px}.detail{display:none;min-height:100vh;padding:22px clamp(18px,5vw,68px) 60px}.detail.open{display:block}.detail-back{border:0;background:none;color:#fff;padding:12px 0;font-size:11px;letter-spacing:1px}.detail-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);gap:clamp(24px,5vw,72px);max-width:1300px;margin:20px auto}.detail-image{background:#151515;min-height:480px;display:grid;place-items:center}.detail-image img{width:100%;height:100%;max-height:680px;object-fit:contain}.detail-info{padding:18px 0}.detail-info h1{font-size:clamp(30px,4vw,52px);line-height:1;margin:10px 0 16px;text-transform:uppercase}.tagline{color:#999;font-size:11px;letter-spacing:1px}.total{font-size:30px;font-weight:900;margin:28px 0 4px}.muted{color:#999;font-size:11px}.sizes{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 28px}.size{min-width:54px;padding:13px 10px;background:#151515;border:1px solid #393939;color:#fff}.size.active{border-color:var(--red);background:#2a080f}.size small{display:block;color:#aaa;font-size:9px;margin-top:5px}.detail-row{border-top:1px solid var(--line);padding:15px 0;display:flex;justify-content:space-between;font-size:12px}.detail-row span:last-child{color:#ddd}.camera{display:none;position:fixed;inset:0;background:#000f;z-index:10;align-items:center;justify-content:center;padding:20px}.camera.open{display:flex}.camera-box{width:min(560px,100%);background:#111;padding:18px}.camera video{width:100%;max-height:65vh;background:#000}.camera button{margin-top:12px;padding:12px 16px;background:#222;color:#fff;border:1px solid #444}.empty{grid-column:1/-1;padding:60px 10px;color:#aaa;text-align:center}@media(max-width:850px){.filters{grid-template-columns:1fr 1fr}.search{grid-column:1/-1}.scan{min-height:42px}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 10px}.detail-layout{grid-template-columns:1fr}.detail-image{min-height:340px}}@media(max-width:540px){.hero{height:58vh;min-height:400px;background-position:58% center}.hero h1{letter-spacing:-2px}.nav{gap:20px;padding:18px 20px}.filters{padding:18px 16px 4px;grid-template-columns:1fr 1fr}.section-head{padding:26px 16px 16px}.grid{padding:0 10px 50px;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 8px}.pname{font-size:11px}.photo{aspect-ratio:.82}.count{font-size:10px}.detail{padding:12px 16px 40px}.detail-image{min-height:300px}.detail-info h1{font-size:32px}.top{top:15px}.logo{font-size:23px}}
 
-/* Renk filtresi: tek satır yatay kaydırma, mobil swipe ve masaüstü scroll. */
-.color-filter-wrap{grid-column:1/-1;min-width:0;width:100%;padding:4px 0 8px}
-.color-swatches{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:12px;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;touch-action:pan-x;overscroll-behavior-x:contain;padding:8px 3px 10px;scrollbar-width:none}
-.color-swatches::-webkit-scrollbar{display:none}
-.color-option{width:64px;min-width:64px;flex:0 0 64px;display:flex;flex-direction:column;align-items:center;gap:7px;border:0;background:transparent;color:#aaa;padding:0}
-.color-circle{width:48px;height:48px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;position:relative;border:1px solid #ffffff55;outline:2px solid transparent;outline-offset:3px;overflow:hidden;transition:transform .18s ease,outline-color .18s ease}
-.color-option.active .color-circle{outline-color:#fff;transform:scale(1.08)}
-.color-option:hover .color-circle{transform:scale(1.05)}
-.color-circle img{width:100%;height:100%;object-fit:cover;border-radius:50%}
-.color-name{display:block;width:100%;max-width:64px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;font-size:10px;line-height:1.2}
-.color-option.active .color-name{color:#fff;font-weight:800}
-.color-all .color-circle{background:conic-gradient(#e6002b 0 25%,#f3f3f3 25% 50%,#222 50% 75%,#888 75%);border:2px solid #fff}
-.product{display:flex;flex-direction:column;height:100%}
-.product .photo{width:100%;flex:0 0 auto}
-.product .pname{min-height:2.6em}
-.product .meta{margin-top:auto;padding-top:5px}
+
+/* 3D diagonal arc product showcase */
+.color-filter-wrap,.color-swatches,.color-option,.color-circle{display:none!important}
+.arc-showcase{padding:10px clamp(14px,4vw,56px) 48px;overflow:hidden}
+.arc-stage{height:clamp(390px,54vw,590px);max-width:1500px;margin:0 auto;position:relative;perspective:1300px;overflow:hidden;touch-action:pan-y;user-select:none}
+.arc-stage:before{content:"";position:absolute;inset:5% 2% 8%;background:radial-gradient(ellipse at 50% 58%,rgba(255,255,255,.1),transparent 66%);pointer-events:none}
+.arc-card{position:absolute;left:50%;top:49%;width:clamp(180px,24vw,330px);height:clamp(245px,34vw,390px);border:0;background:transparent;padding:0;color:#fff;cursor:pointer;transform-style:preserve-3d;transition:transform .72s cubic-bezier(.22,1,.36,1),opacity .62s cubic-bezier(.22,1,.36,1),filter .62s cubic-bezier(.22,1,.36,1);will-change:transform,opacity;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.arc-card .arc-image-scene{width:100%;height:82%;display:grid;place-items:center;background:linear-gradient(145deg,#f3f3f3,#e6e6e6);overflow:hidden;border-radius:2px;box-shadow:0 22px 55px #0005}
+.arc-card img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;transition:transform .7s cubic-bezier(.22,1,.36,1)}
+.arc-card .arc-card-name{width:100%;padding:12px 4px 0;text-align:center;font-size:11px;font-weight:800;letter-spacing:.7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arc-card .arc-card-code{font-size:9px;color:#aaa;padding-top:4px;letter-spacing:1px}
+.arc-card.is-active{z-index:10}
+.arc-card.is-active .arc-image-scene{box-shadow:0 30px 70px #0008}
+.arc-card.is-active img{transform:scale(1.035)}
+.arc-empty{position:absolute;inset:0;display:grid;place-items:center;color:#999;font-size:13px}
+.arc-product-caption{text-align:center;min-height:46px;padding:0 12px 12px}
+.arc-product-name{font-size:clamp(15px,2vw,21px);font-weight:900;letter-spacing:.4px;text-transform:uppercase}
+.arc-product-meta{font-size:10px;color:#999;letter-spacing:1px;margin-top:5px}
+.arc-controls{max-width:900px;margin:0 auto}
+.arc-thumbnails{display:flex;align-items:center;justify-content:center;gap:13px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;padding:12px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.arc-thumbnails::-webkit-scrollbar{display:none}
+.arc-thumb{width:58px;height:58px;flex:0 0 58px;border:0;padding:0;background:transparent;opacity:.48;cursor:pointer;transition:opacity .2s,transform .2s}
+.arc-thumb img{width:100%;height:100%;object-fit:contain}
+.arc-thumb.active{opacity:1;transform:scale(1.12)}
+.arc-scrubber-row{display:flex;align-items:center;gap:16px;padding:5px 0}
+.arc-count{font-size:11px;letter-spacing:1px;color:#ddd;white-space:nowrap;font-variant-numeric:tabular-nums}
+#arcScrubber{appearance:none;-webkit-appearance:none;flex:1;min-width:0;height:22px;background:transparent;cursor:pointer}
+#arcScrubber::-webkit-slider-runnable-track{height:2px;background:repeating-linear-gradient(90deg,#888 0 1px,transparent 1px 10px),linear-gradient(#555,#555);background-size:auto 8px,100% 1px;background-position:center,center;background-repeat:repeat-x,no-repeat}
+#arcScrubber::-moz-range-track{height:2px;background:#555}
+#arcScrubber::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:10px;border-radius:50%;background:#fff;margin-top:-4px;box-shadow:0 0 0 4px #ffffff22}
+#arcScrubber::-moz-range-thumb{width:10px;height:10px;border:0;border-radius:50%;background:#fff}
+.arc-arrows{display:flex;gap:8px}
+.arc-arrows button{width:34px;height:34px;border:1px solid #555;background:transparent;color:#fff;font-size:24px;line-height:1}
+.arc-arrows button:disabled{opacity:.25;cursor:default}
+.detail-price{font-size:24px;font-weight:900;margin:18px 0 4px}
+.detail-action{margin-top:22px;padding:14px 22px;background:var(--red);color:white;border:0;font-weight:900;letter-spacing:1px}
+.detail-image{background:linear-gradient(145deg,#f3f3f3,#e6e6e6);overflow:hidden}
+.detail-image img{mix-blend-mode:multiply}
+@media(max-width:850px){.arc-stage{height:390px}.arc-card{width:clamp(150px,35vw,245px);height:290px}.arc-card .arc-image-scene{height:78%}}
+@media(max-width:540px){.arc-showcase{padding:0 8px 36px}.arc-stage{height:340px;margin:0 -2px}.arc-card{width:clamp(138px,43vw,190px);height:260px;top:47%}.arc-card .arc-image-scene{height:76%}.arc-card .arc-card-name{font-size:9px}.arc-thumbnails{justify-content:flex-start;gap:10px}.arc-thumb{width:50px;height:50px;flex-basis:50px}.arc-scrubber-row{gap:9px}.arc-count{font-size:10px}.detail-image{min-height:300px}}
 
 </style></head><body><main class="store" id="listing">
 <section class="hero"><video class="hero-video active" id="heroVideoA" autoplay muted playsinline preload="auto" aria-label="PUMA tanıtım videosu 1"></video><video class="hero-video" id="heroVideoB" muted playsinline preload="auto" aria-label="PUMA tanıtım videosu 2"></video></section>
 <nav class="nav" id="genderNav"><button class="active" data-gender="">TÜMÜ</button><button data-gender="Kadın">KADIN</button><button data-gender="Erkek">ERKEK</button><button data-gender="Unisex">UNISEX</button><span style="width:1px;height:20px;background:#333"></span><button data-category="">TÜM KOLEKSİYON</button><button data-category="AYAKKABI">AYAKKABI</button><button data-category="TEKSTİL">GİYİM</button><button data-category="AKSESUAR">AKSESUAR</button></nav>
-<section class="filters"><label class="search">⌕ <input id="q" placeholder="Ürün, ürün kodu veya barkod ara"></label><div class="color-filter-wrap"><div class="color-swatches" id="colorSwatches" aria-label="Renge göre filtrele"></div></div><select id="cat"><option value="">Tüm kategoriler</option><option value="AYAKKABI">Ayakkabı</option><option value="TEKSTİL">Giyim</option><option value="AKSESUAR">Aksesuar</option></select><select id="gender"><option value="">Tüm cinsiyetler</option><option>Kadın</option><option>Erkek</option><option>Unisex</option></select><select id="size"><option value="">Tüm bedenler</option></select><button class="scan" id="scanBtn">▣ BARKOD OKUT</button></section>
-<div class="count" id="count" style="padding:12px clamp(14px,4vw,56px) 0">Stok yükleniyor…</div><section class="grid" id="grid"></section></main>
-<section class="detail" id="detail"><button class="detail-back" id="detailBack">← ÜRÜNLERE DÖN</button><div class="detail-layout"><div class="detail-image"><img id="dimg" alt=""></div><div class="detail-info"><div class="tagline" id="dcat"></div><h1 id="dname"></h1><div class="tagline" id="dcode"></div><div class="total" id="dtotal"></div><div class="muted">BUYAKA MAĞAZA TOPLAM STOĞU</div><h3 style="font-size:12px;letter-spacing:1px;margin-top:34px">BEDEN SEÇİNİZ</h3><div class="sizes" id="dsizes"></div><div class="detail-row"><span>Seçilen beden stoğu</span><span id="dselected">Beden seçiniz</span></div><div class="detail-row"><span>Barkod</span><span id="dbarcode">—</span></div><div class="detail-row"><span>Raf lokasyon no</span><span id="dshelf">—</span></div><div class="detail-row"><span>Sezon</span><span id="dseason">—</span></div></div></div></section>
+<section class="filters"><label class="search">⌕ <input id="q" placeholder="Ürün, ürün kodu veya barkod ara"></label><select id="cat"><option value="">Tüm kategoriler</option><option value="AYAKKABI">Ayakkabı</option><option value="TEKSTİL">Giyim</option><option value="AKSESUAR">Aksesuar</option></select><select id="gender"><option value="">Tüm cinsiyetler</option><option>Kadın</option><option>Erkek</option><option>Unisex</option></select><select id="size"><option value="">Tüm bedenler</option></select><button class="scan" id="scanBtn">▣ BARKOD OKUT</button></section>
+<div class="count" id="count" style="padding:12px clamp(14px,4vw,56px) 0">Stok yükleniyor…</div>
+<section class="arc-showcase" id="arcShowcase">
+ <div class="arc-stage" id="arcStage" aria-label="Ürün 3D vitrini">
+  <div class="arc-empty" id="arcEmpty">Ürünler yükleniyor…</div>
+ </div>
+ <div class="arc-product-caption"><div class="arc-product-name" id="arcActiveName"></div><div class="arc-product-meta" id="arcActiveMeta"></div></div>
+ <div class="arc-controls">
+  <div class="arc-thumbnails" id="arcThumbnails"></div>
+  <div class="arc-scrubber-row"><span class="arc-count" id="arcCounter">01 / 01</span><input id="arcScrubber" type="range" min="0" max="0" value="0" step="1" aria-label="Ürünler arasında gezin"><div class="arc-arrows"><button type="button" id="arcPrev" aria-label="Önceki ürün">‹</button><button type="button" id="arcNext" aria-label="Sonraki ürün">›</button></div></div>
+ </div>
+</section></main>
+<section class="detail" id="detail"><button class="detail-back" id="detailBack">← ÜRÜNLERE DÖN</button><div class="detail-layout"><div class="detail-image"><img id="dimg" alt=""></div><div class="detail-info"><div class="tagline" id="dcat"></div><h1 id="dname"></h1><div class="tagline" id="dcode"></div><div class="total" id="dtotal"></div><div class="muted">BUYAKA MAĞAZA TOPLAM STOĞU</div><div class="detail-price" id="dprice">Fiyat bilgisi mevcut veri setinde yok</div><h3 style="font-size:12px;letter-spacing:1px;margin-top:34px">BEDEN SEÇİNİZ</h3><div class="sizes" id="dsizes"></div><div class="detail-row"><span>Seçilen beden stoğu</span><span id="dselected">Beden seçiniz</span></div><div class="detail-row"><span>Barkod</span><span id="dbarcode">—</span></div><div class="detail-row"><span>Raf lokasyon no</span><span id="dshelf">—</span></div><div class="detail-row"><span>Sezon</span><span id="dseason">—</span></div><button type="button" class="detail-action" id="detailAction">STOK / DETAY</button></div></div></section>
 <div class="camera" id="camera"><div class="camera-box"><video id="video" playsinline autoplay></video><div style="color:#aaa;font-size:12px;margin-top:8px">Barkodu kamera çerçevesine yerleştirin.</div><button id="closeCamera">KAMERAYI KAPAT</button></div></div>
 <script>
 let rows=[],catalog=[],shelf={},selected=null,stream=null,detector=null,scanLoop=null;
@@ -76,9 +110,49 @@ function renderColorSwatches(baseList){
  $("colorSwatches").innerHTML=all+swatches;
  $("colorSwatches").querySelectorAll(".color-option").forEach(b=>b.onclick=()=>{selectedColor=b.dataset.color||"";render()});
 }
-function render(){const base=baseFiltered();renderColorSwatches(base);const list=selectedColor?base.filter(p=>colorInfo(p).key===selectedColor):base;$("count").textContent=list.length+" model";$("grid").innerHTML=list.length?list.map((p,i)=>'<article class="product" data-code="'+encodeURIComponent(p.code)+'"><div class="photo">'+(p.image?'<img loading="lazy" src="'+p.image.replace(/"/g,'&quot;')+'" alt="">':'')+'<span class="stocktag">'+p.total+' ADET</span></div><div class="pname">'+esc(p.name)+'</div><div class="meta">'+esc(p.category)+' · '+esc(p.gender)+' · '+esc(p.code)+'</div></article>').join(""):'<div class="empty">Aramanızla eşleşen, stokta bulunan ürün bulunamadı.</div>';$("grid").querySelectorAll(".product").forEach(el=>el.onclick=()=>openDetail(decodeURIComponent(el.dataset.code)))}
+
+let arcItems=[],arcIndex=0,arcPointer=null,arcStartX=0,arcStartY=0,arcMoved=false,arcWheelLock=0;
+function render(){
+ const q=norm($("q").value),cat=$("cat").value,gender=$("gender").value,size=$("size").value;
+ arcItems=catalog.filter(p=>(!q||norm([p.name,p.code,p.barcode,...p.barcodes].join(" ")).includes(q))&&(!cat||p.category.includes(cat))&&(!gender||norm(p.gender)===norm(gender))&&(!size||p.sizes.some(x=>x[0]===size)));
+ arcItems.sort((a,b)=>styleFamily(a.code).localeCompare(styleFamily(b.code))||String(a.code).localeCompare(String(b.code)));
+ arcIndex=Math.max(0,Math.min(arcIndex,arcItems.length-1));
+ $("count").textContent=arcItems.length+" model";
+ paintArc();
+}
+function paintArc(){
+ const stage=$("arcStage"),thumbs=$("arcThumbnails");
+ if(!arcItems.length){stage.innerHTML='<div class="arc-empty">Aramanızla eşleşen stoklu ürün bulunamadı.</div>';thumbs.innerHTML="";$("arcActiveName").textContent="";$("arcActiveMeta").textContent="";$("arcCounter").textContent="00 / 00";$("arcScrubber").max=0;$("arcScrubber").value=0;$("arcPrev").disabled=true;$("arcNext").disabled=true;return}
+ const active=arcItems[arcIndex];
+ stage.innerHTML=arcItems.map((p,i)=>{
+  const d=i-arcIndex,ad=Math.abs(d),x=d*clampArc(190,Math.min(270,window.innerWidth*.22)),y=-d*clampArc(68,Math.min(105,window.innerWidth*.075)),scale=Math.max(.43,1-ad*.115),opacity=Math.max(.08,1-ad*.19),blur=Math.min(3,ad*.45),z=20-ad;
+  return '<button type="button" class="arc-card '+(d===0?'is-active':'')+'" data-index="'+i+'" style="z-index:'+z+';opacity:'+opacity+';filter:blur('+blur+'px);transform:translate(calc(-50% + '+x+'px),calc(-50% + '+y+'px)) scale('+scale+');pointer-events:'+(ad>4?'none':'auto')+'"><span class="arc-image-scene">'+(p.image?'<img loading="lazy" src="'+esc(p.image)+'" alt="'+esc(p.name)+'">':'')+'</span><span class="arc-card-name">'+esc(p.name)+'</span><span class="arc-card-code">'+esc(p.code)+'</span></button>';
+ }).join("");
+ stage.querySelectorAll(".arc-card").forEach(el=>el.addEventListener("click",()=>{const i=Number(el.dataset.index);if(i!==arcIndex){setArcIndex(i);return}openDetail(arcItems[i].code)}));
+ $("arcActiveName").textContent=active.name;
+ $("arcActiveMeta").textContent=active.category+" · "+active.gender+" · "+active.code+" · "+active.total+" ADET";
+ $("arcCounter").textContent=String(arcIndex+1).padStart(2,"0")+" / "+String(arcItems.length).padStart(2,"0");
+ $("arcScrubber").max=Math.max(0,arcItems.length-1);$("arcScrubber").value=arcIndex;
+ $("arcPrev").disabled=arcIndex===0;$("arcNext").disabled=arcIndex===arcItems.length-1;
+ thumbs.innerHTML=arcItems.map((p,i)=>'<button type="button" class="arc-thumb '+(i===arcIndex?'active':'')+'" data-index="'+i+'" aria-label="'+esc(p.name)+'">'+(p.image?'<img loading="lazy" src="'+esc(p.image)+'" alt="">':'')+'</button>').join("");
+ thumbs.querySelectorAll(".arc-thumb").forEach(el=>el.onclick=()=>setArcIndex(Number(el.dataset.index)));
+ const activeThumb=thumbs.querySelector(".arc-thumb.active");if(activeThumb)activeThumb.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"});
+}
+function clampArc(min,max){return Math.max(min,max)}
+function setArcIndex(next){if(!arcItems.length)return;arcIndex=Math.max(0,Math.min(arcItems.length-1,next));paintArc()}
+function openArcDetail(){if(arcItems[arcIndex])openDetail(arcItems[arcIndex].code)}
+function setupArcControls(){
+ $("arcPrev").onclick=()=>setArcIndex(arcIndex-1);$("arcNext").onclick=()=>setArcIndex(arcIndex+1);
+ $("arcScrubber").oninput=e=>setArcIndex(Number(e.target.value));
+ $("arcStage").addEventListener("wheel",e=>{if(Math.abs(e.deltaY)+Math.abs(e.deltaX)<5)return;e.preventDefault();const now=Date.now();if(now-arcWheelLock<120)return;arcWheelLock=now;setArcIndex(arcIndex+(e.deltaY+e.deltaX>0?1:-1))},{passive:false});
+ const stage=$("arcStage");
+ stage.addEventListener("pointerdown",e=>{if(e.target.closest(".arc-card"))return;arcPointer=e.pointerId;arcStartX=e.clientX;arcStartY=e.clientY;arcMoved=false;stage.setPointerCapture(e.pointerId)});
+ stage.addEventListener("pointermove",e=>{if(arcPointer!==e.pointerId)return;const dx=e.clientX-arcStartX;if(Math.abs(dx)>18)arcMoved=true});
+ stage.addEventListener("pointerup",e=>{if(arcPointer!==e.pointerId)return;const dx=e.clientX-arcStartX;arcPointer=null;if(Math.abs(dx)>35)setArcIndex(arcIndex+(dx<0?1:-1))});
+ stage.addEventListener("pointercancel",()=>{arcPointer=null});
+}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function openDetail(code){selected=catalog.find(p=>p.code===code);if(!selected)return;document.body.classList.add("detail-mode");$("detail").classList.add("open");$("dimg").src=selected.image||"";$("dname").textContent=selected.name;$("dcat").textContent=selected.category+" / "+selected.gender;$("dcode").textContent="ÜRÜN KODU "+selected.code;$("dtotal").textContent=selected.total+" ADET";$("dbarcode").textContent=selected.barcode||"—";$("dshelf").textContent=selected.shelf||"—";$("dseason").textContent=selected.season||"—";$("dselected").textContent="Beden seçiniz";$("dsizes").innerHTML=selected.sizes.map(([s,n])=>'<button class="size" data-size="'+esc(s)+'">'+esc(s)+'<small>'+n+' adet</small></button>').join("");$("dsizes").querySelectorAll("button").forEach(b=>b.onclick=()=>{$("dsizes").querySelectorAll("button").forEach(x=>x.classList.remove("active"));b.classList.add("active");$("dselected").textContent=b.dataset.size+" · "+selected.sizes.find(x=>x[0]===b.dataset.size)[1]+" adet"})}
+function openDetail(code){selected=catalog.find(p=>p.code===code);if(!selected)return;document.body.classList.add("detail-mode");$("detail").classList.add("open");$("dimg").src=selected.image||"";$("dname").textContent=selected.name;$("dcat").textContent=selected.category+" / "+selected.gender;$("dcode").textContent="ÜRÜN KODU "+selected.code;$("dtotal").textContent=selected.total+" ADET";$("dprice").textContent="Fiyat bilgisi mevcut veri setinde yok";$("dbarcode").textContent=selected.barcode||"—";$("dshelf").textContent=selected.shelf||"—";$("dseason").textContent=selected.season||"—";$("dselected").textContent="Beden seçiniz";$("dsizes").innerHTML=selected.sizes.map(([s,n])=>'<button class="size" data-size="'+esc(s)+'">'+esc(s)+'<small>'+n+' adet</small></button>').join("");$("dsizes").querySelectorAll("button").forEach(b=>b.onclick=()=>{$("dsizes").querySelectorAll("button").forEach(x=>x.classList.remove("active"));b.classList.add("active");$("dselected").textContent=b.dataset.size+" · "+selected.sizes.find(x=>x[0]===b.dataset.size)[1]+" adet"});$("detailAction").onclick=()=>{$("dsizes").scrollIntoView({behavior:"smooth",block:"center"})}}
 function closeDetail(){$("detail").classList.remove("open");document.body.classList.remove("detail-mode");resumeHeroPlayback()}
 function parentPortalBack(){if(parent!==window){parent.postMessage({type:"PUMA_PORTAL_CLOSE"},"*")}else history.back()}
 const heroClips=[
@@ -143,9 +217,9 @@ window.addEventListener("pageshow",resumeHeroPlayback);
 
 async function startCamera(){if(!("BarcodeDetector"in window)){alert("Bu tarayıcı barkod taramayı desteklemiyor. Ürün kodunu arama alanına yazabilirsiniz.");return}try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});$("video").srcObject=stream;$("camera").classList.add("open");detector=new BarcodeDetector({formats:["ean_13","ean_8","code_128","upc_a","upc_e"]});scanLoop=setInterval(async()=>{try{if($("video").readyState>=2){const codes=await detector.detect($("video"));if(codes.length){$("q").value=codes[0].rawValue;stopCamera();const found=catalog.find(p=>p.barcodes.includes(codes[0].rawValue)||p.code===codes[0].rawValue);if(found)openDetail(found.code);else render()}}}catch(e){}},250)}catch(e){alert("Kamera açılamadı. Tarayıcı kamera iznini kontrol edin.")}}
 function stopCamera(){clearInterval(scanLoop);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$("video").srcObject=null;$("camera").classList.remove("open")}
-$("detailBack").onclick=closeDetail;$("scanBtn").onclick=startCamera;$("closeCamera").onclick=stopCamera;["q","cat","gender","size"].forEach(id=>$(id).addEventListener(id==="q"?"input":"change",render));
-$("genderNav").querySelectorAll("[data-gender]").forEach(b=>b.onclick=()=>{$("genderNav").querySelectorAll("[data-gender]").forEach(x=>x.classList.remove("active"));b.classList.add("active");$("gender").value=b.dataset.gender;render()});
-$("genderNav").querySelectorAll("[data-category]").forEach(b=>b.onclick=()=>{$("cat").value=b.dataset.category;render()});
+$("detailBack").onclick=closeDetail;$("scanBtn").onclick=startCamera;$("closeCamera").onclick=stopCamera;["q","cat","gender","size"].forEach(id=>$(id).addEventListener(id==="q"?"input":"change",()=>{arcIndex=0;render()}));setupArcControls();
+$("genderNav").querySelectorAll("[data-gender]").forEach(b=>b.onclick=()=>{$("genderNav").querySelectorAll("[data-gender]").forEach(x=>x.classList.remove("active"));b.classList.add("active");$("gender").value=b.dataset.gender;arcIndex=0;render()});
+$("genderNav").querySelectorAll("[data-category]").forEach(b=>b.onclick=()=>{$("cat").value=b.dataset.category;arcIndex=0;render()});
 async function fetchFirstOk(paths){let lastError;for(const path of paths){try{const response=await fetch(path,{cache:"no-store"});if(response.ok)return response;lastError=new Error(path+" ("+response.status+")")}catch(error){lastError=error}}throw lastError||new Error("Stok dosyasına erişilemedi")}
 async function init(){try{const [d,l]=await Promise.all([fetchFirstOk(["/data.json","../data.json","data.json"]),fetchFirstOk(["/shoe-shelf-locations.json","../shoe-shelf-locations.json","shoe-shelf-locations.json"]).catch(()=>null)]);rows=await d.json();shelf=l?await l.json():{};if(!Array.isArray(rows)||!rows.length)throw Error("Stok dosyası boş veya beklenen formatta değil.");groupRows();const sizes=[...new Set(catalog.flatMap(p=>p.sizes.map(s=>s[0])))].sort((a,b)=>a.localeCompare(b,"tr",{numeric:true}));$("size").innerHTML='<option value="">Tüm bedenler</option>'+sizes.map(s=>'<option>'+esc(s)+'</option>').join("");render()}catch(e){$("count").textContent="Veri yüklenemedi";$("grid").innerHTML='<div class="empty">Stok verisi yüklenemedi: '+esc(e.message)+' · Sayfayı yenileyin.</div>'}}
 if(heroPlayers[0].readyState>=2)heroPlayers[0].play().catch(()=>{});
