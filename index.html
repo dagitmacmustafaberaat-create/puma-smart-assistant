@@ -214,7 +214,7 @@
 /* Geri dönüş butonları kaldırıldı; sekmeler arası geçiş menü düğmesinden yapılır. */
 .back-button{display:none!important}
 /* Menü düğmesi ve açılır menü tüm modüllerde erişilebilir kalır. */
-#appMenuToggle{display:grid!important;z-index:11020!important}
+#appMenuToggle{display:grid!important;z-index:20!important}
 body.app-module-open #appSideNav{display:flex!important}
 body.app-module-open #appSideNav.is-hidden{display:flex!important}
 </style>
@@ -232,33 +232,45 @@ body.app-module-open #appSideNav.is-hidden{display:flex!important}
 </style>
 
 
-<style id="home-campaign-video">#mainMenu video.app-right-campaign-image{object-fit:cover!important;object-position:center center!important;background:#000!important;pointer-events:none}#mainMenu.home-dashboard{background:#000!important;background-image:none!important}</style>
-<style id="campaign-scene-fix">
-/* Orijinal kampanya kompozisyonu ve sağdaki yerleşimi korunur. */
-#mainMenu .campaign-scene{
- position:fixed;z-index:0;top:50%;
- left:calc(var(--app-sidebar-width) + (100vw - var(--app-sidebar-width))/2);
- transform:translate(-50%,-50%);
- width:min(calc(100vw - var(--app-sidebar-width)),calc(100dvh * 1419 / 1109));
- aspect-ratio:1419/1109;
- background:url("./Puma Forever Faster_ Bolt'un İkonik Pozu (1).png") center/100% 100% no-repeat;
- overflow:hidden;pointer-events:none;
+<style id="home-campaign-video">
+/* Hero konum ayarı: gerekirse left, top, width ve height değerlerini %1–2 değiştir. */
+#mainMenu .hero-stage{
+  position:relative;
+  width:100%;
+  max-width:1200px;
+  margin:0 auto;
+  overflow:hidden;
+  line-height:0;
+  z-index:0;
 }
-/* Video yalnızca Bolt ve sağ kampanya yazısının bulunduğu iç bölgeyi değiştirir. */
-#mainMenu .campaign-inset-video{
- position:absolute;left:14.8%;top:22.8%;width:80%;height:61.5%;
- object-fit:cover;object-position:center;display:block;
- border:0;outline:0;pointer-events:none;clip-path:none;
+#mainMenu .hero-bg{
+  width:100%;
+  height:auto;
+  display:block;
 }
-#mainMenu .campaign-scene::after{
- content:"";position:absolute;left:14.8%;top:22.8%;width:80%;height:61.5%;
- z-index:2;pointer-events:none;
- background:radial-gradient(ellipse at center,transparent 58%,rgba(11,11,13,.35) 88%,rgba(11,11,13,.78) 100%),linear-gradient(to bottom,rgba(11,11,13,.28) 0%,transparent 16%,transparent 82%,rgba(11,11,13,.55) 100%);
+#mainMenu .hero-video-slot{
+  position:absolute;
+  left:15.2%;
+  top:12.2%;
+  width:70.6%;
+  height:75.5%;
+  clip-path:polygon(22% 0%,100% 0%,100% 100%,0% 100%,0% 19%);
+  -webkit-clip-path:polygon(22% 0%,100% 0%,100% 100%,0% 100%,0% 19%);
+  overflow:hidden;
+  background:#0b0b0d;
+  z-index:2;
+}
+#mainMenu .hero-video-slot video{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center;
+  display:block;
+  border:0;
+  pointer-events:none;
 }
 #mainMenu .quick-access-section{position:relative;z-index:4}
-@media(max-width:760px){
- #mainMenu .campaign-scene{width:min(calc(100vw - var(--app-sidebar-width)),calc(100dvh * 1419 / 1109))}
-}
+#appMenuToggle{z-index:20!important}
 </style>
 </head>
 
@@ -325,7 +337,18 @@ body.app-module-open #appSideNav.is-hidden{display:flex!important}
     
 
     <main id="mainMenu" class="menu home-dashboard">
-      <div class="campaign-scene" aria-label="PUMA Forever Faster"><video class="campaign-inset-video" autoplay muted loop playsinline preload="auto" disablepictureinpicture><source src="./puma_mix_60s.mp4" type="video/mp4"></video></div>
+      <div class="hero-stage">
+        <img
+          class="hero-bg"
+          src="./Puma%20Forever%20Faster_%20Bolt%27un%20%C4%B0konik%20Pozu%20(1).png"
+          alt="Puma Forever Faster"
+        >
+        <div class="hero-video-slot">
+          <video autoplay loop muted playsinline preload="auto">
+            <source src="./puma_mix_60s.mp4" type="video/mp4">
+          </video>
+        </div>
+      </div>
       <section class="quick-access-section" aria-labelledby="quickAccessTitle">
         <div class="module-card-grid">
           
