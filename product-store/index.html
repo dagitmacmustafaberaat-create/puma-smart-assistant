@@ -125,7 +125,7 @@ function paintArc(){
  if(!arcItems.length){stage.innerHTML='<div class="arc-empty">Aramanızla eşleşen stoklu ürün bulunamadı.</div>';thumbs.innerHTML="";$("arcActiveName").textContent="";$("arcActiveMeta").textContent="";$("arcCounter").textContent="00 / 00";$("arcScrubber").max=0;$("arcScrubber").value=0;$("arcPrev").disabled=true;$("arcNext").disabled=true;return}
  const active=arcItems[arcIndex];
  stage.innerHTML=arcItems.map((p,i)=>{
-  const d=i-arcIndex,ad=Math.abs(d),x*d?d*clampArc(72,Math.min(270,window.innerWidth*.22)):0,y=d?-d*clampArc(34,Math.min(105,window.innerWidth*.075)):0,scale=Math.max(.43,1-ad*.115),opacity=Math.max(.08,1-ad*.19),blur=Math.min(3,ad*.45),z=20-ad;
+  const d=i-arcIndex,ad=Math.abs(d),x=d===0?0:d*clampArc(72,Math.min(270,window.innerWidth*.22)),y=d===0?0:-d*clampArc(34,Math.min(105,window.innerWidth*.075)),scale=Math.max(.43,1-ad*.115),opacity=Math.max(.08,1-ad*.19),blur=Math.min(3,ad*.45),z=20-ad;
   return '<button type="button" class="arc-card '+(d===0?'is-active':'')+'" data-index="'+i+'" style="z-index:'+z+';opacity:'+opacity+';filter:blur('+blur+'px);transform:translate(calc(-50% + '+x+'px),calc(-50% + '+y+'px)) scale('+scale+');pointer-events:'+(ad>4?'none':'auto')+'"><span class="arc-image-scene">'+(p.image?'<img loading="lazy" src="'+esc(p.image)+'" alt="'+esc(p.name)+'">':'')+'</span><span class="arc-card-name">'+esc(p.name)+'</span><span class="arc-card-code">'+esc(p.code)+'</span></button>';
  }).join("");
  stage.querySelectorAll(".arc-card").forEach(el=>el.addEventListener("click",()=>{if(arcMoved)return;const i=Number(el.dataset.index);setArcIndex(i);openDetail(arcItems[i].code)}));
