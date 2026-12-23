@@ -234,9 +234,19 @@ body.app-module-open #appSideNav.is-hidden{display:flex!important}
 
 <style id="home-campaign-video">#mainMenu video.app-right-campaign-image{object-fit:cover!important;object-position:center center!important;background:#000!important;pointer-events:none}#mainMenu.home-dashboard{background:#000!important;background-image:none!important}</style>
 <style id="campaign-scene-fix">
-#mainMenu .campaign-scene{position:fixed;z-index:0;top:50%;left:calc(var(--app-sidebar-width) + (100vw - var(--app-sidebar-width))/2);transform:translate(-50%,-50%);width:min(calc(100vw - var(--app-sidebar-width)),calc(100dvh * 1419 / 1109));aspect-ratio:1419/1109;background:url("./Puma Forever Faster_ Bolt'un İkonik Pozu (1).png") center/100% 100% no-repeat;pointer-events:none}
-#mainMenu .campaign-inset-video{position:absolute;left:14.8%;top:22.8%;width:34.8%;height:61.5%;object-fit:cover;object-position:center;clip-path:polygon(44% 0,100% 0,100% 100%,0 100%,0 25%);background:#000;pointer-events:none}
-@media(max-width:760px){#mainMenu .campaign-scene{width:min(calc(100vw - var(--app-sidebar-width)),calc(100dvh * 1419 / 1109));}}
+#mainMenu .campaign-scene{
+ position:fixed;z-index:0;top:12px;bottom:12px;
+ left:calc(var(--app-sidebar-width, 0px) + 12px);right:12px;
+ width:auto;height:auto;aspect-ratio:auto;transform:none;
+ background:#000;overflow:hidden;border-radius:14px;pointer-events:none;
+}
+#mainMenu .campaign-inset-video{
+ position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;
+ object-fit:cover;object-position:center;clip-path:none;background:#000;pointer-events:none;
+}
+@media(max-width:760px){
+ #mainMenu .campaign-scene{top:8px;bottom:8px;right:8px;left:calc(var(--app-sidebar-width, 0px) + 8px);border-radius:10px}
+}
 </style>
 </head>
 
