@@ -85,18 +85,18 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center;
+  object-position: center 40%;
 }
 @media (min-width: 769px) {
   .hero {
-    height: 160px;
-    max-height: 170px;
+    height: clamp(240px, 34vh, 310px);
+    max-height: none;
   }
 }
 @media (max-width: 768px) {
   .hero {
-    height: 115px;
-    max-height: 125px;
+    height: clamp(180px, 27vh, 230px);
+    max-height: none;
   }
 }
 .filter-chip {
