@@ -104,10 +104,11 @@ function weekData(start){
   days.push({date:date,day:cell(shw,r,start-1),v:vals});
  }
  var populated=days.filter(function(d){return d.v.some(function(x){return x!=null&&x!==0;});});
- return {name:name,days:days,populated:populated};
+ var dataRows=days.filter(function(d){return d.v[1]!=null&&d.v[1]>0;});
+ return {name:name,days:days,populated:populated,dataRows:dataRows};
 }
 starts.forEach(function(st){var w=weekData(st);weeks.push(w);});
-var active=weeks.filter(function(w){return w.populated.length>0;}),last=active.length?active[active.length-1]:null,prev=last?weeks[weeks.indexOf(last)-1]:null;
+var active=weeks.filter(function(w){return w.dataRows&&w.dataRows.length>0;}),last=active.length?active[active.length-1]:null,prev=last?active[active.length-2]||null:null;
 var metrics=[
  {name:"Hedef",idx:0,type:"tl",sum:true},{name:"Ciro",idx:1,type:"tl",sum:true},
  {name:"Hedef Gerçekleşme",calc:"att",type:"pct"},{name:"Fatura",idx:2,type:"num",sum:true},
@@ -116,7 +117,7 @@ var metrics=[
  {name:"ATV",calc:"atv",type:"tl"},{name:"ASP",calc:"asp",type:"tl"}
 ];
 function aggregate(w,count){
- if(!w)return null;var rows=w.populated.slice(0,count==null?7:count),sums=[0,0,0,0,0,0,0,0,0],seen=[false,false,false,false,false,false,false,false,false];
+ if(!w)return null;var sourceRows=w.dataRows!==undefined?w.dataRows:(w.populated||[]),rows=sourceRows.slice(0,count==null?7:count),sums=[0,0,0,0,0,0,0,0,0],seen=[false,false,false,false,false,false,false,false,false];
  rows.forEach(function(d){d.v.forEach(function(v,i){if(v!=null){sums[i]+=v;seen[i]=true;}});});
  var v=sums.map(function(x,i){return seen[i]?x:null;}),rev=v[1],inv=v[2],qty=v[3],traffic=v[4];
  return {rows:rows,v:v,metric:function(m){
@@ -130,27 +131,28 @@ function aggregate(w,count){
  }};
 }
 function fmt(v,t){if(v==null)return "–";if(t==="tl")return tl(v);if(t==="pct")return "%"+f(v*100,1);if(t==="ratio")return f(v,2);return f(v);}
-function diff(a,b,t){if(a==null||b==null)return "–";var d=b-a;if(t==="pct")return (d>=0?"+":"")+f(d*100,1)+" puan";return (d>=0?"+":"")+fmt(d,t);}
-function growth(a,b){return a==null||b==null||a===0?null:(b-a)/Math.abs(a);}
-var latestCount=last?last.populated.length:0,priorCount=prev?Math.min(latestCount,prev.populated.length):0;
-var latest=aggregate(last),previous=aggregate(prev,priorCount);
+function diff(a,b,t){if(a==null||b==null||!Number.isFinite(a)||!Number.isFinite(b))return "—";var d=b-a;if(!Number.isFinite(d))return "—";var sign=d>0?"+":d<0?"-":"";if(t==="pct")return sign+f(Math.abs(d)*100,1)+" puan";return sign+fmt(Math.abs(d),t);}
+function growth(a,b){if(a==null||b==null||!Number.isFinite(a)||!Number.isFinite(b)||a===0||b===0)return null;var g=(b-a)/a*100;return Number.isFinite(g)?g:null;}
+function signedGrowth(v){return v==null?"—":(v>0?"+":v<0?"-":"")+f(Math.abs(v),1)+"%";}
+var latest=aggregate(last),previous=aggregate(prev);
 var latestValues=metrics.map(function(m){return latest?latest.metric(m):null;}),prevValues=metrics.map(function(m){return previous?previous.metric(m):null;});
 var validWeeks=active.length,weekNames=weeks.map(function(w){return w.name;});
+var lastWeekLabel=last?"Son verili hafta: "+last.name:"Henüz gerçekleşen veri yok";
 var cards=[
- ["VERİ GİRİLEN HAFTA",validWeeks+" / "+weeks.length,weekNames[0]+" – "+weekNames[weeks.length-1]],
+ ["VERİ GİRİLEN HAFTA",validWeeks+" / "+weeks.length,lastWeekLabel],
  ["SON HAFTA CİRO",fmt(latestValues[1],"tl"),last?last.name:"—"],
  ["SON HAFTA HEDEF GERÇEKLEŞME",fmt(latestValues[2],"pct"),"Hedef: "+fmt(latestValues[0],"tl")],
  ["SON HAFTA UPT",fmt(latestValues[6],"ratio"),last?last.name:"—"],
  ["SON HAFTA CR",fmt(latestValues[7],"pct"),last?last.name:"—"]
-].map(function(x){return '<article class="pdx-card"><span>'+x[0]+'</span><h2 style="margin:9px 0 4px;font-size:20px">'+x[1]+'</h2><small>'+x[2]+'</small></article>';}).join("");
+].map(function(x,i){return '<article class="pdx-card"><span>'+x[0]+'</span><h2 style="margin:9px 0 4px;font-size:20px">'+x[1]+'</h2><small>'+(i===0?x[2]:"Baz alınan hafta: "+(last?last.name:"—"))+'</small></article>';}).join("");
 var matrix='<div class="pdx-tablebox"><table class="pdx-table"><thead><tr><th>Parametre / KPI</th>'+weeks.map(function(w){return '<th>'+esc(w.name)+'</th>';}).join("")+'<th>Son hafta Fark</th><th>Son hafta Büyüme</th></tr></thead><tbody>';
 metrics.forEach(function(m,i){
- var vals=weeks.map(function(w){var ag=aggregate(w);return ag?ag.metric(m):null;}),g=growth(prevValues[i],latestValues[i]),isUp=g!=null&&g>0;
- matrix+='<tr><td><b>'+m.name+'</b></td>'+vals.map(function(v){return '<td>'+fmt(v,m.type)+'</td>';}).join("")+'<td><b>'+diff(prevValues[i],latestValues[i],m.type)+'</b></td><td class="'+(g==null?"pdx-neutral":g>0?"pdx-up":g<0?"pdx-down":"pdx-neutral")+'">'+(g==null?"–":f(Math.abs(g*100),1)+"%")+'</td></tr>';
+ var vals=weeks.map(function(w){var ag=aggregate(w);return ag?ag.metric(m):null;}),g=growth(prevValues[i],latestValues[i]);
+ matrix+='<tr><td><b>'+m.name+'</b></td>'+vals.map(function(v){return '<td>'+fmt(v,m.type)+'</td>';}).join("")+'<td><b>'+diff(prevValues[i],latestValues[i],m.type)+'</b></td><td class="'+(g==null?"pdx-neutral":g>0?"pdx-up":g<0?"pdx-down":"pdx-neutral")+'">'+signedGrowth(g)+'</td></tr>';
 });
 matrix+='</tbody></table></div>';
 var trend='<div class="pdx-tablebox"><table class="pdx-table"><thead><tr><th>Parametre / KPI</th>'+weeks.slice(1).map(function(w){return '<th>'+esc(w.name)+' / '+esc(weeks[weeks.indexOf(w)-1].name)+'</th>';}).join("")+'</tr></thead><tbody>';
-metrics.forEach(function(m){trend+='<tr><td><b>'+m.name+'</b></td>'+weeks.slice(1).map(function(w){var i=weeks.indexOf(w),a=aggregate(weeks[i-1],Math.min(weeks[i].populated.length,weeks[i-1].populated.length)),b=aggregate(w,Math.min(weeks[i].populated.length,weeks[i-1].populated.length)),g=growth(a?a.metric(m):null,b?b.metric(m):null);return '<td class="'+(g==null?"pdx-neutral":g>0?"pdx-up":g<0?"pdx-down":"pdx-neutral")+'">'+(g==null?"–":f(Math.abs(g*100),1)+"%")+'</td>';}).join("")+'</tr>';});
+metrics.forEach(function(m){trend+='<tr><td><b>'+m.name+'</b></td>'+weeks.slice(1).map(function(w){var i=weeks.indexOf(w),a=aggregate(weeks[i-1]),b=aggregate(w),g=growth(a?a.metric(m):null,b?b.metric(m):null);return '<td class="'+(g==null?"pdx-neutral":g>0?"pdx-up":g<0?"pdx-down":"pdx-neutral")+'">'+signedGrowth(g)+'</td>';}).join("")+'</tr>';});
 trend+='</tbody></table></div>';
 var chart='<div class="pdx-bars">';
 weeks.forEach(function(w){var ag=aggregate(w),val=ag?ag.metric(metrics[1]):null,max= Math.max(1,...weeks.map(function(x){var z=aggregate(x);return z?z.metric(metrics[1])||0:0;}));chart+='<div class="pdx-barline"><span>'+esc(w.name)+'</span><div class="pdx-bartrack"><div class="pdx-barfill" style="width:'+Math.max(0,(val||0)/max*100)+'%"></div></div><b>'+fmt(val,"tl")+'</b></div>';});
@@ -163,7 +165,8 @@ var dayTable=function(metricIndex){
 };
 var dayFilter='<div class="pdx-toolbar"><label style="font-weight:800">GÖSTERGE</label><select class="pdx-select" id="pdxWeekMetric" onchange="window.changeWeekMetric(this.value)">'+metrics.map(function(m,i){return '<option value="'+i+'" '+(i===1?"selected":"")+'>'+m.name+'</option>';}).join("")+'</select></div><div id="pdxWeekDayTable">'+dayTable(1)+'</div>';
 window.changeWeekMetric=function(v){var el=$("pdxWeekDayTable");if(el)el.innerHTML=dayTable(Number(v));};
-return header("HAFTALIK KARŞILAŞTIRMA","")+ '<section class="pdx-kpis">'+cards+'</section><section class="pdx-panel"><h2><i>▥</i> HAFTALIK KPI MATRİSİ · SON HAFTA / ÖNCEKİ HAFTA</h2>'+matrix+'</section><section class="pdx-panel" style="margin-top:12px"><h2><i>↗</i> HAFTADAN HAFTAYA DEĞİŞİM (%)</h2>'+trend+'</section><section class="pdx-panel" style="margin-top:12px"><h2><i>▥</i> HAFTA BAZINDA HEDEF VE CİRO</h2><p class="pdx-foot">Haftalık hedef ve ciro karşılaştırması</p>'+chart+'</section><section class="pdx-panel" style="margin-top:12px"><h2><i>▤</i> GÜN BAZINDA HAFTA KARŞILAŞTIRMASI</h2><p class="pdx-foot">Göstergeyi seçerek haftaları aynı haftanın günleri üzerinden karşılaştır.</p>'+dayFilter+'</section></div>';
+var weeklyHeader=header("HAFTALIK KARŞILAŞTIRMA","").replace('<div class="pdx">','<div class="pdx pdx-weekly">');
+return '<style>#dataDashboardArea .pdx-weekly{padding-top:48px;padding-left:58px;padding-right:16px}#dataDashboardArea .pdx-weekly .pdx-kpis{grid-template-columns:repeat(5,minmax(0,1fr))}#dataDashboardArea .pdx-weekly .pdx-card{min-width:0}#dataDashboardArea .pdx-weekly .pdx-card h2{overflow-wrap:anywhere}#dataDashboardArea .pdx-weekly .pdx-card small{display:block;line-height:1.4}@media(max-width:850px){#dataDashboardArea .pdx-weekly .pdx-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#dataDashboardArea .pdx-weekly .pdx-kpis .pdx-card:last-child{grid-column:1/-1}}@media(max-width:600px){#dataDashboardArea .pdx-weekly{padding-top:42px;padding-left:54px;padding-right:8px}}@media(max-width:360px){#dataDashboardArea .pdx-weekly .pdx-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>'+weeklyHeader+'<section class="pdx-kpis">'+cards+'</section><section class="pdx-panel"><h2><i>▥</i> HAFTALIK KPI MATRİSİ · SON HAFTA / ÖNCEKİ HAFTA</h2>'+matrix+'</section><section class="pdx-panel" style="margin-top:12px"><h2><i>↗</i> HAFTADAN HAFTAYA DEĞİŞİM (%)</h2>'+trend+'</section><section class="pdx-panel" style="margin-top:12px"><h2><i>▥</i> HAFTA BAZINDA HEDEF VE CİRO</h2><p class="pdx-foot">Haftalık hedef ve ciro karşılaştırması</p>'+chart+'</section><section class="pdx-panel" style="margin-top:12px"><h2><i>▤</i> GÜN BAZINDA HAFTA KARŞILAŞTIRMASI</h2><p class="pdx-foot">Göstergeyi seçerek haftaları aynı haftanın günleri üzerinden karşılaştır.</p>'+dayFilter+'</section></div>';
 }
 function yearly(){
 var y26=sh("Mağaza Datası.xlsx","2026 YILLIK"),y25=sh("Mağaza Datası.xlsx","2025 YILLIK");
