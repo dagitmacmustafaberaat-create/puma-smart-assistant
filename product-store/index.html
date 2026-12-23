@@ -125,10 +125,10 @@ function paintArc(){
  if(!arcItems.length){stage.innerHTML='<div class="arc-empty">Aramanızla eşleşen stoklu ürün bulunamadı.</div>';thumbs.innerHTML="";$("arcActiveName").textContent="";$("arcActiveMeta").textContent="";$("arcCounter").textContent="00 / 00";$("arcScrubber").max=0;$("arcScrubber").value=0;$("arcPrev").disabled=true;$("arcNext").disabled=true;return}
  const active=arcItems[arcIndex];
  stage.innerHTML=arcItems.map((p,i)=>{
-  const d=i-arcIndex,ad=Math.abs(d),x=d*clampArc(190,Math.min(270,window.innerWidth*.22)),y=-d*clampArc(68,Math.min(105,window.innerWidth*.075)),scale=Math.max(.43,1-ad*.115),opacity=Math.max(.08,1-ad*.19),blur=Math.min(3,ad*.45),z=20-ad;
+  const d=i-arcIndex,ad=Math.abs(d),x*d?d*clampArc(72,Math.min(270,window.innerWidth*.22)):0,y=d?-d*clampArc(34,Math.min(105,window.innerWidth*.075)):0,scale=Math.max(.43,1-ad*.115),opacity=Math.max(.08,1-ad*.19),blur=Math.min(3,ad*.45),z=20-ad;
   return '<button type="button" class="arc-card '+(d===0?'is-active':'')+'" data-index="'+i+'" style="z-index:'+z+';opacity:'+opacity+';filter:blur('+blur+'px);transform:translate(calc(-50% + '+x+'px),calc(-50% + '+y+'px)) scale('+scale+');pointer-events:'+(ad>4?'none':'auto')+'"><span class="arc-image-scene">'+(p.image?'<img loading="lazy" src="'+esc(p.image)+'" alt="'+esc(p.name)+'">':'')+'</span><span class="arc-card-name">'+esc(p.name)+'</span><span class="arc-card-code">'+esc(p.code)+'</span></button>';
  }).join("");
- stage.querySelectorAll(".arc-card").forEach(el=>el.addEventListener("click",()=>{const i=Number(el.dataset.index);if(i!==arcIndex){setArcIndex(i);return}openDetail(arcItems[i].code)}));
+ stage.querySelectorAll(".arc-card").forEach(el=>el.addEventListener("click",()=>{if(arcMoved)return;const i=Number(el.dataset.index);setArcIndex(i);openDetail(arcItems[i].code)}));
  $("arcActiveName").textContent=active.name;
  $("arcActiveMeta").textContent=active.category+" · "+active.gender+" · "+active.code+" · "+active.total+" ADET";
  $("arcCounter").textContent=String(arcIndex+1).padStart(2,"0")+" / "+String(arcItems.length).padStart(2,"0");
@@ -146,7 +146,7 @@ function setupArcControls(){
  $("arcScrubber").oninput=e=>setArcIndex(Number(e.target.value));
  $("arcStage").addEventListener("wheel",e=>{if(Math.abs(e.deltaY)+Math.abs(e.deltaX)<5)return;e.preventDefault();const now=Date.now();if(now-arcWheelLock<120)return;arcWheelLock=now;setArcIndex(arcIndex+(e.deltaY+e.deltaX>0?1:-1))},{passive:false});
  const stage=$("arcStage");
- stage.addEventListener("pointerdown",e=>{if(e.target.closest(".arc-card"))return;arcPointer=e.pointerId;arcStartX=e.clientX;arcStartY=e.clientY;arcMoved=false;stage.setPointerCapture(e.pointerId)});
+ stage.addEventListener("pointerdown",e=>{arcPointer=e.pointerId;arcStartX=e.clientX;arcStartY=e.clientY;arcMoved=false;stage.setPointerCapture(e.pointerId)});
  stage.addEventListener("pointermove",e=>{if(arcPointer!==e.pointerId)return;const dx=e.clientX-arcStartX;if(Math.abs(dx)>18)arcMoved=true});
  stage.addEventListener("pointerup",e=>{if(arcPointer!==e.pointerId)return;const dx=e.clientX-arcStartX;arcPointer=null;if(Math.abs(dx)>35)setArcIndex(arcIndex+(dx<0?1:-1))});
  stage.addEventListener("pointercancel",()=>{arcPointer=null});
