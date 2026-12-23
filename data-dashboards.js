@@ -158,7 +158,7 @@ chart+='</div>';
 var dayTable=function(metricIndex){
  var m=metrics[metricIndex]||metrics[1],out='<div class="pdx-tablebox"><table class="pdx-table"><thead><tr><th>Gün</th>'+weeks.map(function(w){return '<th>'+esc(w.name)+'</th>';}).join("")+'</tr></thead><tbody>';
  var dayNames=["Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi","Pazar"];
- for(var d=0;d<7;d++){out+='<tr><td><b>'+dayNames[d]+'</b></td>'+weeks.map(function(w){var row=w.populated[d];if(!row)return '<td>–</td>';var ag=aggregate({populated:[row]});return '<td>'+fmt(ag.metric(m),m.type)+'</td>';}).join("")+'</tr>';}
+ for(var d=0;d<7;d++){out+='<tr><td><b>'+dayNames[d]+'</b></td>'+weeks.map(function(w){var row=w.populated[d];if(!row)return '<td>–</td>';var ag=aggregate({populated:[row],dataRows:[row]});return '<td>'+fmt(ag.metric(m),m.type)+'</td>';}).join("")+'</tr>';}
  return out+'</tbody></table></div>';
 };
 var dayFilter='<div class="pdx-toolbar"><label style="font-weight:800">GÖSTERGE</label><select class="pdx-select" id="pdxWeekMetric" onchange="window.changeWeekMetric(this.value)">'+metrics.map(function(m,i){return '<option value="'+i+'" '+(i===1?"selected":"")+'>'+m.name+'</option>';}).join("")+'</select></div><div id="pdxWeekDayTable">'+dayTable(1)+'</div>';
