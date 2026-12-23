@@ -1,4 +1,4 @@
-const CACHE_NAME = "buyaka-puma-app-v173-shoe-shelf-map-fix";
+const CACHE_NAME = "buyaka-puma-app-v174-home-video-cdn-fallback";
 const APP_SHELL = [
   "./",
   "./index.html",
