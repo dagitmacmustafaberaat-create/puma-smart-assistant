@@ -148,7 +148,7 @@ function setupArcControls(){
  const stage=$("arcStage");
  stage.addEventListener("pointerdown",e=>{arcPointer=e.pointerId;arcStartX=e.clientX;arcStartY=e.clientY;arcMoved=false;stage.setPointerCapture(e.pointerId)});
  stage.addEventListener("pointermove",e=>{if(arcPointer!==e.pointerId)return;const dx=e.clientX-arcStartX;if(Math.abs(dx)>18)arcMoved=true});
- stage.addEventListener("pointerup",e=>{if(arcPointer!==e.pointerId)return;const dx=e.clientX-arcStartX;arcPointer=null;if(Math.abs(dx)>35)setArcIndex(arcIndex+(dx<0?1:-1))});
+ stage.addEventListener("pointerup",e=>{if(arcPointer!==e.pointerId)return;const dx=e.clientX-arcStartX;arcPointer=null;if(Math.abs(dx)>35)setArcIndex(arcIndex+(dx<0?1:-1));setTimeout(()=>{arcMoved=false},0)});
  stage.addEventListener("pointercancel",()=>{arcPointer=null});
 }
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
