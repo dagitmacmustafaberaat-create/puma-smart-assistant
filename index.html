@@ -234,26 +234,28 @@ body.app-module-open #appSideNav.is-hidden{display:flex!important}
 
 <style id="home-campaign-video">#mainMenu video.app-right-campaign-image{object-fit:cover!important;object-position:center center!important;background:#000!important;pointer-events:none}#mainMenu.home-dashboard{background:#000!important;background-image:none!important}</style>
 <style id="campaign-scene-fix">
-/* Önceki ana ekran görselinin boyutu ve sağa yerleşimi korunur. */
+/* Ana kampanya kapsayıcısının mevcut boyutu, konumu ve en-boy oranı korunur. */
 #mainMenu .campaign-scene{
  position:fixed;z-index:0;top:50%;
  left:calc(var(--app-sidebar-width) + (100vw - var(--app-sidebar-width))/2);
  transform:translate(-50%,-50%);
  width:min(calc(100vw - var(--app-sidebar-width)),calc(100dvh * 1419 / 1109));
  aspect-ratio:1419/1109;
- background:url("./Puma Forever Faster_ Bolt'un İkonik Pozu (1).png") center/100% 100% no-repeat;
- pointer-events:none
+ position:fixed;overflow:hidden;border-radius:0;
+ background:none!important;pointer-events:none;
 }
-/* Video, Bolt'u ve sağdaki kampanya yazısını örter; üstteki logo ve dış görsel korunur. */
 #mainMenu .campaign-inset-video{
- position:absolute;left:14.8%;top:22.8%;width:80%;height:61.5%;
- object-fit:cover;object-position:center;clip-path:none;
- background:#000;pointer-events:none
+ position:absolute;inset:0;width:100%;height:100%;
+ object-fit:cover;object-position:center;display:block;
+ border:0;outline:0;pointer-events:none;clip-path:none;
 }
+#mainMenu .campaign-scene::after{
+ content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+ background:radial-gradient(ellipse at center,transparent 48%,rgba(11,11,13,.72) 85%,#0b0b0d 100%),linear-gradient(to bottom,rgba(11,11,13,.55) 0%,transparent 18%,transparent 80%,rgba(11,11,13,.85) 100%);
+}
+#mainMenu .quick-access-section{position:relative;z-index:4}
 @media(max-width:760px){
- #mainMenu .campaign-scene{
-  width:min(calc(100vw - var(--app-sidebar-width)),calc(100dvh * 1419 / 1109));
- }
+ #mainMenu .campaign-scene{width:min(calc(100vw - var(--app-sidebar-width)),calc(100dvh * 1419 / 1109))}
 }
 </style>
 </head>
@@ -321,7 +323,7 @@ body.app-module-open #appSideNav.is-hidden{display:flex!important}
     
 
     <main id="mainMenu" class="menu home-dashboard">
-      <div class="campaign-scene" aria-label="PUMA Forever Faster"><video class="campaign-inset-video" autoplay muted loop playsinline preload="auto" disablepictureinpicture><source src="./VID_20261223115358.mp4" type="video/mp4"></video></div>
+      <div class="campaign-scene" aria-label="PUMA Forever Faster"><video class="campaign-inset-video" autoplay muted loop playsinline preload="auto" disablepictureinpicture><source src="./puma_mix_60s.mp4" type="video/mp4"></video></div>
       <section class="quick-access-section" aria-labelledby="quickAccessTitle">
         <div class="module-card-grid">
           
