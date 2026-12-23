@@ -50,7 +50,7 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  if (/data\\.json$/i.test(url.pathname) || /performance-league\\.json$/i.test(url.pathname) || /\\.(pdf|docx|pptx|xlsx?)$/i.test(url.pathname)) return;
+  if (/data\.json$/i.test(url.pathname) || /performance-league\.json$/i.test(url.pathname) || /\.(pdf|docx|pptx|xlsx?)$/i.test(url.pathname)) return;
 
   event.respondWith(
     fetch(request)
