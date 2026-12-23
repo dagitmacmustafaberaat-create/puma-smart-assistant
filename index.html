@@ -265,13 +265,6 @@ body.app-module-open #appSideNav.is-hidden{display:flex!important}
     align-items: center;
     justify-content: center;
   }
-  #mainMenu .hero-stage video {
-    width: auto;
-    height: 100%;
-    max-width: 100vw;
-    object-fit: contain;
-    object-position: center;
-  }
 }
 #mainMenu .quick-access-section{position:relative;z-index:4}
 #appMenuToggle{z-index:20!important}
@@ -343,8 +336,8 @@ body.app-module-open #appSideNav.is-hidden{display:flex!important}
     <main id="mainMenu" class="menu home-dashboard">
       <div class="hero-stage">
         <video id="homeCampaignVideo" autoplay loop muted playsinline webkit-playsinline preload="auto" disablepictureinpicture>
-          <source src="https://cdn.jsdelivr.net/gh/dagitmacmustafaberaat-create/puma-smart-assistant@main/VID_20261223115358.mp4" type="video/mp4">
-          <source src="./VID_20261223115358.mp4" type="video/mp4">
+          <source src="./puma_desktop_10s.mp4" media="(min-width: 769px)" type="video/mp4">
+          <source src="./VID_20261223115358.mp4" media="(max-width: 768px)" type="video/mp4">
         </video>
       </div>
       <script>
