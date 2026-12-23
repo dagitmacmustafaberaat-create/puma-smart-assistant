@@ -233,41 +233,27 @@ body.app-module-open #appSideNav.is-hidden{display:flex!important}
 
 
 <style id="home-campaign-video">
-/* Hero konum ayarı: gerekirse left, top, width ve height değerlerini %1–2 değiştir. */
+/* Ana ekran videosu: tam ekran */
 #mainMenu .hero-stage{
-  position:relative;
-  width:100%;
-  max-width:1200px;
-  margin:0 auto;
+  position:fixed;
+  inset:0;
+  width:100vw;
+  height:100vh;
+  height:100dvh;
+  max-width:none;
+  margin:0;
   overflow:hidden;
   line-height:0;
+  background:#000;
   z-index:0;
 }
-#mainMenu .hero-bg{
-  width:100%;
-  height:auto;
+#mainMenu .hero-stage video{
   display:block;
-}
-#mainMenu .hero-video-slot{
-  position:absolute;
-  left:15.2%;
-  top:12.2%;
-  width:70.6%;
-  height:75.5%;
-  clip-path:polygon(22% 0%,100% 0%,100% 100%,0% 100%,0% 19%);
-  -webkit-clip-path:polygon(22% 0%,100% 0%,100% 100%,0% 100%,0% 19%);
-  overflow:hidden;
-  background:#0b0b0d;
-  z-index:2;
-}
-#mainMenu .hero-video-slot video{
   width:100%;
   height:100%;
   object-fit:cover;
   object-position:center;
-  display:block;
   border:0;
-  pointer-events:none;
 }
 #mainMenu .quick-access-section{position:relative;z-index:4}
 #appMenuToggle{z-index:20!important}
@@ -338,16 +324,9 @@ body.app-module-open #appSideNav.is-hidden{display:flex!important}
 
     <main id="mainMenu" class="menu home-dashboard">
       <div class="hero-stage">
-        <img
-          class="hero-bg"
-          src="./Puma%20Forever%20Faster_%20Bolt%27un%20%C4%B0konik%20Pozu%20(1).png"
-          alt="Puma Forever Faster"
-        >
-        <div class="hero-video-slot">
-          <video autoplay loop muted playsinline preload="auto">
-            <source src="./puma_mix_60s.mp4" type="video/mp4">
-          </video>
-        </div>
+        <video autoplay loop muted playsinline preload="auto">
+          <source src="./puma_mix_60s.mp4" type="video/mp4">
+        </video>
       </div>
       <section class="quick-access-section" aria-labelledby="quickAccessTitle">
         <div class="module-card-grid">
