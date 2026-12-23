@@ -72,6 +72,44 @@
 @media(max-width:900px){.stock-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:650px){.stock-nav{padding-left:78px!important;padding-right:14px!important;gap:9px}.filter-group{gap:5px}.filter-chip{padding:8px 10px;font-size:10px}.stock-toolbar{grid-template-columns:minmax(0,1fr) auto;padding:14px 14px 9px}.stock-toolbar .sort-wrap{grid-column:1/-1;justify-content:flex-end}.stock-toolbar .sort-wrap select{max-width:none;flex:1}.stock-search input{font-size:12px}.stock-toolbar .scan{padding:0 11px;font-size:10px}.size-filter-section{padding:3px 14px 10px}.stock-results-head{padding:9px 14px 12px}.stock-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 10px 45px}.stock-card{border-radius:9px}.card-body{padding:8px 9px 10px}.card-body h3{font-size:11px;min-height:30px}.card-meta{font-size:8px;min-height:26px}.card-size-preview{gap:4px}.card-size-preview span{font-size:8px;padding:4px}.card-detail-link{font-size:10px;padding-top:12px}.stock-sheet{max-height:94vh;padding:12px 15px 22px;border-radius:17px 17px 0 0}.sheet-main{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:12px}.sheet-info h2{font-size:22px}.sheet-total{font-size:21px}.size-stock-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.size-stock{padding:9px 7px;flex-direction:column;align-items:flex-start}}
 @media(max-width:380px){.stock-toolbar{grid-template-columns:1fr}.stock-toolbar .scan{min-height:42px}.stock-toolbar .sort-wrap{grid-column:auto}.sheet-main{grid-template-columns:1fr}.sheet-image-wrap{max-height:230px}}
+
+/* Requested compact hero, filter chips and horizontal size filters */
+.hero {
+  width: 100%;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  min-height: 0;
+}
+.hero-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+@media (min-width: 769px) {
+  .hero {
+    height: 160px;
+    max-height: 170px;
+  }
+}
+@media (max-width: 768px) {
+  .hero {
+    height: 115px;
+    max-height: 125px;
+  }
+}
+.filter-chip {
+  padding: 6px 14px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.size-filter-list {
+  overflow-x: auto;
+  flex-wrap: nowrap;
+  gap: 6px;
+  padding-bottom: 4px;
+}
 </style></head><body><main class="store" id="listing">
 <section class="hero"><video class="hero-video active" id="heroVideoA" autoplay muted playsinline preload="auto" aria-label="PUMA tanıtım videosu 1"></video><video class="hero-video" id="heroVideoB" muted playsinline preload="auto" aria-label="PUMA tanıtım videosu 2"></video></section>
 <section class="stock-toolbar"><label class="stock-search"><span>⌕</span><input id="q" type="search" placeholder="Model adı, ürün kodu veya renk ara..." autocomplete="off"></label><button class="scan" id="scanBtn" type="button">▣ Barkod Okut</button><label class="sort-wrap"><span>Sırala</span><select id="sort"><option value="stock">Stok: Çok → Az</option><option value="name">Model: A → Z</option><option value="code">Ürün Kodu</option></select></label></section>
