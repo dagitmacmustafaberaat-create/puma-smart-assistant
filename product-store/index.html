@@ -181,15 +181,13 @@ async function fetchFirstOk(paths){
  let lastError;
  for(const path of paths){
   const controller=new AbortController();
-  const timeout=setTimeout(()=>controller.abort(),9000);
+  const timeout=setTimeout(()=>controller.abort(),12000);
   try{
-   const response=await fetch(path,{cache:"no-store",signal:controller.signal});
+   const response=await fetch(path,{cache:"no-store",signal:controller.signal,credentials:"same-origin"});
    if(!response.ok)throw new Error(path+" ("+response.status+")");
-   const type=response.headers.get("content-type")||"";
-   if(type&&!/json|text\/plain|octet-stream/i.test(type))throw new Error(path+" JSON yerine "+type+" döndürdü");
    const data=await response.json();
-   if(!Array.isArray(data)&&path.includes("data.json"))throw new Error(path+" geçerli ürün listesi döndürmedi");
-   if(path.includes("shoe-shelf-locations")&&(data===null||typeof data!=="object"||Array.isArray(data)))throw new Error(path+" geçerli raf verisi döndürmedi");
+   if(!Array.isArray(data)&&path.endsWith("data.json"))throw new Error(path+" geçerli ürün listesi döndürmedi");
+   if(path.endsWith("shoe-shelf-locations.json")&&(data===null||typeof data!=="object"||Array.isArray(data)))throw new Error(path+" geçerli raf verisi döndürmedi");
    return data;
   }catch(e){lastError=e}
   finally{clearTimeout(timeout)}
@@ -200,10 +198,9 @@ async function init(){
  const grid=$("productGrid");
  try{
   $("count").textContent="Stok verileri yükleniyor…";
-  const rawBase="https://raw.githubusercontent.com/dagitmacmustafaberaat-create/puma-smart-assistant/main/";
-  const data=await fetchFirstOk(["/data.json","../data.json","data.json",rawBase+"data.json"]);
-  rows=data;
-  try{shelf=await fetchFirstOk(["/shoe-shelf-locations.json","../shoe-shelf-locations.json","shoe-shelf-locations.json",rawBase+"shoe-shelf-locations.json"])}catch(e){shelf={};console.warn("Raf lokasyonları yüklenemedi:",e)}
+  // Stock files are bundled beside this page; relative URLs work regardless of Vercel root directory.
+  rows=await fetchFirstOk(["./data.json","/product-store/data.json","../data.json","/data.json"]);
+  try{shelf=await fetchFirstOk(["./shoe-shelf-locations.json","/product-store/shoe-shelf-locations.json","../shoe-shelf-locations.json","/shoe-shelf-locations.json"])}catch(e){shelf={};console.warn("Raf lokasyonları yüklenemedi:",e)}
   if(!Array.isArray(rows)||!rows.length)throw Error("Stok dosyası boş veya beklenen formatta değil.");
   groupRows();
   renderSizeFilters();
