@@ -57,12 +57,12 @@ const COLOR_MAP=[
  {key:"multi",label:"Çok renkli",hex:"linear-gradient(135deg,#e6002b,#f2d230,#1769aa)",terms:["çok renkli","cok renkli","multi","multicolor"]}
 ];
 let selectedColor="";
-function styleFamily(code){const c=String(code||"");return /^\\d{8}$/.test(c)?c.slice(0,6):c}
+function styleFamily(code){const c=String(code||"");return /^\d{8}$/.test(c)?c.slice(0,6):c}
 function colorInfo(p){
  const name=norm(p.name||"");
  for(const c of COLOR_MAP){if(c.terms.some(t=>name.includes(norm(t))))return {key:"named:"+c.key,label:c.label,hex:c.hex,image:""}}
  const code=String(p.code||"");
- if(/^\\d{8}$/.test(code))return {key:"style:"+code.slice(0,6)+":"+code.slice(6),label:"Renk "+code.slice(6),hex:"",image:p.image||""};
+ if(/^\d{8}$/.test(code))return {key:"style:"+code.slice(0,6)+":"+code.slice(6),label:"Renk "+code.slice(6),hex:"",image:p.image||""};
  return {key:"special:"+code,label:"Özel",hex:"",image:p.image||""};
 }
 function baseFiltered(){const q=norm($("q").value),cat=$("cat").value,gender=$("gender").value,size=$("size").value;return catalog.filter(p=>(!q||norm([p.name,p.code,p.barcode,...p.barcodes].join(" ")).includes(q))&&(!cat||p.category.includes(cat))&&(!gender||norm(p.gender)===norm(gender))&&(!size||p.sizes.some(s=>s[0]===size)))}
