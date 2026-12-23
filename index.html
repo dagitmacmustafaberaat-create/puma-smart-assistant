@@ -323,10 +323,36 @@ body.app-module-open #appSideNav.is-hidden{display:flex!important}
 
     <main id="mainMenu" class="menu home-dashboard">
       <div class="hero-stage">
-        <video autoplay loop muted playsinline preload="auto">
+        <video id="homeCampaignVideo" autoplay loop muted playsinline webkit-playsinline preload="auto" disablepictureinpicture>
           <source src="./VID_20261223115358.mp4" type="video/mp4">
         </video>
       </div>
+      <script>
+      (function(){
+        const video=document.getElementById("homeCampaignVideo");
+        if(!video)return;
+        video.muted=true;
+        video.defaultMuted=true;
+        video.loop=true;
+        video.playsInline=true;
+        const tryHomeVideo= function(){
+          if(document.visibilityState==="hidden")return;
+          const main=document.getElementById("mainMenu");
+          if(main && getComputedStyle(main).display==="none")return;
+          const play=video.play();
+          if(play && typeof play.catch==="function")play.catch(function(){});
+        };
+        if(video.readyState>=2)tryHomeVideo();
+        else video.addEventListener("loadeddata",tryHomeVideo,{once:true});
+        window.addEventListener("pageshow",tryHomeVideo);
+        document.addEventListener("visibilitychange",tryHomeVideo);
+        document.addEventListener("pointerdown",tryHomeVideo,{passive:true});
+        const main=document.getElementById("mainMenu");
+        if(main && window.MutationObserver){
+          new MutationObserver(tryHomeVideo).observe(main,{attributes:true,attributeFilter:["style","class"]});
+        }
+      })();
+      </script>
       <section class="quick-access-section" aria-labelledby="quickAccessTitle">
         <div class="module-card-grid">
           
