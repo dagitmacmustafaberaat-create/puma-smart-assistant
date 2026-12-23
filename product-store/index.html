@@ -82,6 +82,6 @@ $("detailBack").onclick=closeDetail;$("scanBtn").onclick=startCamera;$("closeCam
 $("genderNav").querySelectorAll("[data-gender]").forEach(b=>b.onclick=()=>{$("genderNav").querySelectorAll("[data-gender]").forEach(x=>x.classList.remove("active"));b.classList.add("active");$("gender").value=b.dataset.gender;render()});
 $("genderNav").querySelectorAll("[data-category]").forEach(b=>b.onclick=()=>{$("cat").value=b.dataset.category;render()});
 async function init(){try{const [d,l]=await Promise.all([fetch("../data.json",{cache:"no-store"}),fetch("../shoe-shelf-locations.json",{cache:"no-store"})]);if(!d.ok)throw Error("Stok dosyası okunamadı ("+d.status+")");rows=await d.json();shelf=l.ok?await l.json():{};groupRows();const sizes=[...new Set(catalog.flatMap(p=>p.sizes.map(s=>s[0])))].sort((a,b)=>a.localeCompare(b,"tr",{numeric:true}));$("size").innerHTML='<option value="">Tüm bedenler</option>'+sizes.map(s=>'<option>'+esc(s)+'</option>').join("");render()}catch(e){$("count").textContent="Veri yüklenemedi";$("grid").innerHTML='<div class="empty">'+esc(e.message)+'</div>'}}
-playHeroClip(0);
+if(heroPlayers[0].readyState>=2)heroPlayers[0].play().catch(()=>{});
 init();
 </script></body></html>
