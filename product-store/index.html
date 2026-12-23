@@ -177,7 +177,43 @@ window.addEventListener("pageshow",resumeHeroPlayback);
 async function startCamera(){if(!("BarcodeDetector"in window)){alert("Bu tarayıcı barkod taramayı desteklemiyor. Ürün kodunu arama alanına yazabilirsiniz.");return}try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});$("video").srcObject=stream;$("camera").classList.add("open");detector=new BarcodeDetector({formats:["ean_13","ean_8","code_128","upc_a","upc_e"]});scanLoop=setInterval(async()=>{try{if($("video").readyState>=2){const foundCodes=await detector.detect($("video"));if(foundCodes.length){const code=foundCodes[0].rawValue;$("q").value=code;stopCamera();const variant=catalog.find(p=>p.barcodes.includes(code)||p.code===code);renderProducts()}}}catch(e){}},250)}catch(e){alert("Kamera açılamadı. Tarayıcı kamera iznini kontrol edin.")}}
 function stopCamera(){clearInterval(scanLoop);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$("video").srcObject=null;$("camera").classList.remove("open")}
 $("scanBtn").onclick=startCamera;$("closeCamera").onclick=stopCamera;$("modalClose").onclick=closeDetail;$("modalBackdrop").onclick=closeDetail;document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDetail()});
-async function fetchFirstOk(paths){let lastError;for(const path of paths){try{const r=await fetch(path,{cache:"no-store"});if(r.ok)return r;lastError=new Error(path+" ("+r.status+")")}catch(e){lastError=e}}throw lastError||new Error("Stok dosyasına erişilemedi")}
-async function init(){try{const [d,l]=await Promise.all([fetchFirstOk(["/data.json","../data.json","data.json"]),fetchFirstOk(["/shoe-shelf-locations.json","../shoe-shelf-locations.json","shoe-shelf-locations.json"]).catch(()=>null)]);rows=await d.json();shelf=l?await l.json():{};if(!Array.isArray(rows)||!rows.length)throw Error("Stok dosyası boş veya beklenen formatta değil.");groupRows();renderSizeFilters();renderProducts()}catch(e){$("count").textContent="Veri yüklenemedi";$("productGrid").innerHTML='<div class="stock-empty">Stok verisi yüklenemedi: '+esc(e.message)+'</div>'}}
+async function fetchFirstOk(paths){
+ let lastError;
+ for(const path of paths){
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),9000);
+  try{
+   const response=await fetch(path,{cache:"no-store",signal:controller.signal});
+   if(!response.ok)throw new Error(path+" ("+response.status+")");
+   const type=response.headers.get("content-type")||"";
+   if(type&&!/json|text\/plain|octet-stream/i.test(type))throw new Error(path+" JSON yerine "+type+" döndürdü");
+   const data=await response.json();
+   if(!Array.isArray(data)&&path.includes("data.json"))throw new Error(path+" geçerli ürün listesi döndürmedi");
+   if(path.includes("shoe-shelf-locations")&&(data===null||typeof data!=="object"||Array.isArray(data)))throw new Error(path+" geçerli raf verisi döndürmedi");
+   return data;
+  }catch(e){lastError=e}
+  finally{clearTimeout(timeout)}
+ }
+ throw lastError||new Error("Stok dosyasına erişilemedi");
+}
+async function init(){
+ const grid=$("productGrid");
+ try{
+  $("count").textContent="Stok verileri yükleniyor…";
+  const rawBase="https://raw.githubusercontent.com/dagitmacmustafaberaat-create/puma-smart-assistant/main/";
+  const data=await fetchFirstOk(["/data.json","../data.json","data.json",rawBase+"data.json"]);
+  rows=data;
+  try{shelf=await fetchFirstOk(["/shoe-shelf-locations.json","../shoe-shelf-locations.json","shoe-shelf-locations.json",rawBase+"shoe-shelf-locations.json"])}catch(e){shelf={};console.warn("Raf lokasyonları yüklenemedi:",e)}
+  if(!Array.isArray(rows)||!rows.length)throw Error("Stok dosyası boş veya beklenen formatta değil.");
+  groupRows();
+  renderSizeFilters();
+  renderProducts();
+ }catch(e){
+  console.error("PUMA stok yükleme hatası:",e);
+  $("count").textContent="Stok verisi yüklenemedi";
+  $("activeFilterSummary").textContent="Bağlantıyı kontrol edin";
+  grid.innerHTML='<div class="stock-empty">Stok verisi yüklenemedi. '+esc(e.message)+'<br><br>Sayfayı yenileyip tekrar deneyin.</div>';
+ }
+}
 init();
 </script></body></html>
