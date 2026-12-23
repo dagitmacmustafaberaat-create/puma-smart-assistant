@@ -40,6 +40,8 @@
 .detail-action{margin-top:22px;padding:14px 22px;background:var(--red);color:white;border:0;font-weight:900;letter-spacing:1px}
 .detail-image{background:linear-gradient(145deg,#f3f3f3,#e6e6e6);overflow:hidden}
 .detail-image img{mix-blend-mode:multiply}
+@keyframes detailFocus{from{filter:blur(8px);transform:scale(.94);opacity:.65}to{filter:blur(0);transform:scale(1);opacity:1}}
+.detail.open .detail-image{animation:detailFocus .55s cubic-bezier(.22,1,.36,1) both}
 @media(max-width:850px){.arc-stage{height:390px}.arc-card{width:clamp(150px,35vw,245px);height:290px}.arc-card .arc-image-scene{height:78%}}
 @media(max-width:540px){.arc-showcase{padding:0 8px 36px}.arc-stage{height:340px;margin:0 -2px}.arc-card{width:clamp(138px,43vw,190px);height:260px;top:47%}.arc-card .arc-image-scene{height:76%}.arc-card .arc-card-name{font-size:9px}.arc-thumbnails{justify-content:flex-start;gap:10px}.arc-thumb{width:50px;height:50px;flex-basis:50px}.arc-scrubber-row{gap:9px}.arc-count{font-size:10px}.detail-image{min-height:300px}}
 
@@ -66,50 +68,7 @@ const $=id=>document.getElementById(id);
 function norm(s){return String(s||"").toLocaleUpperCase("tr-TR")}
 function groupRows(){const map=new Map();rows.forEach(r=>{const code=String(r.productCode||r.product_code||r.PRODUCTCODE||"").trim();const barcode=String(r.barcode||r.BARKOD||"").trim();const key=code||barcode;if(!key)return;const stock=Number(r.stock??r.stok??r["Stok Adedi"]??0)||0;if(stock<=0)return;let p=map.get(key);if(!p){p={code,barcode,name:r.productName||r.product_name||r["Ürün Adı"]||"PUMA Ürün",gender:r.gender||r["Cinsiyet"]||"",category:norm(r.category||r["Kategori"]),season:r.season||r["Sezon"]||"",image:r.image||r["Ürün Görseli"]||"",barcodes:new Set(),total:0,sizes:new Map()};map.set(key,p)}p.total+=stock;if(barcode)p.barcodes.add(barcode);if(!p.image&&r.image)p.image=r.image;const size=String(r.size||r["Beden No"]||"—");p.sizes.set(size,(p.sizes.get(size)||0)+stock);if(!p.barcode&&barcode)p.barcode=barcode});catalog=[...map.values()].map(p=>{const loc=shelf[p.code];p.shelf=loc&&(!loc[0]||!p.season||String(loc[0]).toUpperCase()===String(p.season).toUpperCase())?loc[1]:"";p.barcodes=[...p.barcodes];p.sizes=[...p.sizes].sort((a,b)=>a[0].localeCompare(b[0],"tr",{numeric:true}));return p}).sort((a,b)=>styleFamily(a.code).localeCompare(styleFamily(b.code))||String(a.code).localeCompare(String(b.code)))}
 
-// Renk kaynağı: data.json içinde ayrı bir renk sütunu yok; önce ürün adı içindeki TR/EN renk adları aranır.
-// Renk adı bulunamazsa 8 haneli Puma stil kodunda ilk 6 hane model ailesi, son 2 hane varyant kodu kabul edilir.
-const COLOR_MAP=[
- {key:"black",label:"Siyah",hex:"#111111",terms:["siyah","black"]},
- {key:"white",label:"Beyaz",hex:"#f5f5f5",terms:["beyaz","white"]},
- {key:"red",label:"Kırmızı",hex:"#d71920",terms:["kırmızı","kirmizi","red"]},
- {key:"orange",label:"Turuncu",hex:"#f47721",terms:["turuncu","orange"]},
- {key:"brown",label:"Kahverengi",hex:"#795548",terms:["kahverengi","brown"]},
- {key:"blue",label:"Mavi",hex:"#1769aa",terms:["mavi","blue"]},
- {key:"navy",label:"Lacivert",hex:"#172554",terms:["lacivert","navy"]},
- {key:"gray",label:"Gri",hex:"#888888",terms:["gri","grey","gray"]},
- {key:"green",label:"Yeşil",hex:"#27864b",terms:["yeşil","yesil","green"]},
- {key:"pink",label:"Pembe",hex:"#e78bb8",terms:["pembe","pink"]},
- {key:"purple",label:"Mor",hex:"#7541a8",terms:["mor","purple"]},
- {key:"beige",label:"Bej",hex:"#d8c6a5",terms:["bej","beige"]},
- {key:"cream",label:"Krem",hex:"#eee3c8",terms:["krem","cream"]},
- {key:"yellow",label:"Sarı",hex:"#f2d230",terms:["sarı","sari","yellow"]},
- {key:"silver",label:"Gümüş",hex:"#aeb4bb",terms:["gümüş","gumus","silver"]},
- {key:"gold",label:"Altın",hex:"#c5a13c",terms:["altın","altin","gold"]},
- {key:"khaki",label:"Haki",hex:"#777b42",terms:["haki","khaki"]},
- {key:"burgundy",label:"Bordo",hex:"#681c32",terms:["bordo","burgundy","wine"]},
- {key:"multi",label:"Çok renkli",hex:"linear-gradient(135deg,#e6002b,#f2d230,#1769aa)",terms:["çok renkli","cok renkli","multi","multicolor"]}
-];
-let selectedColor="";
 function styleFamily(code){const c=String(code||"");return /^\d{8}$/.test(c)?c.slice(0,6):c}
-function colorInfo(p){
- const name=norm(p.name||"");
- for(const c of COLOR_MAP){if(c.terms.some(t=>name.includes(norm(t))))return {key:"named:"+c.key,label:c.label,hex:c.hex,image:""}}
- const code=String(p.code||"");
- if(/^\d{8}$/.test(code))return {key:"style:"+code.slice(0,6)+":"+code.slice(6),label:"Renk "+code.slice(6),hex:"",image:p.image||""};
- return {key:"special:"+code,label:"Özel",hex:"",image:p.image||""};
-}
-function baseFiltered(){const q=norm($("q").value),cat=$("cat").value,gender=$("gender").value,size=$("size").value;return catalog.filter(p=>(!q||norm([p.name,p.code,p.barcode,...p.barcodes].join(" ")).includes(q))&&(!cat||p.category.includes(cat))&&(!gender||norm(p.gender)===norm(gender))&&(!size||p.sizes.some(s=>s[0]===size)))}
-function renderColorSwatches(baseList){
- const counts=new Map();
- baseList.forEach(p=>{const c=colorInfo(p);if(!counts.has(c.key))counts.set(c.key,{...c,count:0});counts.get(c.key).count++});
- const options=[...counts.values()];
- if(selectedColor&&!counts.has(selectedColor))selectedColor="";
- const all='<button type="button" class="color-option color-all '+(!selectedColor?'active':'')+'" data-color="" aria-label="Tüm renkler"><span class="color-circle"></span><span class="color-name">Tümü</span></button>';
- const swatches=options.map(c=>'<button type="button" class="color-option '+(selectedColor===c.key?'active':'')+'" data-color="'+esc(c.key)+'" aria-label="'+esc(c.label)+'"><span class="color-circle" style="'+(c.hex?'background:'+c.hex:'background:#222')+'">'+(!c.hex&&c.image?'<img loading="lazy" src="'+esc(c.image)+'" alt="">':'')+'</span><span class="color-name">'+esc(c.label)+' · '+c.count+'</span></button>').join("");
- $("colorSwatches").innerHTML=all+swatches;
- $("colorSwatches").querySelectorAll(".color-option").forEach(b=>b.onclick=()=>{selectedColor=b.dataset.color||"";render()});
-}
-
 let arcItems=[],arcIndex=0,arcPointer=null,arcStartX=0,arcStartY=0,arcMoved=false,arcWheelLock=0;
 function render(){
  const q=norm($("q").value),cat=$("cat").value,gender=$("gender").value,size=$("size").value;
@@ -123,10 +82,12 @@ function paintArc(){
  const stage=$("arcStage"),thumbs=$("arcThumbnails");
  if(!arcItems.length){stage.innerHTML='<div class="arc-empty">Aramanızla eşleşen stoklu ürün bulunamadı.</div>';thumbs.innerHTML="";$("arcActiveName").textContent="";$("arcActiveMeta").textContent="";$("arcCounter").textContent="00 / 00";$("arcScrubber").max=0;$("arcScrubber").value=0;$("arcPrev").disabled=true;$("arcNext").disabled=true;return}
  const active=arcItems[arcIndex];
+ const previousCards=new Map([...stage.querySelectorAll(".arc-card")].map(el=>[Number(el.dataset.index),{transform:el.style.transform,opacity:el.style.opacity,filter:el.style.filter}]));
  stage.innerHTML=arcItems.map((p,i)=>{
   const d=i-arcIndex,ad=Math.abs(d),x=d===0?0:d*clampArc(72,Math.min(270,window.innerWidth*.22)),y=d===0?0:-d*clampArc(34,Math.min(105,window.innerWidth*.075)),scale=Math.max(.43,1-ad*.115),opacity=Math.max(.08,1-ad*.19),blur=Math.min(3,ad*.45),z=20-ad;
   return '<button type="button" class="arc-card '+(d===0?'is-active':'')+'" data-index="'+i+'" style="z-index:'+z+';opacity:'+opacity+';filter:blur('+blur+'px);transform:translate(calc(-50% + '+x+'px),calc(-50% + '+y+'px)) scale('+scale+');pointer-events:'+(ad>4?'none':'auto')+'"><span class="arc-image-scene">'+(p.image?'<img loading="lazy" src="'+esc(p.image)+'" alt="'+esc(p.name)+'">':'')+'</span><span class="arc-card-name">'+esc(p.name)+'</span><span class="arc-card-code">'+esc(p.code)+'</span></button>';
  }).join("");
+ stage.querySelectorAll(".arc-card").forEach(el=>{const previous=previousCards.get(Number(el.dataset.index));if(!previous)return;const target={transform:el.style.transform,opacity:el.style.opacity,filter:el.style.filter};el.style.transition="none";el.style.transform=previous.transform;el.style.opacity=previous.opacity;el.style.filter=previous.filter;el.offsetWidth;requestAnimationFrame(()=>{el.style.transition="";el.style.transform=target.transform;el.style.opacity=target.opacity;el.style.filter=target.filter})});
  stage.querySelectorAll(".arc-card").forEach(el=>el.addEventListener("click",()=>{if(arcMoved)return;const i=Number(el.dataset.index);setArcIndex(i);openDetail(arcItems[i].code)}));
  $("arcActiveName").textContent=active.name;
  $("arcActiveMeta").textContent=active.category+" · "+active.gender+" · "+active.code+" · "+active.total+" ADET";
