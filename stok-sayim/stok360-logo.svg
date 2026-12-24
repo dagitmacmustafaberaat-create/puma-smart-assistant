@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="STOK360">
+<defs>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0b4"/><stop offset=".38" stop-color="#d4ad5b"/><stop offset=".72" stop-color="#f6df9c"/><stop offset="1" stop-color="#9c722b"/></linearGradient>
+ <linearGradient id="face" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8e7b5"/><stop offset="1" stop-color="#b88c3e"/></linearGradient>
+</defs>
+<rect width="1024" height="1024" fill="#0d1522"/>
+<g transform="translate(0 12)" stroke="#d8b568" stroke-width="7" stroke-linejoin="round">
+ <path d="M512 278 646 356 512 434 378 356Z" fill="url(#face)"/>
+ <path d="M378 356 512 434 512 584 378 506Z" fill="#c79d4c"/>
+ <path d="M646 356 512 434 512 584 646 506Z" fill="#f4dfaa"/>
+ <path d="M512 434 646 356 646 506 512 584Z" fill="none" stroke="#101827" stroke-width="12"/>
+ <path d="M378 356 512 434 512 584 378 506Z" fill="none" stroke="#101827" stroke-width="12"/>
+ <path d="M512 278 646 356 512 434 378 356Z" fill="none" stroke="#101827" stroke-width="12"/>
+ <path d="M332 492 C410 362 629 298 690 347 C760 404 620 516 444 545" fill="none" stroke="url(#gold)" stroke-width="10" stroke-linecap="round"/>
+</g>
+<text x="512" y="736" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="128" letter-spacing="9" fill="#fff" font-weight="500">STOK<tspan fill="url(#gold)">360</tspan></text>
+</svg>
