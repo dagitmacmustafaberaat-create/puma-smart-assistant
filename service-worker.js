@@ -1,4 +1,4 @@
-const CACHE_NAME = "buyaka-puma-app-v175-dashboard-refresh";
+const CACHE_NAME = "buyaka-puma-app-v176-dashboard-syntax-fix";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -13,7 +13,7 @@ const APP_SHELL = [
   "./shift-program.js?v=20261113-w47-schedule-v1",
   "./sd-karne.js?v=20261113-dynamic-header-detect-v3",
   "./personnel-management.js?v=20261220-sdkarne-v2",
-  "./data-dashboards.js?v=20261220-sdkarne-v2",
+  "./data-dashboards.js?v=20261224-turnover-v2",
   "./annual-dashboard.js?v=20261210-annual-excel-direct-v2",
   "./education.js?v=20261113-november-calendar-v2",
   "./manifest.json",
