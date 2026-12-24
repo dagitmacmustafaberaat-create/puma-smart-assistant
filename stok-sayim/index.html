@@ -4,10 +4,10 @@
 *{box-sizing:border-box}
 html{min-height:100%;background:#000}
 body{min-height:100vh;margin:0;background:#000;color:#fff;font:16px Tahoma,Arial,sans-serif;position:relative;isolation:isolate;overflow-x:hidden}
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-color:#000;background-image:url("./Stok360%20walpaper.jpeg");background-repeat:no-repeat;background-position:center center;background-size:contain}
 main,.app-bg,header,section,.stats,.stat,.item,#items,#result{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;outline:0}
 main{width:min(100%,900px);min-height:100vh;margin:0 auto;padding:20px 18px;position:relative;z-index:1}
 .brand{display:none}
+.page-logo{display:block;margin:0 auto 24px auto;width:min(220px,55vw);height:auto}
 h1,h2,h3,p,label,small,.item{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.35)}
 h1{margin:8px 0}
 h2{font-size:20px;font-weight:700;color:#ff5268;margin:18px 0 12px}
@@ -34,7 +34,6 @@ video{width:100%;max-height:360px;background:transparent}
 summary{cursor:pointer}
 @media(max-width:600px){
  main{width:100%;padding:14px 14px 24px}
- body::before{background-size:contain;background-position:center center}
  h2{font-size:18px;margin:15px 0 10px}
  .stats{gap:6px}
  .stat b{font-size:21px}
@@ -42,7 +41,7 @@ summary{cursor:pointer}
  button,input,select{max-width:100%}
 }
 </style>
-<main><header class="brand"><img src="./stok360-logo.svg" alt="STOK360 | Buyaka Puma"></header>
+<main><img class="page-logo" src="./Stok360%20walpaper.jpeg" alt="STOK360 | Buyaka Puma">
 <section><h2>1 · Referans stok</h2><label>Güncel stok Excel dosyası</label><input id="file" type="file" accept=".xlsx,.xls,.csv"><p id="status">Henüz stok yüklenmedi.</p></section>
 <section><h2>2 · Sayım bilgileri</h2><label>Personel</label><input id="person" placeholder="Personel adı"><label>Hafta</label><input id="week" type="week"><label>Rapor e-posta adresi</label><input id="email" type="email" placeholder="E-posta adresi"><label>Kategori</label><select id="cat"><option value="">Tümü</option><option>Ayakkabı</option><option>Tekstil</option><option>Aksesuar</option></select></section>
 <div class="stats"><div class="stat"><b id="total">0</b><small>Sayılan adet</small></div><div class="stat"><b id="unique">0</b><small>Barkod</small></div><div class="stat"><b id="expected">0</b><small>Sistem stok</small></div></div>
