@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Stok360",
+  "short_name": "Stok360",
+  "description": "Haftalık stok sayımı ve stok farkı karşılaştırma uygulaması",
+  "lang": "tr-TR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#101010",
+  "theme_color": "#101010",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
