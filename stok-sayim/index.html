@@ -30,8 +30,8 @@ label{display:block;margin-top:8px}
 .red{color:#ff7183}.green{color:#75e6a2}
 video{width:100%;max-height:360px;background:transparent} .hardware-scan{padding:12px;border:1px solid rgba(255,255,255,.22);border-radius:10px;background:rgba(255,255,255,.045)} .hardware-scan input{border:1px solid #d7193f;background:#111;font-size:18px;letter-spacing:1px} .hardware-scan input:focus{outline:2px solid rgba(215,25,63,.35);outline-offset:2px}
 .scanner-stage{position:relative;width:100%;overflow:hidden}
-.scanner-stage video{display:block;width:100%;height:auto;min-height:220px;object-fit:cover}
-.guide-box{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(78%,420px);height:112px;border:1.5px solid #e32636;border-radius:10px;box-shadow:0 0 0 9999px rgba(0,0,0,.08);pointer-events:none}
+.scanner-stage video{display:block;width:100%;height:260px;min-height:220px;object-fit:cover}.mobile-scan{margin-top:12px}.mobile-scan .row button{flex:1}.mobile-scan #torch:disabled{opacity:.45}
+.guide-box{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:88%;height:54px;border:1px solid rgba(227,38,54,.8);border-radius:5px;box-shadow:0 0 0 9999px rgba(0,0,0,.22);pointer-events:none}.guide-box i{position:absolute;left:0;right:0;top:50%;height:2px;background:#ff233f;box-shadow:0 0 8px #ff233f}
 .guide-box:after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(227,38,54,.55)}
 #camera{display:none}
 #msg{color:#ffd17a;white-space:pre-wrap;text-shadow:0 1px 3px rgba(0,0,0,.35)}
@@ -49,7 +49,7 @@ summary{cursor:pointer}
 <section><h2>1 · Referans stok</h2><label>Güncel stok Excel dosyası</label><input id="file" type="file" accept=".xlsx,.xls,.csv"><p id="status">Henüz stok yüklenmedi.</p></section>
 <section><h2>2 · Sayım bilgileri</h2><label>Personel</label><input id="person" placeholder="Personel adı"><label>Hafta</label><input id="week" type="week"><label>Rapor e-posta adresi</label><input id="email" type="email" placeholder="E-posta adresi"><label>Kategori</label><select id="cat"><option value="">Tümü</option><option>Ayakkabı</option><option>Tekstil</option><option>Aksesuar</option></select></section>
 <div class="stats"><div class="stat"><b id="total">0</b><small>Sayılan adet</small></div><div class="stat"><b id="unique">0</b><small>Barkod</small></div><div class="stat"><b id="expected">0</b><small>Sistem stok</small></div></div>
-<section><h2>3 · Barkod okut</h2><button id="start" type="button" style="display:none">Kamera</button><div id="camera" style="display:none"><video id="video" playsinline muted autoplay></video><button id="stop" type="button">Kapat</button></div><div class="hardware-scan"><label for="hardwareBarcode">El tipi barkod okuyucu</label><input id="hardwareBarcode" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Okuyucuyu bağlayın ve barkodu okutun"><small>USB veya Bluetooth barkod okuyucuyu cihaza bağlayın. Okuyucu barkodu klavye gibi gönderdiğinde ürün otomatik eklenir.</small></div><p id="msg" role="status"></p><label>Manuel barkod</label><div class="row"><input id="barcode" inputmode="numeric" placeholder="Barkod"><button id="add">Ekle</button></div></section>
+<section><h2>3 · Barkod okut</h2><div class="hardware-scan"><label for="hardwareBarcode">El tipi barkod okuyucu · EAN-13</label><input id="hardwareBarcode" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Barkod okuyucuyu bağlayın ve okutun"><small>USB / Bluetooth okuyucu barkodu ve Enter tuşunu gönderdiğinde ürün otomatik sayılır.</small></div><div class="mobile-scan"><button class="primary" id="start" type="button">Mobil kamerayı aç</button><div id="camera" style="display:none"><div class="scanner-stage"><video id="video" playsinline muted autoplay></video><div class="guide-box" aria-hidden="true"><i></i></div></div><div class="row"><button id="torch" type="button" disabled>Flaş / Işık: Kapalı</button><button id="stop" type="button">Kamerayı kapat</button></div></div></div><p id="msg" role="status"></p><label>Manuel barkod</label><div class="row"><input id="barcode" inputmode="numeric" maxlength="13" placeholder="13 haneli EAN-13"><button id="add">Ekle</button></div></section>
 <section><h2>Sayılan ürünler</h2><div id="items"></div></section>
 <section><h2>4 · Stok karşılaştırması</h2><button class="primary" id="compare">Farkları hesapla</button><div id="result"></div></section>
 <section><h2>5 · Kaydet ve paylaş</h2><button class="primary" id="share">Excel oluştur ve paylaş</button><button id="download">Excel indir</button><button id="clear">Sayımı sıfırla</button></section></main>
@@ -65,96 +65,29 @@ for(let k of ['person','week','email']){$(k).value=meta[k]||'';$(k).onchange=per
 function rebuild(){catalog=new Map();for(let x of stock){let a=catalog.get(x.barcode);if(a)a.qty+=x.qty;else catalog.set(x.barcode,{...x})}}
 function rows(){let a=[...catalog.values()].map(x=>({...x,count:counts[x.barcode]?.qty||0}));for(let [b,x] of Object.entries(counts))if(!catalog.has(b))a.push({...x,barcode:b,qty:0,count:x.qty});let groups=new Map();for(let x of a){x.diff=x.count-x.qty;if(!x.code)continue;let key=x.code+'|'+x.color;let g=groups.get(key)||{p:false,m:false};g.p||=x.diff>0;g.m||=x.diff<0;groups.set(key,g)}for(let x of a){let g=groups.get(x.code+'|'+x.color);x.shift=!!(x.code&&x.size&&g?.p&&g?.m&&x.diff)}return a}
 function render(){rebuild();$('status').textContent=stock.length?stock.length+' satır · '+stock.reduce((s,x)=>s+x.qty,0)+' adet':'Henüz stok yüklenmedi.';$('total').textContent=Object.values(counts).reduce((s,x)=>s+x.qty,0);$('unique').textContent=Object.keys(counts).length;$('expected').textContent=stock.reduce((s,x)=>s+x.qty,0);$('items').innerHTML=Object.entries(counts).map(([b,x])=>'<div class="item"><b>'+esc(x.name)+'</b><br><small>'+esc(x.cat)+' · '+esc(x.size)+' · '+esc(b)+'</small><div class="row"><button data-b="'+esc(b)+'" data-d="-1">−</button>'+x.qty+'<button data-b="'+esc(b)+'" data-d="1">+</button></div></div>').join('')||'Henüz ürün yok.';$('result').innerHTML=''}
-function add(b){b=String(b).trim();if(!/^\d{8,14}$/.test(b)){$('msg').textContent='8–14 haneli barkod girin.';return}let x=counts[b];if(x)x.qty++;else counts[b]={...(catalog.get(b)||{barcode:b,name:'Stokta bulunamadı',cat:'Belirsiz',size:'',code:'',color:''}),qty:1};$('msg').textContent='Eklendi: '+b;$('barcode').value='';persist();render()}
+function validEAN13(value){const d=String(value||'').replace(/\\D/g,'');if(!/^\\d{13}$/.test(d))return false;let sum=0;for(let i=0;i<12;i++)sum+=Number(d[i])*(i%2===0?1:3);return (10-sum%10)%10===Number(d[12])}
+function add(b){b=String(b||'').replace(/\\D/g,'');if(!validEAN13(b)){$('msg').textContent='Geçersiz barkod. 13 haneli EAN-13 kontrol hanesi gerekli.';return false}let x=counts[b];if(x)x.qty++;else counts[b]={...(catalog.get(b)||{barcode:b,name:'Stokta bulunamadı',cat:'Belirsiz',size:'',code:'',color:''}),qty:1};$('msg').textContent='✓ Okundu ve sayıldı: '+b;$('barcode').value='';persist();render();return true}
 const hardwareInput=$('hardwareBarcode');
-hardwareInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const value=hardwareInput.value.trim();if(value)add(value);hardwareInput.value='';hardwareInput.focus()}});
-hardwareInput.addEventListener('input',()=>{const v=hardwareInput.value.trim();if(/^\\d{8,14}$/.test(v)){clearTimeout(window.hardwareScanTimer);window.hardwareScanTimer=setTimeout(()=>{if(hardwareInput.value.trim()===v){add(v);hardwareInput.value=''}},180)}});
+function clearHardwareInput(){hardwareInput.value='';hardwareInput.focus({preventScroll:true})}
+hardwareInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const digits=hardwareInput.value.replace(/\\D/g,'');if(digits&&add(digits))feedback();clearHardwareInput()}});
+hardwareInput.addEventListener('input',()=>{hardwareInput.value=hardwareInput.value.replace(/[^0-9]/g,'').slice(0,13)});
+window.addEventListener('load',()=>setTimeout(()=>hardwareInput.focus({preventScroll:true}),250));
 $('add').onclick=()=>add($('barcode').value);$('barcode').onkeydown=e=>{if(e.key==='Enter')add(e.target.value)};
 $('items').onclick=e=>{let b=e.target.dataset.b;if(!b)return;let x=counts[b];x.qty+=Number(e.target.dataset.d);if(x.qty<=0)delete counts[b];persist();render()};
 $('clear').onclick=()=>{if(confirm('Bu cihazdaki sayım silinsin mi?')){counts={};persist();render()}};
 $('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{if(!window.XLSX)throw Error('Excel okuyucu yüklenemedi. İnternet bağlantısını kontrol edin.');let w=XLSX.read(await f.arrayBuffer(),{type:'array'}),out=[],found=false,skipped=0;for(let sn of w.SheetNames){let a=XLSX.utils.sheet_to_json(w.Sheets[sn],{header:1,raw:false,defval:''});let hi=-1,idx={};for(let i=0;i<Math.min(30,a.length);i++){let h=a[i].map(norm),find=(...v)=>h.findIndex(z=>v.includes(z));let t={b:find('barkod','barcode','ean','ean13'),q:find('stokadedi','stok','adet','miktar','stock','quantity'),c:find('urunkodu','modelkodu','productcode'),n:find('urunadi','urunad','productname'),s:find('bedenno','beden','size'),k:find('kategori','category'),r:find('renk','renkkodu','color','colour','renkodu')};if(t.b>=0&&t.q>=0){hi=i;idx=t;break}}if(hi<0)continue;found=true;for(let i=hi+1;i<a.length;i++){let v=a[i],b=String(v[idx.b]??'').trim().replace(/\.0$/,''),raw=String(v[idx.q]??'').trim(),q=Number(raw.replace(',','.'));if(!/^\d{8,14}$/.test(b)||!raw||!Number.isFinite(q)||q<0){if(raw&&Number.isFinite(q)&&q>0)skipped++;continue}out.push({barcode:b,qty:q,code:String(v[idx.c]??'').trim(),name:String(v[idx.n]??'').trim(),size:String(v[idx.s]??'').trim(),cat:String(v[idx.k]??'').trim()||'Belirsiz',color:String(v[idx.r]??'').trim()})}break}if(!found||!out.length)throw Error('Barkod ve stok adedi sütunları bulunamadı.');if(skipped&&!confirm(skipped+' adet stok satırı geçerli barkod içermiyor ve karşılaştırmaya alınmayacak. Devam?'))return;if(stock.length&&!confirm('Referans stok değiştirilsin mi?'))return;stock=out;persist();render();$('status').textContent+=' · '+f.name+(skipped?' · Atlanan stok satırı: '+skipped:'');}catch(err){$('status').textContent='Hata: '+err.message}finally{e.target.value=''}};
-let reader=null,stream=null,active=false,scanFrame=0,lastCode='',lastReadAt=0,audioContext=null,nativeTimer=0,nativeBusy=false,lastDetectedAt=0;
-const barcodeFormats=['ean_13','ean_8','code_128','code_39','upc_a','upc_e','itf','qr_code'];
-function feedback(){
- try{if(navigator.vibrate)navigator.vibrate(70)}catch{}
- try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;audioContext=audioContext||new C();if(audioContext.state==='suspended')audioContext.resume();const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type='sine';osc.frequency.value=880;gain.gain.setValueAtTime(.0001,audioContext.currentTime);gain.gain.exponentialRampToValueAtTime(.12,audioContext.currentTime+.012);gain.gain.exponentialRampToValueAtTime(.0001,audioContext.currentTime+.13);osc.connect(gain);gain.connect(audioContext.destination);osc.start();osc.stop(audioContext.currentTime+.14)}catch{}
-}
-function acceptBarcode(value){
- const code=String(value||'').trim();if(!code)return;
- if(!/^\d{8,14}$/.test(code)){$('msg').textContent='Okundu ancak geçerli 8–14 haneli barkod değil: '+code;return}
- const now=Date.now();if(code===lastCode&&now-lastReadAt<1000)return;
- lastCode=code;lastReadAt=now;add(code);feedback();
-}
-function stop(){
- active=false;if(scanFrame)cancelAnimationFrame(scanFrame);scanFrame=0;
- if(nativeTimer)clearTimeout(nativeTimer);nativeTimer=0;
- if(reader){try{reader.reset()}catch{}reader=null}
- if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
- const v=$('video');if(v){v.pause();v.srcObject=null}
- $('camera').style.display='none';
-}
-function makeHints(){
- const Z=window.ZXing;if(!Z)throw Error('ZXing kütüphanesi yüklenemedi. İnternet bağlantısını kontrol edin.');
- const hints=new Map();
- hints.set(Z.DecodeHintType.TRY_HARDER,true);
- hints.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.EAN_13,Z.BarcodeFormat.EAN_8,Z.BarcodeFormat.CODE_128,Z.BarcodeFormat.CODE_39,Z.BarcodeFormat.UPC_A,Z.BarcodeFormat.UPC_E,Z.BarcodeFormat.ITF,Z.BarcodeFormat.QR_CODE]);
- return hints;
-}
-async function startZXingFallback(video){
- if(!active||reader)return;
- try{
-  reader=new ZXing.BrowserMultiFormatReader(makeHints(),180);
-  $('msg').textContent='Yedek barkod okuyucu etkin. Barkodu kırmızı çerçeveye hizalayın.';
-  await reader.decodeFromVideoElement(video,(result,err)=>{if(!active)return;if(result){lastDetectedAt=Date.now();acceptBarcode(result.getText())}});
- }catch(e){if(active)$('msg').textContent='Barkod okuyucu hatası: '+(e.message||e)}
-}
-async function startNativeDetector(video){
- if(!('BarcodeDetector' in window))return false;
- try{
-  const supported=await BarcodeDetector.getSupportedFormats();
-  const formats=barcodeFormats.filter(f=>supported.includes(f));
-  if(!formats.length)return false;
-  const detector=new BarcodeDetector({formats});
-  let lastScan=0;
-  const scan=async()=>{
-   if(!active)return;
-   if(video.readyState>=2&&!nativeBusy&&Date.now()-lastScan>=120){
-    nativeBusy=true;lastScan=Date.now();
-    try{const results=await detector.detect(video);if(active&&results.length){lastDetectedAt=Date.now();acceptBarcode(results[0].rawValue)}}catch{}
-    nativeBusy=false;
-   }
-   if(active)scanFrame=requestAnimationFrame(scan);
-  };
-  scanFrame=requestAnimationFrame(scan);
-  nativeTimer=setTimeout(()=>{if(active&&!lastDetectedAt&&!reader)startZXingFallback(video)},4500);
-  return true;
- }catch{return false}
-}
+let reader=null,stream=null,active=false,scanFrame=0,lastCode='',lastReadAt=0,audioContext=null,nativeBusy=false,torchOn=false;
+const barcodeFormats=['ean_13','ean_8'];
+function feedback(){try{if(navigator.vibrate)navigator.vibrate(65)}catch{}try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;audioContext=audioContext||new C();if(audioContext.state==='suspended')audioContext.resume();const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type='sine';osc.frequency.value=980;gain.gain.setValueAtTime(.0001,audioContext.currentTime);gain.gain.exponentialRampToValueAtTime(.13,audioContext.currentTime+.01);gain.gain.exponentialRampToValueAtTime(.0001,audioContext.currentTime+.11);osc.connect(gain);gain.connect(audioContext.destination);osc.start();osc.stop(audioContext.currentTime+.12)}catch{}}
+function acceptBarcode(value){const code=String(value||'').replace(/\\D/g,'');if(!validEAN13(code)){$('msg').textContent='Barkod okundu ancak EAN-13 kontrol hanesi geçersiz.';return}const now=Date.now();if(code===lastCode&&now-lastReadAt<1000)return;lastCode=code;lastReadAt=now;if(add(code))feedback()}
+function stop(){active=false;if(scanFrame)cancelAnimationFrame(scanFrame);scanFrame=0;if(reader){try{reader.reset()}catch{}reader=null}if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;torchOn=false;const v=$('video');if(v){v.pause();v.srcObject=null}$('camera').style.display='none';$('torch').disabled=true;$('torch').textContent='Flaş / Işık: Kapalı'}
+function makeHints(){const Z=window.ZXing;if(!Z)throw Error('ZXing barkod motoru yüklenemedi.');const hints=new Map();hints.set(Z.DecodeHintType.TRY_HARDER,true);hints.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.EAN_13,Z.BarcodeFormat.EAN_8]);return hints}
+function cropFrame(video,canvas,ctx){const w=video.videoWidth,h=video.videoHeight;if(!w||!h)return null;const ch=Math.max(80,Math.floor(h*.22)),cy=Math.floor((h-ch)/2);canvas.width=Math.min(1280,w);canvas.height=Math.max(100,Math.round(ch*canvas.width/w));ctx.drawImage(video,0,cy,w,ch,0,0,canvas.width,canvas.height);return canvas}
+async function startZXingFallback(video,canvas,ctx){if(!active||reader)return;try{reader=new ZXing.BrowserMultiFormatReader(makeHints());$('msg').textContent='EAN-13 / EAN-8 yedek okuyucu aktif. Barkodu kırmızı şeride hizalayın.';const loop=()=>{if(!active||!reader)return;try{const crop=cropFrame(video,canvas,ctx);if(crop){const result=reader.decodeFromCanvas(crop);if(result)acceptBarcode(result.getText())}}catch(e){if(!String(e).includes('NotFound'))$('msg').textContent='Tarama sürüyor…'}scanFrame=requestAnimationFrame(loop)};loop()}catch(e){$('msg').textContent='Yedek okuyucu açılamadı: '+(e.message||e)}}
+async function startNativeDetector(video,canvas,ctx){if(!('BarcodeDetector'in window))return false;try{const supported=await BarcodeDetector.getSupportedFormats(),formats=barcodeFormats.filter(f=>supported.includes(f));if(!formats.length)return false;const detector=new BarcodeDetector({formats});const loop=async()=>{if(!active)return;if(video.readyState>=2&&!nativeBusy){nativeBusy=true;try{const crop=cropFrame(video,canvas,ctx);if(crop){const results=await detector.detect(crop);if(active&&results.length)acceptBarcode(results[0].rawValue)}}catch{}finally{nativeBusy=false}}if(active)scanFrame=requestAnimationFrame(loop)};scanFrame=requestAnimationFrame(loop);return true}catch{return false}}
+$('torch').onclick=async()=>{const track=stream?.getVideoTracks()[0];if(!track)return;try{if(!track.getCapabilities?.().torch){$('msg').textContent='Bu cihaz flaş kontrolünü desteklemiyor.';return}torchOn=!torchOn;await track.applyConstraints({advanced:[{torch:torchOn}]});$('torch').textContent='Flaş / Işık: '+(torchOn?'Açık':'Kapalı')}catch(e){torchOn=false;$('msg').textContent='Flaş açılamadı: '+(e.message||e)}};
 $('stop').onclick=stop;document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
-$('start').onclick=async()=>{
- try{
-  stop();
-  if(!navigator.mediaDevices?.getUserMedia)throw Error('Kamera için HTTPS gerekir. Sayfayı Safari/Chrome üzerinden açın.');
-  if(!window.isSecureContext)throw Error('Kamera erişimi için HTTPS bağlantısı gerekir.');
-  $('camera').style.display='block';$('msg').textContent='Kamera hazırlanıyor…';
-  const video=$('video');
-  const constraints={audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}};
-  stream=await navigator.mediaDevices.getUserMedia(constraints);
-  const track=stream.getVideoTracks()[0];
-  if(track&&track.applyConstraints){try{const caps=track.getCapabilities?.();if(caps?.focusMode?.includes('continuous'))await track.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch{}}
-  video.srcObject=stream;video.muted=true;video.playsInline=true;video.autoplay=true;
-  await video.play();
-  if(video.readyState<2)await new Promise((resolve,reject)=>{
-   const timer=setTimeout(()=>reject(Error('Kamera görüntüsü 8 saniyede hazır olmadı.')),8000);
-   video.addEventListener('loadeddata',()=>{clearTimeout(timer);resolve()},{once:true});
-  });
-  if(video.readyState<2)throw Error('Kamera görüntüsü yüklenemedi.');
-  active=true;lastCode='';lastReadAt=0;lastDetectedAt=0;
-  $('msg').textContent='Kamera hazır. Barkodu 15–25 cm mesafeden kırmızı çerçeveye hizalayın.';
-  const nativeStarted=await startNativeDetector(video);
-  if(!nativeStarted)await startZXingFallback(video);
- }catch(e){stop();$('msg').textContent='Kamera hatası: '+(e.message||e)}
-};
+$('start').onclick=async()=>{try{stop();if(!navigator.mediaDevices?.getUserMedia||!window.isSecureContext)throw Error('Kamera için HTTPS ve kamera izni gerekir.');$('camera').style.display='block';$('msg').textContent='Kamera hazırlanıyor…';const video=$('video');stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}});const track=stream.getVideoTracks()[0];try{const caps=track.getCapabilities?.();if(caps?.focusMode?.includes('continuous'))await track.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch{}video.srcObject=stream;video.muted=true;video.playsInline=true;video.autoplay=true;await video.play();if(video.readyState<2)await new Promise((resolve,reject)=>{const t=setTimeout(()=>reject(Error('Kamera görüntüsü hazır değil.')),8000);video.addEventListener('loadeddata',()=>{clearTimeout(t);resolve()},{once:true})});active=true;lastCode='';lastReadAt=0;$('torch').disabled=false;$('msg').textContent='EAN taraması aktif. Barkodu yatay kırmızı şeride hizalayın.';const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});const native=await startNativeDetector(video,canvas,ctx);if(!native)await startZXingFallback(video,canvas,ctx)}catch(e){stop();$('msg').textContent='Kamera hatası: '+(e.message||e)}};
 function compare(){if(!stock.length){$('result').textContent='Önce stok yükleyin.';return}let a=rows(),sum=f=>a.reduce((s,x)=>s+f(x),0),f=$('filter')?.value||'all';let filtered=a.filter(x=>f==='all'||f==='diff'&&x.diff||f==='minus'&&x.diff<0||f==='plus'&&x.diff>0||f==='shift'&&x.shift);$('result').innerHTML='<div class="stats"><div class="stat"><b class="red">'+sum(x=>Math.max(0,-x.diff))+'</b><small>Eksik</small></div><div class="stat"><b class="green">'+sum(x=>Math.max(0,x.diff))+'</b><small>Fazla</small></div><div class="stat"><b>'+a.filter(x=>x.shift).length+'</b><small>Kayma satırı</small></div></div><label>Filtre</label><select id="filter"><option value="all">Tümü</option><option value="diff">Farklar</option><option value="minus">Eksik</option><option value="plus">Fazla</option><option value="shift">Olası beden kayması</option></select><p class="muted">Aynı ürün ve renkte eksik ve fazla beden varsa olası kayma işaretlenir.</p>'; $('filter').value=f;$('filter').onchange=compare;let d=document.createElement('div');d.innerHTML=filtered.map(x=>'<div class="item"><b>'+esc(x.name)+' · '+esc(x.size)+'</b><br><small>'+esc(x.code)+' · '+esc(x.color)+' · '+esc(x.barcode)+'</small><br>Sistem '+x.qty+' / Sayım '+x.count+' / <span class="'+(x.diff<0?'red':x.diff>0?'green':'')+'">'+(x.diff>0?'+':'')+x.diff+'</span> '+(x.shift?' · Olası beden kayması':'')+'</div>').join('')||'Sonuç yok.';$('result').appendChild(d)}
 $('compare').onclick=compare;
 function report(){if(!window.XLSX)throw Error('Excel oluşturucu yüklenemedi.');if(!stock.length)throw Error('Önce stok yükleyin.');let w=XLSX.utils.book_new(),a=rows();let summary=[['Personel',$('person').value],['Hafta',$('week').value],['Sistem',a.reduce((s,x)=>s+x.qty,0)],['Sayım',a.reduce((s,x)=>s+x.count,0)],['Eksik',a.reduce((s,x)=>s+Math.max(0,-x.diff),0)],['Fazla',a.reduce((s,x)=>s+Math.max(0,x.diff),0)]];XLSX.utils.book_append_sheet(w,XLSX.utils.aoa_to_sheet(summary),'Özet');let table=a.map(x=>({'Barkod':x.barcode,'Ürün kodu':x.code,'Ürün adı':x.name,'Renk':x.color,'Beden':x.size,'Kategori':x.cat,'Sistem':x.qty,'Sayım':x.count,'Fark':x.diff,'Durum':x.diff<0?'Eksik':x.diff>0?'Fazla':'Eşit','Olası beden kayması':x.shift?'Evet':''}));XLSX.utils.book_append_sheet(w,XLSX.utils.json_to_sheet(table),'Karşılaştırma');XLSX.utils.book_append_sheet(w,XLSX.utils.json_to_sheet(table.filter(x=>x['Fark']!==0)),'Farklar');XLSX.utils.book_append_sheet(w,XLSX.utils.json_to_sheet(table.filter(x=>x['Olası beden kayması']==='Evet')),'Beden kayması');return new Blob([XLSX.write(w,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
