@@ -21426,7 +21426,7 @@ heroPlayers.forEach((player,index)=>player.addEventListener("pause",()=>{if(inde
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)resumeHeroPlayback()});
 window.addEventListener("pageshow",resumeHeroPlayback);
 
-let zxingReader=null,cameraStarting=false,zxingLoadPromise=null,cameraGeneration=0,scanLoop=null,stream=null;
+let zxingReader=null,cameraStarting=false,zxingLoadPromise=null,cameraGeneration=0;
 function setCameraMessage(message){const node=$("cameraStatus");if(node)node.textContent=message}
 function isAppleMobile(){
  const ua=navigator.userAgent||"";
