@@ -21473,18 +21473,23 @@ async function startCamera(){
   stream=media;video.srcObject=media;await video.play();
   setCameraMessage("Kamera açık · Okuyucu hazırlanıyor…");
   const ZX=await loadZXing();if(generation!==cameraGeneration)return;
+  if(!ZX?.BrowserMultiFormatReader)throw new Error("iPhone ile uyumlu barkod okuyucu başlatılamadı.");
   zxingReader=new ZX.BrowserMultiFormatReader();
-  const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d",{willReadFrequently:true});
-  setCameraMessage("Kamera ile okut · Barkodu ortada ve net tutun.");
-  scanLoop=setInterval(()=>{
-   if(generation!==cameraGeneration||video.readyState<2||video.paused||!video.videoWidth)return;
-   try{
-    canvas.width=video.videoWidth;canvas.height=video.videoHeight;
-    ctx.drawImage(video,0,0,canvas.width,canvas.height);
-    const result=zxingReader.decodeFromCanvas(canvas);
-    if(result)handleScannedCode(typeof result.getText==="function"?result.getText():result.text);
-   }catch(e){/* No readable barcode in this frame. */}
-  },250);
+  setCameraMessage("Kamera hazır · Barkodu çerçevenin ortasında tutun.");
+  // ZXing'in video-element sürekli tarayıcısını kullan: iOS Safari'de
+  // canvas üzerinden tek kare çözümleme yerine yerleşik video döngüsü daha kararlıdır.
+  const scanPromise=zxingReader.decodeFromVideoElementContinuously(video,(result,error)=>{
+   if(generation!==cameraGeneration)return;
+   if(result){
+    const value=typeof result.getText==="function"?result.getText():result.text;
+    if(value)handleScannedCode(value);
+   }else if(error&&!(ZX.NotFoundException&&error instanceof ZX.NotFoundException)){
+    console.warn("Barkod tarama uyarısı:",error);
+   }
+  });
+  Promise.resolve(scanPromise).catch(error=>{
+   if(generation===cameraGeneration)console.warn("Barkod tarama döngüsü durdu:",error);
+  });
  }catch(error){
   if(generation!==cameraGeneration)return;
   stopCamera();
