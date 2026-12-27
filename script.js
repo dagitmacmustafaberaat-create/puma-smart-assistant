@@ -1374,13 +1374,26 @@ function updateVmProgress() {
         if(inventoryMatch(code).length)openProduct(code);
         else status("Kod algılandı: "+code+" · Ürün kodu/barkod stok listesinde bulunamadı. Tarama sürüyor…");
       };
-      // iOS cihazlarda ardışık kare taraması kullan.
-      if(typeof reader.decodeFromVideoElementContinuously==="function"){
-        scannerControls=await reader.decodeFromVideoElementContinuously(video,onDecode);
-      }else{
-        scannerControls=await reader.decodeFromVideoElement(video,onDecode);
-      }
+      // @zxing/browser 0.1.5 decodeFromVideoElement tek kare/tek sonuç döndürür;
+      // callback kabul etmez. Bu nedenle aynı canlı video üzerinde tekrar tekrar çözümle.
+      // Önceki sürüm callback'i ikinci parametre olarak verdiği için iPhone'da hiç sonuç üretmiyordu.
       status("Barkod taraması aktif. Ürünün barkodunu gösterin.");
+      const scanFrames=async()=>{
+        while(scanning&&!opening){
+          try{
+            const result=await reader.decodeFromVideoElement(video);
+            if(result)onDecode(result,null);
+          }catch(err){
+            // Karede barkod bulunmaması normaldir; sonraki kareyi dene.
+            if(err?.name!=="NotFoundException"&&err?.name!=="ChecksumException"&&err?.name!=="FormatException"){
+              console.warn("Barkod kare çözümleme uyarısı:",err);
+            }
+          }
+          if(scanning&&!opening)await new Promise(resolve=>setTimeout(resolve,120));
+        }
+      };
+      scannerControls={stop:()=>{scanning=false;}};
+      scanFrames().catch(err=>{console.error("Barkod tarama döngüsü durdu:",err);status("Tarama hatası: "+(err?.message||"Kamerayı kapatıp yeniden açın."));});
     }catch(error){
       stop();
       const message=error?.name==="NotAllowedError"?"Kamera izni reddedildi. iPhone Ayarlar > Safari > Kamera bölümünden izin verin.":error?.name==="NotReadableError"?"Kamera başka bir uygulama tarafından kullanılıyor.":error?.name==="NotFoundError"?"Cihazda kamera bulunamadı.":(error?.message||"Bilinmeyen kamera hatası");
