@@ -1297,7 +1297,32 @@ function updateVmProgress() {
     status("Kamera hazırlanıyor…");
     try{
       if(!window.isSecureContext)throw new Error("Kamera için uygulamayı HTTPS üzerinden açın.");
-      if(!navigator.mediaDevices?.getUserMedia)throw new Error("Bu tarayıcı kamera erişimini desteklemiyor. iPhone'da Safari kullanın.");
+      // Bazı iPhone tarayıcı/iç tarayıcı sürümlerinde getUserMedia sunulmaz.
+      // Bu durumda iOS'un yerel kamera yakalama ekranını aç ve çekilen barkodu çöz.
+      if(!navigator.mediaDevices?.getUserMedia){
+        starting=false;
+        const picker=document.createElement("input");
+        picker.type="file";picker.accept="image/*";picker.setAttribute("capture","environment");
+        picker.style.position="fixed";picker.style.left="-10000px";
+        document.body.appendChild(picker);
+        picker.addEventListener("change",async()=>{
+          const file=picker.files?.[0];picker.remove();
+          if(!file)return;
+          status("Fotoğraftaki barkod okunuyor…");
+          try{
+            const ZX=await loadZXing();
+            const url=URL.createObjectURL(file);
+            try{
+              const result=await reader.decodeFromImageUrl(url);
+              const code=normalize(result?.getText?.());
+              if(code&&inventoryMatch(code).length)await openProduct(code);
+              else status(code?"Barkod okundu: "+code+" · Stok eşleşmesi bulunamadı.":"Barkod okunamadı. Daha net ve yakından tekrar deneyin.");
+            }finally{URL.revokeObjectURL(url);}
+          }catch(e){status("Barkod fotoğrafı okunamadı: "+(e?.message||"Tekrar deneyin."));}
+        },{once:true});
+        picker.click();
+        return;
+      }
       // iOS Safari: Kamera iznini kullanıcı dokunuşunun hemen ardından iste.
       // Ağdan barkod kütüphanesi yüklemeyi kamera izninden SONRA yap.
       let lastError=null;
