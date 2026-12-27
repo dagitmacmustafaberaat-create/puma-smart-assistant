@@ -1,9 +1,9 @@
-const CACHE_NAME = "buyaka-puma-app-v178-barcode-reader-v2";
+const CACHE_NAME = "buyaka-puma-app-v179-barcode-reader-v3";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./style.css?v=20261223-standalone-portal",
-  "./script.js?v=20261227-barcode-reader-v2",
+  "./script.js?v=20261227-barcode-reader-v3",
   "./weekly-champions.js?v=20261106-californian-champion-v5",
   "./store-management.js?v=20261109-period-aware-comment-v3",
   "./store-tracking.js?v=20261126-dashboard-v12",
