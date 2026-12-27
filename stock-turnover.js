@@ -49,13 +49,69 @@
     root.innerHTML=categories.map(c=>'<button type="button" class="sto-category-tab'+(c===activeCategory?' active':'')+'" data-sto-category="'+c+'" role="tab" aria-selected="'+(c===activeCategory?'true':'false')+'">'+c+'</button>').join("");
     root.querySelectorAll("[data-sto-category]").forEach(button=>button.addEventListener("click",()=>setStockTurnoverCategory(button.dataset.stoCategory)));
   }
+  const filters={salesMin:"",salesMax:"",stockMin:"",stockMax:"",query:""};
+  let filteredRows=[];
+  function columnIndex(headers,kind){
+    const names=headers.map(normalize);
+    const patterns=kind==="sales"?[/SATIS.*(ADET|MIKTAR|QTY)|SALES.*(QTY|UNIT|COUNT)|^SATIS$|^SALES$/]:[/GUNCEL.*STOK|CURRENT.*STOCK|^STOK ADED[I]?|^STOCK QTY|^STOK$/];
+    return names.findIndex(n=>patterns.some(p=>p.test(n)));
+  }
+  function numeric(value){
+    if(typeof value==="number")return value;
+    let v=String(value??"").trim().replace(/\\s/g,"");
+    if(!v)return NaN;
+    if(v.includes(","))v=v.replace(/\\./g,"").replace(",",".");
+    return Number(v);
+  }
+  function matching(table){
+    const si=columnIndex(table.headers,"sales"),ti=columnIndex(table.headers,"stock");
+    return table.rows.filter(row=>{
+      if(filters.query&&!normalize(row.join(" ")).includes(normalize(filters.query)))return false;
+      for(const [i,min,max] of [[si,filters.salesMin,filters.salesMax],[ti,filters.stockMin,filters.stockMax]]){
+        if(i<0)continue;
+        const n=numeric(row[i]);
+        if(min!==""&&(!Number.isFinite(n)||n<Number(min)))return false;
+        if(max!==""&&(!Number.isFinite(n)||n>Number(max)))return false;
+      }
+      return true;
+    });
+  }
+  function ensureFilters(){
+    const wrap=document.getElementById("stoTableWrap");if(!wrap)return;
+    if(document.getElementById("stoFilters"))return;
+    const panel=document.createElement("div");panel.id="stoFilters";
+    panel.style.cssText="display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:14px 0;padding:14px;border:1px solid #888;border-radius:10px;";
+    const field=(key,label,type)=>'<label style="display:flex;flex-direction:column;gap:5px;flex:1;min-width:100px;font-size:13px">'+label+'<input data-sto-filter="'+key+'" type="'+type+'" '+(type==="number"?'step="any"':'')+' placeholder="'+(type==="number"?'Sınır yok':'Ürün / kod')+'" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #888;border-radius:6px;background:transparent;color:inherit"></label>';
+    panel.innerHTML=field("query","Ürün / kod ara","search")+field("salesMin","Satış adedi min.","number")+field("salesMax","Satış adedi maks.","number")+field("stockMin","Güncel stok min.","number")+field("stockMax","Güncel stok maks.","number")+'<button type="button" id="stoResetFilters">Filtreleri temizle</button><button type="button" id="stoExportExcel">Excel indir ↓</button>';
+    wrap.parentNode.insertBefore(panel,wrap);
+    panel.querySelectorAll("[data-sto-filter]").forEach(el=>el.addEventListener("input",()=>{filters[el.dataset.stoFilter]=el.value;renderTable();}));
+    document.getElementById("stoResetFilters").onclick=()=>{Object.keys(filters).forEach(k=>filters[k]="");panel.querySelectorAll("input").forEach(el=>el.value="");renderTable();};
+    document.getElementById("stoExportExcel").onclick=()=>{
+      const table=categoryTables[activeCategory];if(!table||!window.XLSX)return;
+      const book=XLSX.utils.book_new();
+      const sheet=XLSX.utils.aoa_to_sheet([table.headers,...filteredRows]);
+      sheet["!autofilter"]={ref:sheet["!ref"]};
+      XLSX.utils.book_append_sheet(book,sheet,activeCategory.slice(0,31));
+      XLSX.writeFile(book,"Stok_Devir_"+activeCategory+".xlsx");
+    };
+  }
   function renderTable(){
     const table=categoryTables[activeCategory],wrap=document.getElementById("stoTableWrap"),summary=document.getElementById("stoTableSummary");
     if(!wrap||!table)return;
-    if(summary)summary.textContent=activeCategory+" • "+table.rows.length.toLocaleString("tr-TR")+" ürün satırı"+(table.title?" • "+table.title:"");
+    ensureFilters();
+    const si=columnIndex(table.headers,"sales"),ti=columnIndex(table.headers,"stock");
+    const panel=document.getElementById("stoFilters");
+    if(panel)panel.querySelectorAll("[data-sto-filter]").forEach(el=>{
+      const k=el.dataset.stoFilter;
+      el.disabled=(k.startsWith("sales")&&si<0)||(k.startsWith("stock")&&ti<0);
+      el.parentElement.style.opacity=el.disabled?".45":"1";
+      el.title=el.disabled?"Bu kategoride ilgili sütun bulunamadı":"";
+    });
+    filteredRows=matching(table);
+    if(summary)summary.textContent=activeCategory+" • "+filteredRows.length.toLocaleString("tr-TR")+" / "+table.rows.length.toLocaleString("tr-TR")+" ürün satırı"+(table.title?" • "+table.title:"");
     const head="<thead><tr>"+table.headers.map(h=>"<th>"+escapeHtml(h)+"</th>").join("")+"</tr></thead>";
-    const body="<tbody>"+table.rows.map(row=>"<tr>"+table.headers.map((_,i)=>"<td>"+escapeHtml(row[i]??"")+"</td>").join("")+"</tr>").join("")+"</tbody>";
-    wrap.innerHTML='<table class="sto-table">'+head+body+"</table>";
+    const body="<tbody>"+filteredRows.map(row=>"<tr>"+table.headers.map((_,i)=>"<td>"+escapeHtml(row[i]??"")+"</td>").join("")+"</tr>").join("")+"</tbody>";
+    wrap.innerHTML=filteredRows.length?'<table class="sto-table">'+head+body+"</table>":'<div class="sto-empty">Filtrelere uygun ürün bulunamadı.</div>';
     renderTabs();
   }
   window.setStockTurnoverCategory=function(category){
