@@ -1216,7 +1216,11 @@ function updateVmProgress() {
     const keys=barcodeKeys(value);
     if(!keys.length||!Array.isArray(products)||!products.length)return [];
     const keySet=new Set(keys);
-    const scanned=products.filter(item=>keySet.has(normalize(getBarkod(item))));
+    // Barkodun yanında Puma ürün/stok koduyla basılmış etiketi de eşleştir.
+    const scanned=products.filter(item=>
+      keySet.has(normalize(getBarkod(item))) ||
+      keySet.has(normalize(getStokKodu(item)))
+    );
     if(!scanned.length)return [];
     const codes=[...new Set(scanned.map(item=>String(getStokKodu(item)||"").trim()).filter(Boolean))];
     let matches=[];
@@ -1362,13 +1366,20 @@ function updateVmProgress() {
       scanning=true;starting=false;
       status("Kamera açık · Barkodu kadrajın ortasına tutun.");
       // decodeFromVideoElement, açılmış MediaStream'i yeniden istemeden kullanır.
-      scannerControls=await reader.decodeFromVideoElement(video,(result,err)=>{
+      const onDecode=(result,err)=>{
         if(!scanning||opening||!result)return;
         const code=normalize(result.getText?.());
         if(!code)return;
+        status("Okunan kod: "+code+" · Ürün eşleşmesi kontrol ediliyor…");
         if(inventoryMatch(code).length)openProduct(code);
-        else status("Barkod okundu: "+code+" · Stok eşleşmesi yok, tarama sürüyor…");
-      });
+        else status("Kod algılandı: "+code+" · Ürün kodu/barkod stok listesinde bulunamadı. Tarama sürüyor…");
+      };
+      // iOS cihazlarda ardışık kare taraması kullan.
+      if(typeof reader.decodeFromVideoElementContinuously==="function"){
+        scannerControls=await reader.decodeFromVideoElementContinuously(video,onDecode);
+      }else{
+        scannerControls=await reader.decodeFromVideoElement(video,onDecode);
+      }
       status("Barkod taraması aktif. Ürünün barkodunu gösterin.");
     }catch(error){
       stop();
