@@ -21524,8 +21524,8 @@ async function init(){
   if(grid)grid.innerHTML='<div class="stock-loading">Stok verileri yükleniyor…</div>';
   const stockFallback=()=>{const node=$("stockDataFallback");if(!node?.textContent)throw new Error("Sayfa içi stok yedeği bulunamadı.");return JSON.parse(node.textContent)};
   const shelfFallback=()=>{const node=$("shelfDataFallback");return node?.textContent?JSON.parse(node.textContent):{}};
-  try{rows=await fetchFirstOk(["/data.json?v="+Date.now()])}catch(fetchError){console.warn("Canlı stok dosyası okunamadı; sayfa içi yedek deneniyor:",fetchError);throw new Error("Güncel stok verisine ulaşılamadı. Lütfen yeniden deneyin.")}
-  try{shelf=await fetchFirstOk(["./shoe-shelf-locations.json","/product-store/shoe-shelf-locations.json","../shoe-shelf-locations.json","/shoe-shelf-locations.json"])}catch(fetchError){console.warn("Canlı raf dosyası okunamadı; sayfa içi yedek kullanılıyor:",fetchError);shelf=shelfFallback()}
+  try{rows=await fetchFirstOk(["/data.json?v="+Date.now()])}catch(fetchError){console.warn("Canlı stok dosyası okunamadı; sayfa içi yedek deneniyor:",fetchError);rows=stockFallback()}
+  shelf=shelfFallback();
   if(!Array.isArray(rows)||!rows.length)throw new Error("Stok dosyası boş veya beklenen formatta değil.");
   if(!shelf||typeof shelf!=="object"||Array.isArray(shelf))shelf={};
   groupRows();
