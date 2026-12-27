@@ -36,7 +36,8 @@ jobs:
         run: python generate_performance_json.py
       - name: Commit generated JSON files
         run: |
-          git add data.json performance-data.json
+          cp data.json product-store/data.json
+          git add data.json product-store/data.json performance-data.json
           if git diff --cached --quiet; then
             echo "Generated JSON files already up to date."
             exit 0
