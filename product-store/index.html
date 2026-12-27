@@ -21426,7 +21426,7 @@ heroPlayers.forEach((player,index)=>player.addEventListener("pause",()=>{if(inde
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)resumeHeroPlayback()});
 window.addEventListener("pageshow",resumeHeroPlayback);
 
-let zxingReader=null,zxingControls=null,cameraStarting=false,zxingLoadPromise=null;
+let zxingReader=null,cameraStarting=false,zxingLoadPromise=null,cameraGeneration=0,scanLoop=null,stream=null;
 function setCameraMessage(message){const node=$("cameraStatus");if(node)node.textContent=message}
 function isAppleMobile(){
  const ua=navigator.userAgent||"";
@@ -21451,78 +21451,55 @@ function loadZXing(){
  });
  return zxingLoadPromise;
 }
+
 function handleScannedCode(raw){
- const code=String(raw||"").trim();if(!code)return;
- $("q").value=code;stopCamera();renderProducts();
+ const code=String(raw||"").trim();if(!code)return false;
  const match=catalog.find(p=>(p.barcodes||[]).includes(code)||String(p.code)===code);
- if(match){const model=models.find(m=>m.key===match.modelKey);if(model)openDetail(model,match)}
+ if(!match){setCameraMessage("Stokta eşleşme yok: "+code+" · Tekrar okutun.");return false}
+ $("q").value=code;stopCamera();renderProducts();
+ const model=models.find(m=>m.key===match.modelKey);if(model)openDetail(model,match);
+ return true;
 }
 async function startCamera(){
- if(cameraStarting)return;
- cameraStarting=true;
- const video=$("video");
- $("camera").classList.add("open");
- setCameraMessage("Kamera başlatılıyor…");
+ if(cameraStarting||stream)return;
+ cameraStarting=true;const generation=++cameraGeneration;
+ const video=$("video");$("camera").classList.add("open");
+ setCameraMessage("Kamera izni bekleniyor…");
  try{
-  if(!window.isSecureContext)throw new Error("Kamera için HTTPS bağlantısı gereklidir.");
-  video.muted=true;video.setAttribute("muted","");video.setAttribute("playsinline","");video.setAttribute("webkit-playsinline","");video.setAttribute("autoplay","");
-  video.playsInline=true;video.autoplay=true;
-  // iPhone/iPad: ZXing manages the camera stream itself. This avoids
-  // opening a second camera stream and uses the iOS-compatible 1D decoder.
-  if(isAppleMobile()){
-   setCameraMessage("iPhone kamerası hazırlanıyor…");
-   const ZX=await loadZXing();
-   zxingReader=new ZX.BrowserMultiFormatReader();
-   const callback=(result,error)=>{
-    if(result){const value=typeof result.getText==="function"?result.getText():result.text;if(value)handleScannedCode(value)}
-   };
-   if(typeof zxingReader.decodeFromInputVideoDeviceContinuously==="function"){
-    await zxingReader.decodeFromInputVideoDeviceContinuously(null,video,callback);
-   }else if(typeof zxingReader.decodeFromVideoDevice==="function"){
-    zxingControls=await zxingReader.decodeFromVideoDevice(undefined,video,callback);
-   }else{
-    throw new Error("Bu iPhone için uyumlu kamera tarama yöntemi bulunamadı.");
-   }
-   setCameraMessage("Barkodu kamera görüntüsüne yerleştirin.");
-   return;
-  }
-  if(!navigator.mediaDevices?.getUserMedia)throw new Error("Bu tarayıcı kamera erişimini desteklemiyor. Safari üzerinden deneyin.");
-  stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"}}});
-  video.srcObject=stream;await video.play();
-  if("BarcodeDetector"in window){
+  if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia)throw new Error("Kamera için HTTPS ve kamera izni gereklidir.");
+  video.muted=true;video.playsInline=true;video.setAttribute("playsinline","");video.setAttribute("webkit-playsinline","");video.setAttribute("autoplay","");
+  const media=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}}});
+  if(generation!==cameraGeneration){media.getTracks().forEach(t=>t.stop());return}
+  stream=media;video.srcObject=media;await video.play();
+  setCameraMessage("Kamera açık · Okuyucu hazırlanıyor…");
+  const ZX=await loadZXing();if(generation!==cameraGeneration)return;
+  zxingReader=new ZX.BrowserMultiFormatReader();
+  const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d",{willReadFrequently:true});
+  setCameraMessage("Kamera ile okut · Barkodu ortada ve net tutun.");
+  scanLoop=setInterval(()=>{
+   if(generation!==cameraGeneration||video.readyState<2||video.paused||!video.videoWidth)return;
    try{
-    detector=new BarcodeDetector({formats:["ean_13","ean_8","code_128","upc_a","upc_e"]});
-    setCameraMessage("Barkodu kamera görüntüsüne yerleştirin.");
-    scanLoop=setInterval(async()=>{
-     if(!stream||video.readyState<2||video.paused)return;
-     try{const found=await detector.detect(video);if(found?.length)handleScannedCode(found[0].rawValue)}catch(e){}
-    },300);
-    return;
-   }catch(e){detector=null}
-  }
-  const ZX=await loadZXing();zxingReader=new ZX.BrowserMultiFormatReader();
-  if(typeof zxingReader.decodeFromVideoElementContinuously==="function"){
-   zxingReader.decodeFromVideoElementContinuously(video,(result,error)=>{if(result)handleScannedCode(result.getText())});
-  }else{
-   throw new Error("Barkod okuyucu bu tarayıcı sürümünü desteklemiyor.");
-  }
-  setCameraMessage("Barkodu kamera görüntüsüne yerleştirin.");
+    canvas.width=video.videoWidth;canvas.height=video.videoHeight;
+    ctx.drawImage(video,0,0,canvas.width,canvas.height);
+    const result=zxingReader.decodeFromCanvas(canvas);
+    if(result)handleScannedCode(typeof result.getText==="function"?result.getText():result.text);
+   }catch(e){/* No readable barcode in this frame. */}
+  },250);
  }catch(error){
-  console.error("Kamera başlatma hatası:",error);
+  if(generation!==cameraGeneration)return;
   stopCamera();
-  const msg=error?.name==="NotAllowedError"?"Kamera izni reddedildi. iPhone Ayarlar > Safari > Kamera bölümünden izin verin.":error?.name==="NotFoundError"?"Cihazda kullanılabilir kamera bulunamadı.":error?.name==="NotReadableError"?"Kamera başka bir uygulama tarafından kullanılıyor. Diğer kamera uygulamalarını kapatıp tekrar deneyin.":(error?.message||"Kamera açılamadı.");
+  const msg=error?.name==="NotAllowedError"?"Kamera izni verilmedi. Safari ayarlarından kamera iznini açın.":(error?.message||"Kamera açılamadı.");
   alert(msg);
- }finally{cameraStarting=false}
+ }finally{if(generation===cameraGeneration)cameraStarting=false}
 }
 function stopCamera(){
- if(scanLoop){clearInterval(scanLoop);scanLoop=null}
- try{zxingControls?.stop()}catch(e){}zxingControls=null;
- try{zxingReader?.reset()}catch(e){}zxingReader=null;detector=null;
+ ++cameraGeneration;if(scanLoop){clearInterval(scanLoop);scanLoop=null}
+ try{zxingReader?.reset()}catch(e){}zxingReader=null;
  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
  const video=$("video");if(video){try{video.pause()}catch(e){}video.srcObject=null}
  $("camera").classList.remove("open");cameraStarting=false;
 }
-$("scanBtn").onclick=startCamera;$("closeCamera").onclick=stopCamera;$("modalClose").onclick=closeDetail;$("modalBackdrop").onclick=closeDetail;document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDetail()});
+$("scanBtn").onclick=startCamera;$("closeCamera").onclick=stopCamera;$("modalClose").onclick=closeDetail;$("modalBackdrop").onclick=closeDetail;document.addEventListener("keydown",e=>{if(e.key==="Escape"){stopCamera();closeDetail()}});
 async function fetchFirstOk(paths){
  let lastError;
  for(const path of paths){
