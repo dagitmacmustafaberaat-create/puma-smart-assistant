@@ -294,7 +294,7 @@ window.filterSalesData=function(){
 };
 window.filterMonthlyData=function(){var q=norm($("pdxMSearch")&&$("pdxMSearch").value||""),cat=$("pdxMCat")&&$("pdxMCat").value||"",gen=$("pdxMGen")&&$("pdxMGen").value||"",qty=$("pdxMQty")&&$("pdxMQty").value||"";document.querySelectorAll("#pdxMTable tbody tr").forEach(function(tr){var n=Number(tr.dataset.qty||0),qtyOk=!qty||(qty==="1"?n===1:qty==="2-5"?n>=2&&n<=5:qty==="6-10"?n>=6&&n<=10:qty==="11-20"?n>=11&&n<=20:n>=21);tr.style.display=(!q||tr.dataset.q.indexOf(q)>=0)&&(!cat||tr.dataset.cat===cat)&&(!gen||tr.dataset.gen===gen)&&qtyOk?"":"none";});};
 
-var turnoverCategory="Tümü",turnoverDays=new Date().getDate(),turnoverQuery="";
+var turnoverCategory="Tümü",turnoverDays=new Date().getDate(),turnoverQuery="",turnoverFilters={salesMin:"",salesMax:"",stockMin:"",stockMax:""},turnoverExportRows=[];
 function turnoverView(){
  var sheet=sh("Aylık Satış Verileri.xlsx","Sayfa1");
  if(!sheet||!Array.isArray(stock))return header("STOK DEVİR ANALİZİ","AYLIK SATIŞ + GÜNCEL STOK")+'<section class="pdx-panel">Aylık satış veya stok kaynağı yüklenemedi.</section>';
@@ -314,7 +314,8 @@ function turnoverView(){
  });
  var categories=["Tümü","Ayakkabı","Tekstil","Aksesuar"];
  var rows=Array.from(items.values()).sort(function(a,b){return b.qty-a.qty;});
- var filtered=rows.filter(function(x){return (turnoverCategory==="Tümü"||keyName(x.cat)===keyName(turnoverCategory))&&(!turnoverQuery||norm(x.code+" "+x.name).indexOf(norm(turnoverQuery))>=0);});
+ var filtered=rows.filter(function(x){return (turnoverCategory==="Tümü"||keyName(x.cat)===keyName(turnoverCategory))&&(!turnoverQuery||norm(x.code+" "+x.name).indexOf(norm(turnoverQuery))>=0)&&turnoverMatch(x);});
+ turnoverExportRows=filtered;
  var total=filtered.reduce(function(t,x){return t+x.qty;},0),stockTotal=filtered.reduce(function(t,x){return t+x.stock;},0);
  var body=filtered.map(function(x){
   var d=x.qty>0&&x.matched?x.stock*turnoverDays/x.qty:null;
@@ -324,8 +325,22 @@ function turnoverView(){
  }).join("");
  return header("STOK DEVİR ANALİZİ","AYLIK SATIŞ VERİLERİ × GÜNCEL STOK")+
  '<section class="pdx-panel"><div class="pdx-toolbar"><label>Satış dönemi (gün) <input class="pdx-input" type="number" min="1" max="366" value="'+turnoverDays+'" onchange="window.setTurnoverDays(this.value)"></label><input class="pdx-input" placeholder="Ürün adı veya kodu ara" value="'+esc(turnoverQuery)+'" onchange="window.setTurnoverQuery(this.value)"></div><div class="pdx-toolbar">'+categories.map(function(c){return '<button type="button" class="pdx-tab '+(c===turnoverCategory?"active":"")+'" data-cat="'+c+'" onclick="window.setTurnoverCategory(this.dataset.cat)">'+c+'</button>';}).join("")+'</div>'+
+ '<div class="pdx-toolbar" style="margin:12px 0;gap:10px;flex-wrap:wrap">'+[['salesMin','Satış adedi min.'],['salesMax','Satış adedi maks.'],['stockMin','Güncel stok min.'],['stockMax','Güncel stok maks.']].map(function(a){return '<label style="display:flex;flex-direction:column;gap:4px">'+a[1]+'<input class="pdx-input" style="width:110px" type="number" min="0" value="'+esc(turnoverFilters[a[0]])+'" onchange="window.setTurnoverFilter(\''+a[0]+'\',this.value)"></label>';}).join("")+'<button class="pdx-tab" onclick="window.resetTurnoverFilters()">Filtreleri temizle</button><button class="pdx-tab active" onclick="window.exportTurnoverExcel()">Excel indir ↓</button></div>'+
  '<div class="pdx-tablebox"><table class="pdx-table"><thead><tr><th>Görsel</th><th>Ürün kodu</th><th>Ürün</th><th>Kategori</th><th>Satış adedi</th><th>Güncel stok</th><th>Mevcut bedenler</th><th>Stok devir günü</th></tr></thead><tbody>'+(body||'<tr><td colspan="8">Kayıt bulunamadı.</td></tr>')+'</tbody></table></div></section></div>';
 }
+function turnoverMatch(x){
+ var a=turnoverFilters;
+ return (a.salesMin===""||x.qty>=Number(a.salesMin))&&(a.salesMax===""||x.qty<=Number(a.salesMax))&&((a.stockMin===""&&a.stockMax==="")||x.matched)&&(a.stockMin===""||x.stock>=Number(a.stockMin))&&(a.stockMax===""||x.stock<=Number(a.stockMax));
+}
+window.setTurnoverFilter=function(k,v){if(Object.prototype.hasOwnProperty.call(turnoverFilters,k))turnoverFilters[k]=v;render();};
+window.resetTurnoverFilters=function(){Object.keys(turnoverFilters).forEach(function(k){turnoverFilters[k]="";});turnoverQuery="";turnoverCategory="Tümü";render();};
+window.exportTurnoverExcel=function(){
+ var data=[["Ürün kodu","Ürün","Kategori","Satış adedi","Güncel stok","Mevcut bedenler","Stok devir günü"]];
+ turnoverExportRows.forEach(function(x){data.push([x.code,x.name,x.cat,x.qty,x.matched?x.stock:"",Array.from(x.sizes.entries()).filter(function(e){return e[1]>0;}).map(function(e){return e[0]+" ("+e[1]+")";}).join(", "),x.qty>0&&x.matched?Number((x.stock*turnoverDays/x.qty).toFixed(1)):""]);});
+ if(window.XLSX){var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(data),"Stok Devir");XLSX.writeFile(wb,"Stok_Devir_Analizi.xlsx");return;}
+ var html='<html><head><meta charset="utf-8"></head><body><table>'+data.map(function(row){return '<tr>'+row.map(function(v){return '<td>'+esc(String(v))+'</td>';}).join("")+'</tr>';}).join("")+'</table></body></html>';
+ var url=URL.createObjectURL(new Blob(["\\ufeff",html],{type:"application/vnd.ms-excel"}));var link=document.createElement("a");link.href=url;link.download="Stok_Devir_Analizi.xls";document.body.appendChild(link);link.click();link.remove();setTimeout(function(){URL.revokeObjectURL(url);},1000);
+};
 window.setTurnoverDays=function(v){var d=Number(v);if(Number.isInteger(d)&&d>=1&&d<=366)turnoverDays=d;render();};
 window.setTurnoverCategory=function(v){turnoverCategory=v;render();};
 window.setTurnoverQuery=function(v){turnoverQuery=String(v||"");render();};
