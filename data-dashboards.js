@@ -317,9 +317,9 @@ function turnoverView(){
   if(keyName(x.cat)!==keyName("Ayakkabı")||!x.matched)return null;
   var g=Array.from(x.genders),min,max;
   if(g.length!==1)return null;
-  if(g[0]==="KADIN"||g[0]==="KADIN KIZ"){min=36;max=40;}
-  else if(g[0]==="ERKEK"){min=41;max=45;}
-  else if(g[0]==="UNISEX"){min=36;max=46;}
+  if(g[0]==="kadin"||g[0]==="kadin kiz"){min=36;max=40;}
+  else if(g[0]==="erkek"){min=41;max=45;}
+  else if(g[0]==="unisex"){min=36;max=46;}
   else return null;
   var available=new Map();
   x.sizes.forEach(function(q,size){var n=Number(String(size).replace(",","."));if(Number.isFinite(n))available.set(n,(available.get(n)||0)+q);});
