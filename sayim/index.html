@@ -197,28 +197,90 @@ function stopCamera(){try{controls?.stop()}catch{}try{reader?.reset()}catch{}con
 $('cameraBtn').onclick=startCamera;$('stopBtn').onclick=stopCamera;
 function meta(){return {magaza:'BUYAKA PUMA',tarih:$('countDate').value,sayimTipi:$('countType').value,sayimiYapan:$('staffName').value,reyon:$('section').value}}
 function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1200)}
-function isThursdayCountDate(){const v=$('countDate').value;if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(v))return false;const [y,m,d]=v.split('-').map(Number);return new Date(y,m-1,d).getDay()===4}
-function exportThursdayExcel(m){
- if(records.length>50){toast('Perşembe Rastgele Sayım formu en fazla 50 ürün içerir. 50 üründen fazla kayıt olduğu için Excel oluşturulmadı.');return}
- const data=[['RASTGELE SAYIM FORMU'],['MAĞAZA','BUYAKA PUMA'],['TARİH',m.tarih.split('-').reverse().join('.')],['SAYIM TİPİ   (PLANLI/PLANSIZ)',m.sayimTipi],[],[],['NO','ÜRÜN KODU','NUMARA','ÜRÜN ADI','BARKOD','SİSTEM STOK','FİİLİ STOK','FARK +/-']];
- for(let i=0;i<50;i++){const r=records[i];data.push([i+1,r?.productCode||'',r?.size||'',r?.productName||'',r?.barcode||'',r?.systemStock??'',r?.actualStock??'',r?.diff??''])}
- data.push([],[],['Müdür / Müdür Yardımcısı   imza________________________________________________'],['(Müd. Yardımcısı Müdür yokken imzalayabilir)'],['Sayım yapan kişi   imza________________________________________________']);
- const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(data);
- ws['!cols']=[{wch:8},{wch:19},{wch:11},{wch:34},{wch:19},{wch:15},{wch:15},{wch:13}];
- ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:7}},{s:{r:1,c:1},e:{r:1,c:7}},{s:{r:2,c:1},e:{r:2,c:7}},{s:{r:3,c:1},e:{r:3,c:7}},{s:{r:59,c:0},e:{r:59,c:7}},{s:{r:60,c:0},e:{r:60,c:7}},{s:{r:61,c:0},e:{r:61,c:7}}];
- ws['!rows']=[{hpt:25},{hpt:21},{hpt:21},{hpt:21},{hpt:12},{hpt:12},{hpt:23},...Array.from({length:50},()=>({hpt:20})),{hpt:12},{hpt:12},{hpt:24},{hpt:20},{hpt:24}];
- ws['!pageSetup']={orientation:'landscape',paperSize:9,fitToWidth:1,fitToHeight:1};
- XLSX.utils.book_append_sheet(wb,ws,'Rastgele Sayım');XLSX.writeFile(wb,'BUYAKA_PUMA_Rastgele_Sayim_'+m.tarih+'.xlsx');toast('Perşembe Rastgele Sayım Excel formu hazır · 50 satır')
-}
-function exportExcel(){
+async function exportExcel(){
  if(!records.length){toast('Önce en az bir ürün say.');return}
  if(!window.XLSX){toast('Excel aracı yüklenemedi. İnternet bağlantısını kontrol et.');return}
- const m=meta();if(isThursdayCountDate()){exportThursdayExcel(m);return}
- const rows=records.map((r,i)=>({NO:i+1,'ÜRÜN KODU':r.productCode,'NUMARA':r.size,'ÜRÜN ADI':r.productName,'BARKOD':r.barcode,'SİSTEM STOK':r.systemStock,'FİİLİ STOK':r.actualStock,'FARK +/-':r.diff,'REYON':r.section,'SAYIMI YAPAN':r.staff}));
- const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet([['RASTGELE SAYIM FORMU'],['MAĞAZA',m.magaza],['TARİH',m.tarih],['SAYIM TİPİ',m.sayimTipi],['SAYIMI YAPAN',m.sayimiYapan],['REYON',m.reyon],[],Object.keys(rows[0]),...rows.map(o=>Object.values(o))]);
- ws['!cols']=[{wch:7},{wch:16},{wch:10},{wch:32},{wch:18},{wch:14},{wch:14},{wch:12},{wch:14},{wch:20}];XLSX.utils.book_append_sheet(wb,ws,'Sayım Formu');
- const sum=[['ÖZET'],['Toplam satır',records.length],['Eksik ürün',records.filter(x=>x.diff<0).length],['Fazla ürün',records.filter(x=>x.diff>0).length],['Fark olmayan',records.filter(x=>x.diff===0).length],['Toplam sistem stok',records.reduce((s,x)=>s+x.systemStock,0)],['Toplam fiili stok',records.reduce((s,x)=>s+x.actualStock,0)],['Net fark',records.reduce((s,x)=>s+x.diff,0)]];
- XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(sum),'Özet');XLSX.writeFile(wb,'BUYAKA_PUMA_Sayim_'+m.tarih+'.xlsx');toast('Normal sayım Excel raporu hazır')
+ const m=meta();toast('Excel şablonu hazırlanıyor…');
+ try{
+  const templateUrl='https://raw.githubusercontent.com/dagitmacmustafaberaat-create/puma-smart-assistant/main/RASTGELE%20SAYIM.xlsx';
+  const response=await fetch(templateUrl,{cache:'no-store'});
+  if(!response.ok)throw new Error('Şablon dosyası indirilemedi ('+response.status+')');
+  const book=XLSX.read(await response.arrayBuffer(),{type:'array',cellStyles:true});
+  const headers=['NO','ÜRÜN KODU','NUMARA','ÜRÜN ADI','BARKOD','SİSTEM STOK','FİİLİ STOK','FARK +/-'];
+  let target=null,headerRow=-1,colMap={};
+  for(const name of book.SheetNames){
+   const ws=book.Sheets[name],range=XLSX.utils.decode_range(ws['!ref']||'A1:A1');
+   for(let rr=range.s.r;rr<=range.e.r;rr++){
+    const vals=[];for(let cc=range.s.c;cc<=range.e.c;cc++)vals.push(headerKey(ws[XLSX.utils.encode_cell({r:rr,c:cc})]?.v));
+    const map={};headers.forEach(h=>{map[h]=vals.findIndex(v=>v===headerKey(h))});
+    if(map['ÜRÜN KODU']>=0&&map['NUMARA']>=0&&map['ÜRÜN ADI']>=0&&map['BARKOD']>=0&&map['SİSTEM STOK']>=0&&map['FİİLİ STOK']>=0){target=ws;headerRow=rr;colMap=map;break}
+   }
+   if(target)break;
+  }
+  if(!target)throw new Error('Şablonda ürün tablosunun başlık satırı bulunamadı');
+  const range=XLSX.utils.decode_range(target['!ref']);
+  const headerCells={};for(let cc=range.s.c;cc<=range.e.c;cc++){const v=headerKey(target[XLSX.utils.encode_cell({r:headerRow,c:cc})]?.v);if(v)headerCells[v]=cc}
+  const firstDataRow=headerRow+1;
+  const templateRows=Math.max(0,range.e.r-firstDataRow+1);
+  const styleSourceRow=firstDataRow+Math.max(0,Math.min(templateRows,records.length)-1);
+  const writeCell=(r,c,value,styleFromRow=null)=>{
+   if(c<0)return;const addr=XLSX.utils.encode_cell({r,c}),old=target[addr]||{};
+   const cell={...old,t:value};
+   if(typeof value==='number'){cell.v=value;cell.t='n'}else{cell.v=value??'';cell.t='s'}
+   if(styleFromRow!==null){const source=target[XLSX.utils.encode_cell({r:styleFromRow,c})];if(source?.s)cell.s=JSON.parse(JSON.stringify(source.s));if(source?.z)cell.z=source.z}
+   target[addr]=cell;
+  };
+  // Fill the template's existing store/date/count-type fields without disturbing its layout.
+  for(let rr=range.s.r;rr<=Math.min(range.e.r,headerRow);rr++){
+   for(let cc=range.s.c;cc<=range.e.c;cc++){
+    const addr=XLSX.utils.encode_cell({r:rr,c:cc}),v=String(target[addr]?.v??'').trim(),key=headerKey(v);
+    let value=null;
+    if(key==='magaza')value=m.magaza;
+    else if(key==='tarih')value=m.tarih.split('-').reverse().join('.');
+    else if(key==='sayimtipi')value=m.sayimTipi;
+    else if(key==='sayimiyapan')value=m.sayimiYapan;
+    else if(key==='reyon'||key==='reyonalan')value=m.reyon;
+    if(value!==null){
+     let next=cc+1;while(next<=range.e.c&&!target[XLSX.utils.encode_cell({r:rr,c:next})])next++;
+     if(next<=range.e.c)writeCell(rr,next,value);
+    }
+   }
+  }
+  // Keep the template's formatted rows; extend the same table style when the count exceeds its preformatted area.
+  const fields=['NO','ÜRÜN KODU','NUMARA','ÜRÜN ADI','BARKOD','SİSTEM STOK','FİİLİ STOK','FARK +/-'];
+  const orderedCols=fields.map(h=>colMap[h]);
+  const existingCapacity=templateRows;
+  for(let i=0;i<records.length;i++){
+   const row=firstDataRow+i,rec=records[i],styleRow=existingCapacity?firstDataRow+Math.min(i,existingCapacity-1):headerRow;
+   const values=[i+1,rec.productCode,rec.size,rec.productName,rec.barcode,rec.systemStock,rec.actualStock,rec.diff];
+   values.forEach((v,j)=>writeCell(row,orderedCols[j],v,i>=existingCapacity?styleRow:null));
+   if(i>=existingCapacity){
+    for(let c=range.s.c;c<=range.e.c;c++){
+     const source=target[XLSX.utils.encode_cell({r:styleRow,c})];
+     if(source?.s){const addr=XLSX.utils.encode_cell({r:row,c});if(!target[addr])target[addr]={t:'s',v:'',s:JSON.parse(JSON.stringify(source.s))}}
+    }
+   }
+  }
+  const lastDataRow=firstDataRow+records.length-1;
+  const footerRows=[];
+  for(let rr=firstDataRow+templateRows;rr<=range.e.r;rr++){
+   const rowText=[];for(let cc=range.s.c;cc<=range.e.c;cc++)rowText.push(String(target[XLSX.utils.encode_cell({r:rr,c:cc})]?.v??''));
+   if(rowText.join(' ').match(/imza|müdür|sayım yapan/i))footerRows.push(rr);
+  }
+  // Move signature/footer rows below all records if the count uses more rows than the template provides.
+  if(records.length>templateRows&&footerRows.length){
+   const shift=records.length-templateRows;
+   footerRows.forEach(rr=>{for(let cc=range.s.c;cc<=range.e.c;cc++){
+    const from=target[XLSX.utils.encode_cell({r:rr,c:cc})];if(from){const to=XLSX.utils.encode_cell({r:rr+shift,c:cc});target[to]={...from};}
+    delete target[XLSX.utils.encode_cell({r:rr,c:cc})];
+   }});
+  }
+  const finalRange=XLSX.utils.decode_range(target['!ref']||'A1:A1');
+  finalRange.e.r=Math.max(finalRange.e.r,lastDataRow,...footerRows.map(r=>r+Math.max(0,records.length-templateRows)));
+  target['!ref']=XLSX.utils.encode_range(finalRange);
+  XLSX.writeFile(book,'BUYAKA_PUMA_Sayim_'+m.tarih+'.xlsx',{cellStyles:true});
+  toast('Şablonla aynı tabloda Excel hazır · '+records.length+' ürün');
+ }catch(e){console.error(e);toast('Excel oluşturulamadı: '+(e.message||'Şablon hatası'))}
 }
 function printReport(){
  if(!records.length){toast('Yazdırmak için sayım listesi boş.');return}
