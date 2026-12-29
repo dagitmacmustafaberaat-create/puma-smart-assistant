@@ -1,0 +1,12 @@
+{
+  "name": "STOK360 · BUYAKA PUMA Dijital Sayım",
+  "short_name": "STOK360 Sayım",
+  "description": "BUYAKA PUMA haftalık dijital ürün sayımı",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090909",
+  "theme_color": "#111111",
+  "icons": [{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
