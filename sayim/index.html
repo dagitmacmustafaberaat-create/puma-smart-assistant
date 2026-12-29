@@ -82,7 +82,7 @@ const $=id=>document.getElementById(id);
 const today=new Date();$('countDate').value=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');
 function toast(s){const t=$('toast');t.textContent=s;t.style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.style.display='none',3000)}
 function prepareScanSound(){try{const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;audioContext=audioContext||new AudioCtx();if(audioContext.state==='suspended')audioContext.resume()}catch(e){}}
-function playScanBeep(){try{if(!audioContext)return;const osc=audioContext.createOscillator(),gain=audioContext.createGain(),now=audioContext.currentTime;osc.type='sine';osc.frequency.setValueAtTime(1050,now);gain.gain.setValueAtTime(0.0001,now);gain.gain.exponentialRampToValueAtTime(0.22,now+0.012);gain.gain.exponentialRampToValueAtTime(0.0001,now+0.13);osc.connect(gain);gain.connect(audioContext.destination);osc.start(now);osc.stop(now+0.14)}catch(e){}}
+async function playScanBeep(){try{if(!audioContext)prepareScanSound();if(!audioContext)return;if(audioContext.state!=='running')await audioContext.resume();const osc=audioContext.createOscillator(),gain=audioContext.createGain(),now=audioContext.currentTime;osc.type='sine';osc.frequency.setValueAtTime(1250,now);gain.gain.setValueAtTime(0.0001,now);gain.gain.exponentialRampToValueAtTime(0.55,now+0.012);gain.gain.exponentialRampToValueAtTime(0.0001,now+0.22);osc.connect(gain);gain.connect(audioContext.destination);osc.start(now);osc.stop(now+0.23)}catch(e){}}
 function norm(s){return String(s??'').trim().toLocaleLowerCase('tr-TR').replace(/\s+/g,'')}
 function loadLocal(){try{records=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]')}catch{records=[]}}
 function saveLocal(){localStorage.setItem(STORAGE_KEY,JSON.stringify(records))}
@@ -175,6 +175,7 @@ $('saveBtn').onclick=()=>{
 };
 async function startCamera(){
  prepareScanSound();
+ if(audioContext?.state==='suspended'){try{await audioContext.resume()}catch(e){}}
  if(!navigator.mediaDevices?.getUserMedia){toast('Bu tarayıcı kamera erişimini desteklemiyor.');return}
  if(!window.ZXing?.BrowserMultiFormatReader){toast('Barkod kütüphanesi yüklenemedi. İnternet bağlantısını kontrol et.');return}
  try{
