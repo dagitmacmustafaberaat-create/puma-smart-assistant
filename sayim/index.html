@@ -97,35 +97,37 @@ function cellText(v){return v===null||v===undefined?'':String(v).trim().replace(
 async function loadStock(force=false){
  const cached=localStorage.getItem(STOCK_KEY);
  if(cached&&!force){try{stock=JSON.parse(cached);setStockStatus('Stok hazır',stock.length.toLocaleString('tr-TR')+' ürün · cihaz önbelleği');}catch{}}
+ let excelError='';
  try{
- if(!window.XLSX)throw new Error('Excel okuyucu yüklenemedi');
- const res=await fetch(STOCK_URL+(force?'?t='+Date.now():''),{cache:force?'no-store':'default'});if(!res.ok)throw new Error('Stok.xlsx alınamadı');
- const bytes=await res.arrayBuffer(),book=XLSX.read(bytes,{type:'array',cellDates:false});
- let data=[];
- for(const sheetName of book.SheetNames){
-  const matrix=XLSX.utils.sheet_to_json(book.Sheets[sheetName],{header:1,defval:'',raw:true});
-  let headerAt=-1,ix={};
-  for(let i=0;i<Math.min(matrix.length,20);i++){
-   const keys=matrix[i].map(headerKey),find=(...names)=>keys.findIndex(k=>names.some(n=>k.includes(n)));
-   const candidate={barcode:find('barkod'),code:find('urunkodu'),name:find('urunadi'),size:find('bedenno','numara'),stock:find('stokadedi','sistemstok','stok')};
-   if(candidate.barcode>=0&&candidate.code>=0&&candidate.stock>=0&&(candidate.name>=0||candidate.size>=0)){headerAt=i;ix=candidate;break}
+  if(!window.XLSX)throw new Error('Excel okuyucu yüklenemedi');
+  const res=await fetch(STOCK_URL+(force?'?t='+Date.now():''),{cache:'no-store'});if(!res.ok)throw new Error('Stok.xlsx HTTP '+res.status);
+  const bytes=await res.arrayBuffer(),book=XLSX.read(bytes,{type:'array',cellDates:false});
+  let data=[];
+  for(const sheetName of book.SheetNames){
+   const matrix=XLSX.utils.sheet_to_json(book.Sheets[sheetName],{header:1,defval:'',raw:true});
+   let headerAt=-1,ix={};
+   for(let i=0;i<Math.min(matrix.length,30);i++){
+    const keys=matrix[i].map(headerKey),find=(...names)=>keys.findIndex(k=>names.some(n=>k.includes(n)));
+    const candidate={barcode:find('barkod'),code:find('urunkodu'),name:find('urunadi'),size:find('bedenno','numara'),stock:find('stokadedi','sistemstok','stok')};
+    if(candidate.barcode>=0&&candidate.code>=0&&candidate.stock>=0&&(candidate.name>=0||candidate.size>=0)){headerAt=i;ix=candidate;break}
+   }
+   if(headerAt<0)continue;
+   const optional=(row,...names)=>{const keys=matrix[headerAt].map(headerKey);const idx=keys.findIndex(k=>names.some(n=>k.includes(n)));return idx>=0?cellText(row[idx]):''};
+   data=matrix.slice(headerAt+1).map(row=>({barcode:cellText(row[ix.barcode]),productCode:cellText(row[ix.code]),productName:ix.name>=0?cellText(row[ix.name]):'',size:ix.size>=0?cellText(row[ix.size]):'',stock:Number(row[ix.stock])||0,gender:optional(row,'cinsiyet','gender'),category:optional(row,'kategori','category'),season:optional(row,'sezon','season'),image:optional(row,'urungorseli','gorsel','image')})).filter(p=>p.barcode||p.productCode);
+   if(data.length)break;
   }
-  if(headerAt<0)continue;
-  const optional=(row,...names)=>{const keys=matrix[headerAt].map(headerKey);const idx=keys.findIndex(k=>names.some(n=>k.includes(n)));return idx>=0?cellText(row[idx]):''};
-  data=matrix.slice(headerAt+1).map(row=>({
-   barcode:cellText(row[ix.barcode]),productCode:cellText(row[ix.code]),productName:ix.name>=0?cellText(row[ix.name]):'',
-   size:ix.size>=0?cellText(row[ix.size]):'',stock:Number(row[ix.stock])||0,
-   gender:optional(row,'cinsiyet','gender'),category:optional(row,'kategori','category'),
-   season:optional(row,'sezon','season'),image:optional(row,'urungorseli','gorsel','image')
-  })).filter(p=>p.barcode||p.productCode);
-  if(data.length)break;
- }
- if(!data.length)throw new Error('Stok.xlsx içinde beklenen ürün sütunları bulunamadı');
- stock=data;localStorage.setItem(STOCK_KEY,JSON.stringify(data));
- setStockStatus('Stok güncel',data.length.toLocaleString('tr-TR')+' ürün · Stok.xlsx');return true;
+  if(!data.length)throw new Error('Stok.xlsx sütun başlıkları tanınamadı');
+  stock=data;localStorage.setItem(STOCK_KEY,JSON.stringify(data));setStockStatus('Stok güncel',data.length.toLocaleString('tr-TR')+' ürün · Stok.xlsx');return true;
+ }catch(e){excelError=e.message||'Excel okunamadı'}
+ try{
+  const res=await fetch('https://raw.githubusercontent.com/dagitmacmustafaberaat-create/puma-smart-assistant/main/product-store/data.json'+(force?'?t='+Date.now():''),{cache:'no-store'});
+  if(!res.ok)throw new Error('Yedek ürün listesi HTTP '+res.status);
+  const data=await res.json();if(!Array.isArray(data)||!data.length)throw new Error('Yedek ürün listesi boş');
+  stock=data;localStorage.setItem(STOCK_KEY,JSON.stringify(data));
+  setStockStatus('Stok yedekten yüklendi',data.length.toLocaleString('tr-TR')+' ürün · Excel: '+excelError);return true;
  }catch(e){
   if(stock.length){setStockStatus('Çevrimdışı stok',stock.length.toLocaleString('tr-TR')+' ürün · son kayıt');}
-  else setStockStatus('Stok yüklenemedi',e.message||'İnternet bağlantısını kontrol et');
+  else setStockStatus('Stok yüklenemedi',(e.message||'Bağlantıyı kontrol et')+' · Excel: '+excelError);
   return false;
  }
 }
