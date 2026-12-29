@@ -32,7 +32,7 @@ h1{font-size:25px;margin:5px 0 4px}h2{font-size:16px;margin:0 0 13px;color:var(-
 <div class="wrap">
 <header><div><div class="brand">STOK<span>360</span></div><div class="subbrand">BUYAKA PUMA · DİJİTAL SAYIM</div></div><div class="status"><b id="stockStatus">Stok yükleniyor</b><span id="stockDate">Ürün verisi hazırlanıyor</span></div></header>
 <main>
-<h1>Rastgele Sayım Formu</h1><p class="intro">Barkodu okut, fiili adedi gir, kaydet. Sistem stok farkını otomatik hesaplasın.</p>
+<h1>Rastgele Sayım Formu</h1><p class="intro">Kamerayla barkodu okut: ürün otomatik olarak +1 sayılır ve listeye eklenir. Aynı ürünü tekrar okutarak adedi artırabilirsin.</p>
 <section class="card">
 <h2>01 · Sayım bilgileri</h2>
 <div class="grid">
@@ -46,7 +46,7 @@ h1{font-size:25px;margin:5px 0 4px}h2{font-size:16px;margin:0 0 13px;color:var(-
 <h2>02 · Ürün okutma</h2>
 <div class="scanbox">
 <video id="video" playsinline muted></video>
-<div class="hint" id="cameraHint">Kamera ile barkod okutabilir veya barkodu elle girebilirsin.</div>
+<div class="hint" id="cameraHint">Barkodu okutunca otomatik +1 sayılır ve listeye eklenir. Aynı ürünü tekrar okutabilirsin.</div>
 <div class="scan-actions"><button class="btn" id="cameraBtn">Kamerayı aç</button><button class="btn secondary" id="stopBtn" disabled>Kamerayı kapat</button></div>
 </div>
 <div class="field" style="margin-top:12px"><label for="barcodeInput">Barkod / ürün kodu</label><input id="barcodeInput" inputmode="numeric" placeholder="Barkodu yaz veya okut" autocomplete="off"></div>
@@ -77,7 +77,7 @@ h1{font-size:25px;margin:5px 0 4px}h2{font-size:16px;margin:0 0 13px;color:var(-
 <script>
 const STOCK_URL='https://raw.githubusercontent.com/dagitmacmustafaberaat-create/puma-smart-assistant/main/Stok.xlsx';
 const STORAGE_KEY='stok360_count_v1', STOCK_KEY='stok360_stock_v1';
-let stock=[],current=null,records=[],reader=null,controls=null;
+let stock=[],current=null,records=[],reader=null,controls=null,lastScanValue='',lastScanAt=0;
 const $=id=>document.getElementById(id);
 const today=new Date();$('countDate').value=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');
 function toast(s){const t=$('toast');t.textContent=s;t.style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.style.display='none',3000)}
@@ -147,6 +147,20 @@ function showProduct(p){
  $('productImage').src=p.image||'';$('productImage').style.display=p.image?'block':'none';$('actualQty').value='';$('actualQty').focus();
  $('productCard').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
+function autoCountProduct(p){
+ const key=norm(p.barcode)||norm(p.productCode)+'|'+norm(p.size);
+ const existing=records.find(r=>(norm(r.barcode)||norm(r.productCode)+'|'+norm(r.size))===key);
+ if(existing){
+  existing.actualStock=(Number(existing.actualStock)||0)+1;
+  existing.diff=existing.actualStock-(Number(existing.systemStock)||0);
+  existing.date=$('countDate').value;existing.type=$('countType').value;existing.staff=$('staffName').value.trim();existing.section=$('section').value;
+ }else{
+  const sys=Number(p.stock)||0;
+  records.push({date:$('countDate').value,type:$('countType').value,staff:$('staffName').value.trim(),section:$('section').value,barcode:String(p.barcode||''),productCode:String(p.productCode||''),productName:String(p.productName||''),size:String(p.size||''),systemStock:sys,actualStock:1,diff:1-sys,category:String(p.category||''),gender:String(p.gender||''),season:String(p.season||'')});
+ }
+ saveLocal();render();
+ toast((p.productName||p.productCode||'Ürün')+' · Fiili: '+(existing?existing.actualStock:1)+' (+1 eklendi)');
+}
 function findNow(){const p=findProduct($('barcodeInput').value);showProduct(p)}
 $('findBtn').onclick=findNow;$('barcodeInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();findNow()}});
 $('qtyMinus').onclick=()=>{$('actualQty').value=Math.max(0,(+$('actualQty').value||0)-1)};
@@ -163,7 +177,14 @@ async function startCamera(){
  try{
  reader=new ZXing.BrowserMultiFormatReader();
  controls=await reader.decodeFromVideoDevice(undefined,$('video'),(result,err)=>{
-  if(result){const text=result.getText();$('barcodeInput').value=text;stopCamera();findNow();navigator.vibrate?.(80)}
+  if(result){
+   const text=result.getText(),now=Date.now();
+   if(text===lastScanValue&&now-lastScanAt<1600)return;
+   lastScanValue=text;lastScanAt=now;$('barcodeInput').value=text;
+   const product=findProduct(text);
+   if(product){autoCountProduct(product);navigator.vibrate?.(80)}
+   else toast('Barkod stok listesinde bulunamadı: '+text);
+  }
  });
  $('video').style.display='block';$('cameraHint').style.display='none';$('cameraBtn').disabled=true;$('stopBtn').disabled=false;
  }catch(e){toast('Kamera açılamadı. Tarayıcı kamera iznini kontrol et.');stopCamera()}
