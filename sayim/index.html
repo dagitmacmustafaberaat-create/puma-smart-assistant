@@ -75,7 +75,7 @@ h1{font-size:25px;margin:5px 0 4px}h2{font-size:16px;margin:0 0 13px;color:var(-
 </div>
 <div class="toast" id="toast"></div>
 <script>
-const DATA_URL='https://raw.githubusercontent.com/dagitmacmustafaberaat-create/puma-smart-assistant/main/product-store/data.json';
+const STOCK_URL='https://raw.githubusercontent.com/dagitmacmustafaberaat-create/puma-smart-assistant/main/Stok.xlsx';
 const STORAGE_KEY='stok360_count_v1', STOCK_KEY='stok360_stock_v1';
 let stock=[],current=null,records=[],reader=null,controls=null;
 const $=id=>document.getElementById(id);
@@ -92,14 +92,42 @@ function render(){
  body.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{records.splice(+b.dataset.del,1);saveLocal();render();toast('Satır silindi')});
 }
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function headerKey(s){return String(s??'').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]/g,'')}
+function cellText(v){return v===null||v===undefined?'':String(v).trim().replace(/\\.0$/,'')}
 async function loadStock(force=false){
  const cached=localStorage.getItem(STOCK_KEY);
- if(cached&&!force){try{stock=JSON.parse(cached);setStockStatus('Stok hazır',stock.length+' ürün · cihaz önbelleği');}catch{}}
+ if(cached&&!force){try{stock=JSON.parse(cached);setStockStatus('Stok hazır',stock.length.toLocaleString('tr-TR')+' ürün · cihaz önbelleği');}catch{}}
  try{
- const res=await fetch(DATA_URL+(force?'?t='+Date.now():''),{cache:force?'no-store':'default'});if(!res.ok)throw new Error('Stok dosyası alınamadı');
- const data=await res.json();if(!Array.isArray(data)||!data.length)throw new Error('Stok verisi boş');
- stock=data;localStorage.setItem(STOCK_KEY,JSON.stringify(data));setStockStatus('Stok güncel',data.length.toLocaleString('tr-TR')+' ürün');return true;
- }catch(e){if(stock.length){setStockStatus('Çevrimdışı stok',stock.length+' ürün · son kayıt');}else setStockStatus('Stok yüklenemedi','İnternet bağlantısını kontrol et');return false}
+ if(!window.XLSX)throw new Error('Excel okuyucu yüklenemedi');
+ const res=await fetch(STOCK_URL+(force?'?t='+Date.now():''),{cache:force?'no-store':'default'});if(!res.ok)throw new Error('Stok.xlsx alınamadı');
+ const bytes=await res.arrayBuffer(),book=XLSX.read(bytes,{type:'array',cellDates:false});
+ let data=[];
+ for(const sheetName of book.SheetNames){
+  const matrix=XLSX.utils.sheet_to_json(book.Sheets[sheetName],{header:1,defval:'',raw:true});
+  let headerAt=-1,ix={};
+  for(let i=0;i<Math.min(matrix.length,20);i++){
+   const keys=matrix[i].map(headerKey),find=(...names)=>keys.findIndex(k=>names.some(n=>k.includes(n)));
+   const candidate={barcode:find('barkod'),code:find('urunkodu'),name:find('urunadi'),size:find('bedenno','numara'),stock:find('stokadedi','sistemstok','stok')};
+   if(candidate.barcode>=0&&candidate.code>=0&&candidate.stock>=0&&(candidate.name>=0||candidate.size>=0)){headerAt=i;ix=candidate;break}
+  }
+  if(headerAt<0)continue;
+  const optional=(row,...names)=>{const keys=matrix[headerAt].map(headerKey);const idx=keys.findIndex(k=>names.some(n=>k.includes(n)));return idx>=0?cellText(row[idx]):''};
+  data=matrix.slice(headerAt+1).map(row=>({
+   barcode:cellText(row[ix.barcode]),productCode:cellText(row[ix.code]),productName:ix.name>=0?cellText(row[ix.name]):'',
+   size:ix.size>=0?cellText(row[ix.size]):'',stock:Number(row[ix.stock])||0,
+   gender:optional(row,'cinsiyet','gender'),category:optional(row,'kategori','category'),
+   season:optional(row,'sezon','season'),image:optional(row,'urungorseli','gorsel','image')
+  })).filter(p=>p.barcode||p.productCode);
+  if(data.length)break;
+ }
+ if(!data.length)throw new Error('Stok.xlsx içinde beklenen ürün sütunları bulunamadı');
+ stock=data;localStorage.setItem(STOCK_KEY,JSON.stringify(data));
+ setStockStatus('Stok güncel',data.length.toLocaleString('tr-TR')+' ürün · Stok.xlsx');return true;
+ }catch(e){
+  if(stock.length){setStockStatus('Çevrimdışı stok',stock.length.toLocaleString('tr-TR')+' ürün · son kayıt');}
+  else setStockStatus('Stok yüklenemedi',e.message||'İnternet bağlantısını kontrol et');
+  return false;
+ }
 }
 function setStockStatus(a,b){$('stockStatus').textContent=a;$('stockDate').textContent=b}
 function findProduct(code){
