@@ -197,15 +197,28 @@ function stopCamera(){try{controls?.stop()}catch{}try{reader?.reset()}catch{}con
 $('cameraBtn').onclick=startCamera;$('stopBtn').onclick=stopCamera;
 function meta(){return {magaza:'BUYAKA PUMA',tarih:$('countDate').value,sayimTipi:$('countType').value,sayimiYapan:$('staffName').value,reyon:$('section').value}}
 function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1200)}
+function isThursdayCountDate(){const v=$('countDate').value;if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(v))return false;const [y,m,d]=v.split('-').map(Number);return new Date(y,m-1,d).getDay()===4}
+function exportThursdayExcel(m){
+ if(records.length>50){toast('Perşembe Rastgele Sayım formu en fazla 50 ürün içerir. 50 üründen fazla kayıt olduğu için Excel oluşturulmadı.');return}
+ const data=[['RASTGELE SAYIM FORMU'],['MAĞAZA','BUYAKA PUMA'],['TARİH',m.tarih.split('-').reverse().join('.')],['SAYIM TİPİ   (PLANLI/PLANSIZ)',m.sayimTipi],[],[],['NO','ÜRÜN KODU','NUMARA','ÜRÜN ADI','BARKOD','SİSTEM STOK','FİİLİ STOK','FARK +/-']];
+ for(let i=0;i<50;i++){const r=records[i];data.push([i+1,r?.productCode||'',r?.size||'',r?.productName||'',r?.barcode||'',r?.systemStock??'',r?.actualStock??'',r?.diff??''])}
+ data.push([],[],['Müdür / Müdür Yardımcısı   imza________________________________________________'],['(Müd. Yardımcısı Müdür yokken imzalayabilir)'],['Sayım yapan kişi   imza________________________________________________']);
+ const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(data);
+ ws['!cols']=[{wch:8},{wch:19},{wch:11},{wch:34},{wch:19},{wch:15},{wch:15},{wch:13}];
+ ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:7}},{s:{r:1,c:1},e:{r:1,c:7}},{s:{r:2,c:1},e:{r:2,c:7}},{s:{r:3,c:1},e:{r:3,c:7}},{s:{r:59,c:0},e:{r:59,c:7}},{s:{r:60,c:0},e:{r:60,c:7}},{s:{r:61,c:0},e:{r:61,c:7}}];
+ ws['!rows']=[{hpt:25},{hpt:21},{hpt:21},{hpt:21},{hpt:12},{hpt:12},{hpt:23},...Array.from({length:50},()=>({hpt:20})),{hpt:12},{hpt:12},{hpt:24},{hpt:20},{hpt:24}];
+ ws['!pageSetup']={orientation:'landscape',paperSize:9,fitToWidth:1,fitToHeight:1};
+ XLSX.utils.book_append_sheet(wb,ws,'Rastgele Sayım');XLSX.writeFile(wb,'BUYAKA_PUMA_Rastgele_Sayim_'+m.tarih+'.xlsx');toast('Perşembe Rastgele Sayım Excel formu hazır · 50 satır')
+}
 function exportExcel(){
  if(!records.length){toast('Önce en az bir ürün say.');return}
  if(!window.XLSX){toast('Excel aracı yüklenemedi. İnternet bağlantısını kontrol et.');return}
- const m=meta(),rows=records.map((r,i)=>({NO:i+1,'ÜRÜN KODU':r.productCode,'NUMARA':r.size,'ÜRÜN ADI':r.productName,'BARKOD':r.barcode,'SİSTEM STOK':r.systemStock,'FİİLİ STOK':r.actualStock,'FARK +/-':r.diff,'REYON':r.section,'SAYIMI YAPAN':r.staff}));
+ const m=meta();if(isThursdayCountDate()){exportThursdayExcel(m);return}
+ const rows=records.map((r,i)=>({NO:i+1,'ÜRÜN KODU':r.productCode,'NUMARA':r.size,'ÜRÜN ADI':r.productName,'BARKOD':r.barcode,'SİSTEM STOK':r.systemStock,'FİİLİ STOK':r.actualStock,'FARK +/-':r.diff,'REYON':r.section,'SAYIMI YAPAN':r.staff}));
  const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet([['RASTGELE SAYIM FORMU'],['MAĞAZA',m.magaza],['TARİH',m.tarih],['SAYIM TİPİ',m.sayimTipi],['SAYIMI YAPAN',m.sayimiYapan],['REYON',m.reyon],[],Object.keys(rows[0]),...rows.map(o=>Object.values(o))]);
  ws['!cols']=[{wch:7},{wch:16},{wch:10},{wch:32},{wch:18},{wch:14},{wch:14},{wch:12},{wch:14},{wch:20}];XLSX.utils.book_append_sheet(wb,ws,'Sayım Formu');
  const sum=[['ÖZET'],['Toplam satır',records.length],['Eksik ürün',records.filter(x=>x.diff<0).length],['Fazla ürün',records.filter(x=>x.diff>0).length],['Fark olmayan',records.filter(x=>x.diff===0).length],['Toplam sistem stok',records.reduce((s,x)=>s+x.systemStock,0)],['Toplam fiili stok',records.reduce((s,x)=>s+x.actualStock,0)],['Net fark',records.reduce((s,x)=>s+x.diff,0)]];
- XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(sum),'Özet');
- XLSX.writeFile(wb,'BUYAKA_PUMA_Sayim_'+m.tarih+'.xlsx');toast('Excel raporu hazır');
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(sum),'Özet');XLSX.writeFile(wb,'BUYAKA_PUMA_Sayim_'+m.tarih+'.xlsx');toast('Normal sayım Excel raporu hazır')
 }
 function printReport(){
  if(!records.length){toast('Yazdırmak için sayım listesi boş.');return}
