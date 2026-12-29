@@ -1,4 +1,4 @@
-const CACHE='stok360-shell-v3';
+const CACHE='stok360-shell-v4';
 const SHELL=['./','./index.html','./manifest.json','./icon.svg'];
 const REMOTE=[
  'https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js',
