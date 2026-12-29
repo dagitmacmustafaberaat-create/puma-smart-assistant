@@ -221,8 +221,23 @@ async function exportExcel(){
   const range=XLSX.utils.decode_range(target['!ref']);
   const headerCells={};for(let cc=range.s.c;cc<=range.e.c;cc++){const v=headerKey(target[XLSX.utils.encode_cell({r:headerRow,c:cc})]?.v);if(v)headerCells[v]=cc}
   const firstDataRow=headerRow+1;
-  const templateRows=Math.max(0,range.e.r-firstDataRow+1);
-  const styleSourceRow=firstDataRow+Math.max(0,Math.min(templateRows,records.length)-1);
+  const footerRows=[];
+  for(let rr=firstDataRow;rr<=range.e.r;rr++){
+   const rowText=[];for(let cc=range.s.c;cc<=range.e.c;cc++)rowText.push(String(target[XLSX.utils.encode_cell({r:rr,c:cc})]?.v??''));
+   if(rowText.join(' ').match(/imza|müdür|sayım yapan/i))footerRows.push(rr);
+  }
+  const footerStart=footerRows.length?Math.min(...footerRows):range.e.r+1;
+  const templateRows=Math.max(0,footerStart-firstDataRow);
+  if(records.length>templateRows&&footerRows.length){
+   const shift=records.length-templateRows;
+   for(let rr=range.e.r;rr>=footerStart;rr--)for(let cc=range.s.c;cc<=range.e.c;cc++){
+    const from=target[XLSX.utils.encode_cell({r:rr,c:cc})];
+    if(from)target[XLSX.utils.encode_cell({r:rr+shift,c:cc})]={...from};
+    delete target[XLSX.utils.encode_cell({r:rr,c:cc})];
+   }
+   if(target['!merges'])target['!merges']=target['!merges'].map(mg=>({s:{...mg.s,r:mg.s.r>=footerStart?mg.s.r+shift:mg.s.r},e:{...mg.e,r:mg.e.r>=footerStart?mg.e.r+shift:mg.e.r}}));
+   range.e.r+=shift;
+  }
   const writeCell=(r,c,value,styleFromRow=null)=>{
    if(c<0)return;const addr=XLSX.utils.encode_cell({r,c}),old=target[addr]||{};
    const cell={...old,t:value};
@@ -262,19 +277,6 @@ async function exportExcel(){
    }
   }
   const lastDataRow=firstDataRow+records.length-1;
-  const footerRows=[];
-  for(let rr=firstDataRow+templateRows;rr<=range.e.r;rr++){
-   const rowText=[];for(let cc=range.s.c;cc<=range.e.c;cc++)rowText.push(String(target[XLSX.utils.encode_cell({r:rr,c:cc})]?.v??''));
-   if(rowText.join(' ').match(/imza|müdür|sayım yapan/i))footerRows.push(rr);
-  }
-  // Move signature/footer rows below all records if the count uses more rows than the template provides.
-  if(records.length>templateRows&&footerRows.length){
-   const shift=records.length-templateRows;
-   footerRows.forEach(rr=>{for(let cc=range.s.c;cc<=range.e.c;cc++){
-    const from=target[XLSX.utils.encode_cell({r:rr,c:cc})];if(from){const to=XLSX.utils.encode_cell({r:rr+shift,c:cc});target[to]={...from};}
-    delete target[XLSX.utils.encode_cell({r:rr,c:cc})];
-   }});
-  }
   const finalRange=XLSX.utils.decode_range(target['!ref']||'A1:A1');
   finalRange.e.r=Math.max(finalRange.e.r,lastDataRow,...footerRows.map(r=>r+Math.max(0,records.length-templateRows)));
   target['!ref']=XLSX.utils.encode_range(finalRange);
