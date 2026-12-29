@@ -174,7 +174,7 @@ async function startCamera(){
    if(text===lastScanValue&&now-lastScanAt<1800){lastScanAt=now;return;}
    lastScanValue=text;lastScanAt=now;$('barcodeInput').value=text;playScanBeep();
    const product=findProduct(text);
-   if(product){autoCountProduct(product);navigator.vibrate?.(80)}
+   if(product){autoCountProduct(product);$('productControls').style.display='block';$('productEmpty').style.display='none';$('productInfo').style.display='flex';$('productName').textContent=product.productName||'Ürün adı bulunamadı';$('productMeta').textContent='Ürün kodu: '+(product.productCode||'-')+' · Numara: '+(product.size||'-');$('systemStock').textContent=product.stock??0;$('productBarcode').textContent=product.barcode||'—';$('productImage').src=product.image||'';$('productImage').style.display=product.image?'block':'none';navigator.vibrate?.(80)}
    else toast('Barkod stok listesinde bulunamadı: '+text);
   }
  });
