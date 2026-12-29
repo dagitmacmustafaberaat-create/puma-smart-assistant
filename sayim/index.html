@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="STOK360 Sayım">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon.svg">
+<title>STOK360 · Dijital Sayım</title>
+<style>
+:root{color-scheme:dark;--bg:#090909;--panel:#151515;--panel2:#1d1d1d;--line:#303030;--muted:#a3a3a3;--red:#e21b2d;--white:#f7f7f7;--green:#32c477;--amber:#f5b942}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font-family:Tahoma,Arial,sans-serif;min-height:100vh}
+button,input,select{font:inherit}button{cursor:pointer}.wrap{max-width:850px;margin:auto;padding:env(safe-area-inset-top) 16px calc(28px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;padding:19px 0 15px;border-bottom:1px solid var(--line);margin-bottom:18px}.brand{font-weight:1000;font-style:italic;letter-spacing:-1px;font-size:25px}.brand span{color:var(--red)}.subbrand{font-size:10px;letter-spacing:2px;color:#aaa;margin-top:3px}.status{font-size:11px;color:var(--muted);text-align:right}.status b{display:block;color:var(--green);font-size:12px;margin-bottom:3px}
+h1{font-size:25px;margin:5px 0 4px}h2{font-size:16px;margin:0 0 13px;color:var(--red)}.intro{color:var(--muted);font-size:12px;margin:0 0 18px;line-height:1.5}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px;margin:13px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.field label{display:block;font-size:11px;color:var(--muted);margin:0 0 7px}.field input,.field select,.search{width:100%;background:#090909;border:1px solid #393939;color:#fff;border-radius:10px;padding:13px 12px;min-height:46px;outline:none}.field input:focus,.field select:focus,.search:focus{border-color:var(--red)}
+.btn{border:0;border-radius:11px;padding:14px 16px;font-weight:800;background:var(--red);color:white;min-height:48px}.btn.secondary{background:#292929;border:1px solid #414141}.btn.ghost{background:transparent;border:1px solid #444}.btn:disabled{opacity:.45;cursor:not-allowed}.btnrow{display:flex;gap:9px;flex-wrap:wrap}.btnrow>*{flex:1}
+.scanbox{border:1px dashed #555;border-radius:14px;padding:14px;text-align:center;background:#101010}.scanbox video{width:100%;max-height:290px;object-fit:cover;border-radius:10px;background:#000;display:none}.scanbox .hint{font-size:12px;color:var(--muted);padding:14px 0}.scan-actions{display:flex;gap:9px}.scan-actions button{flex:1}
+.product{display:none;gap:13px;align-items:center}.product img{width:76px;height:76px;object-fit:contain;background:#fff;border-radius:10px}.product .name{font-weight:800;font-size:15px;line-height:1.3}.meta{color:var(--muted);font-size:11px;line-height:1.6;margin-top:5px}.stockline{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}.pill{font-size:11px;background:#282828;padding:6px 9px;border-radius:99px}.pill strong{color:white}.qty{display:flex;align-items:center;gap:9px}.qty input{font-size:22px;text-align:center;font-weight:900;max-width:120px}.qty button{width:45px;height:46px;border-radius:10px;background:#2a2a2a;color:#fff;border:1px solid #444;font-size:22px}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#0d0d0d;border:1px solid #292929;border-radius:11px;padding:11px}.stat small{display:block;color:var(--muted);font-size:10px}.stat strong{font-size:21px;display:block;margin-top:5px}.red{color:var(--red)}.green{color:var(--green)}.amber{color:var(--amber)}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:570px;font-size:12px}th{text-align:left;color:var(--muted);font-size:10px;font-weight:700;padding:10px 7px;border-bottom:1px solid var(--line)}td{padding:11px 7px;border-bottom:1px solid #292929}td strong{display:block}td small{color:var(--muted)}.diffneg{color:#ff626d;font-weight:900}.diffpos{color:var(--green);font-weight:900}.zero{color:#aaa}.delete{background:transparent;border:0;color:#ff6873;font-size:18px}
+.empty{text-align:center;padding:22px;color:var(--muted);font-size:12px}.footer{color:#777;font-size:10px;text-align:center;padding:22px 0 6px;line-height:1.6}.notice{padding:10px 12px;background:#241d0d;border:1px solid #5b4719;border-radius:10px;color:#f4d48a;font-size:11px;line-height:1.5;margin-top:12px}.toast{position:fixed;left:16px;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));background:#252525;border:1px solid #555;border-radius:12px;padding:13px 15px;z-index:10;display:none;box-shadow:0 8px 30px #0009;font-size:13px}
+@media(max-width:520px){.wrap{padding-left:13px;padding-right:13px}.grid{gap:9px}.card{padding:14px}.summary{gap:6px}.stat{padding:9px}.stat strong{font-size:18px}.brand{font-size:23px}}
+</style>
+<script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header><div><div class="brand">STOK<span>360</span></div><div class="subbrand">BUYAKA PUMA · DİJİTAL SAYIM</div></div><div class="status"><b id="stockStatus">Stok yükleniyor</b><span id="stockDate">Ürün verisi hazırlanıyor</span></div></header>
+<main>
+<h1>Rastgele Sayım Formu</h1><p class="intro">Barkodu okut, fiili adedi gir, kaydet. Sistem stok farkını otomatik hesaplasın.</p>
+<section class="card">
+<h2>01 · Sayım bilgileri</h2>
+<div class="grid">
+<div class="field"><label for="countDate">Tarih</label><input id="countDate" type="date"></div>
+<div class="field"><label for="countType">Sayım tipi</label><select id="countType"><option>PLANLI</option><option>PLANSIZ</option></select></div>
+<div class="field"><label for="staffName">Sayımı yapan</label><input id="staffName" placeholder="Ad Soyad" autocomplete="name"></div>
+<div class="field"><label for="section">Reyon / alan</label><select id="section"><option>Ayakkabı</option><option>Tekstil</option><option>Aksesuar</option><option>Depo</option><option>Diğer</option></select></div>
+</div>
+</section>
+<section class="card">
+<h2>02 · Ürün okutma</h2>
+<div class="scanbox">
+<video id="video" playsinline muted></video>
+<div class="hint" id="cameraHint">Kamera ile barkod okutabilir veya barkodu elle girebilirsin.</div>
+<div class="scan-actions"><button class="btn" id="cameraBtn">Kamerayı aç</button><button class="btn secondary" id="stopBtn" disabled>Kamerayı kapat</button></div>
+</div>
+<div class="field" style="margin-top:12px"><label for="barcodeInput">Barkod / ürün kodu</label><input id="barcodeInput" inputmode="numeric" placeholder="Barkodu yaz veya okut" autocomplete="off"></div>
+<button class="btn secondary" id="findBtn" style="width:100%;margin-top:9px">Ürünü bul</button>
+</section>
+<section class="card" id="productCard" style="display:none">
+<h2>03 · Ürün bilgisi</h2>
+<div class="product" id="productInfo"><img id="productImage" alt=""><div><div class="name" id="productName"></div><div class="meta" id="productMeta"></div><div class="stockline"><span class="pill">Sistem stok: <strong id="systemStock"></strong></span><span class="pill">Barkod: <strong id="productBarcode"></strong></span></div></div></div>
+<div class="field" style="margin-top:16px"><label for="actualQty">Fiili stok adedi</label><div class="qty"><button id="qtyMinus" aria-label="Azalt">−</button><input id="actualQty" type="number" min="0" step="1" inputmode="numeric" placeholder="0"><button id="qtyPlus" aria-label="Arttır">+</button></div></div>
+<button class="btn" id="saveBtn" style="width:100%;margin-top:12px">Sayımı kaydet</button>
+</section>
+<section class="card">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2 style="margin:0">04 · Sayım sonuçları</h2><span class="pill" id="rowCount">0 ürün</span></div>
+<div class="summary" style="margin-top:13px">
+<div class="stat"><small>Sayım satırı</small><strong id="totalRows">0</strong></div>
+<div class="stat"><small>Eksik ürün</small><strong class="red" id="shortRows">0</strong></div>
+<div class="stat"><small>Fazla ürün</small><strong class="green" id="overRows">0</strong></div>
+</div>
+<div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>ÜRÜN</th><th>SİSTEM</th><th>FİİLİ</th><th>FARK</th><th></th></tr></thead><tbody id="rows"><tr><td colspan="5" class="empty">Henüz ürün sayılmadı.</td></tr></tbody></table></div>
+<div class="btnrow" style="margin-top:14px"><button class="btn" id="excelBtn">Excel indir</button><button class="btn secondary" id="printBtn">PDF / Yazdır</button></div>
+<div class="btnrow" style="margin-top:9px"><button class="btn ghost" id="backupBtn">Yedek JSON indir</button><button class="btn ghost" id="clearBtn">Sayımı temizle</button></div>
+<div class="notice">Sayım bu telefonda geçici olarak saklanır. Başka personelin telefonuyla otomatik birleşmez. Tarayıcı verilerini silmeden önce Excel veya JSON yedeği indir.</div>
+</section>
+</main>
+<div class="footer">STOK360 · BUYAKA PUMA<br>Sayım verileri bu cihazda tutulur; merkezi kayıt yapılmaz.</div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const DATA_URL='https://raw.githubusercontent.com/dagitmacmustafaberaat-create/puma-smart-assistant/main/product-store/data.json';
+const STORAGE_KEY='stok360_count_v1', STOCK_KEY='stok360_stock_v1';
+let stock=[],current=null,records=[],reader=null,controls=null;
+const $=id=>document.getElementById(id);
+const today=new Date();$('countDate').value=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');
+function toast(s){const t=$('toast');t.textContent=s;t.style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.style.display='none',3000)}
+function norm(s){return String(s??'').trim().toLocaleLowerCase('tr-TR').replace(/\s+/g,'')}
+function loadLocal(){try{records=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]')}catch{records=[]}}
+function saveLocal(){localStorage.setItem(STORAGE_KEY,JSON.stringify(records))}
+function render(){
+ $('rowCount').textContent=records.length+' ürün';$('totalRows').textContent=records.length;
+ $('shortRows').textContent=records.filter(x=>x.diff<0).length;$('overRows').textContent=records.filter(x=>x.diff>0).length;
+ const body=$('rows');if(!records.length){body.innerHTML='<tr><td colspan="5" class="empty">Henüz ürün sayılmadı.</td></tr>';return}
+ body.innerHTML=records.map((r,i)=>'<tr><td><strong>'+esc(r.productName)+'</strong><small>'+esc(r.productCode)+' · '+esc(r.size)+' · '+esc(r.barcode)+'</small></td><td>'+r.systemStock+'</td><td><b>'+r.actualStock+'</b></td><td class="'+(r.diff<0?'diffneg':r.diff>0?'diffpos':'zero')+'">'+(r.diff>0?'+':'')+r.diff+'</td><td><button class="delete" data-del="'+i+'" aria-label="Satırı sil">×</button></td></tr>').join('');
+ body.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{records.splice(+b.dataset.del,1);saveLocal();render();toast('Satır silindi')});
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function loadStock(force=false){
+ const cached=localStorage.getItem(STOCK_KEY);
+ if(cached&&!force){try{stock=JSON.parse(cached);setStockStatus('Stok hazır',stock.length+' ürün · cihaz önbelleği');}catch{}}
+ try{
+ const res=await fetch(DATA_URL+(force?'?t='+Date.now():''),{cache:force?'no-store':'default'});if(!res.ok)throw new Error('Stok dosyası alınamadı');
+ const data=await res.json();if(!Array.isArray(data)||!data.length)throw new Error('Stok verisi boş');
+ stock=data;localStorage.setItem(STOCK_KEY,JSON.stringify(data));setStockStatus('Stok güncel',data.length.toLocaleString('tr-TR')+' ürün');return true;
+ }catch(e){if(stock.length){setStockStatus('Çevrimdışı stok',stock.length+' ürün · son kayıt');}else setStockStatus('Stok yüklenemedi','İnternet bağlantısını kontrol et');return false}
+}
+function setStockStatus(a,b){$('stockStatus').textContent=a;$('stockDate').textContent=b}
+function findProduct(code){
+ const q=norm(code);if(!q)return null;
+ return stock.find(p=>norm(p.barcode)===q)||stock.find(p=>norm(p.productCode)===q);
+}
+function showProduct(p){
+ if(!p){current=null;$('productCard').style.display='none';toast('Bu barkod stok listesinde bulunamadı.');return}
+ const existing=records.find(r=>norm(r.barcode)===norm(p.barcode));
+ if(existing){toast('Bu ürün bu sayımda zaten kayıtlı. Listeden satırı kontrol edebilirsin.');return}
+ current=p;$('productCard').style.display='block';$('productInfo').style.display='flex';
+ $('productName').textContent=p.productName||'Ürün adı bulunamadı';
+ $('productMeta').textContent='Ürün kodu: '+(p.productCode||'-')+' · Numara: '+(p.size||'-')+' · '+(p.category||'');
+ $('systemStock').textContent=p.stock??0;$('productBarcode').textContent=p.barcode||'—';
+ $('productImage').src=p.image||'';$('productImage').style.display=p.image?'block':'none';$('actualQty').value='';$('actualQty').focus();
+ $('productCard').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function findNow(){const p=findProduct($('barcodeInput').value);showProduct(p)}
+$('findBtn').onclick=findNow;$('barcodeInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();findNow()}});
+$('qtyMinus').onclick=()=>{$('actualQty').value=Math.max(0,(+$('actualQty').value||0)-1)};
+$('qtyPlus').onclick=()=>{$('actualQty').value=(+$('actualQty').value||0)+1};
+$('saveBtn').onclick=()=>{
+ if(!current)return;const v=$('actualQty').value.trim();if(v===''||!Number.isInteger(+v)||+v<0){toast('Geçerli bir fiili stok adedi gir.');return}
+ const sys=Number(current.stock)||0,actual=+v;
+ records.push({date:$('countDate').value,type:$('countType').value,staff:$('staffName').value.trim(),section:$('section').value,barcode:String(current.barcode||''),productCode:String(current.productCode||''),productName:String(current.productName||''),size:String(current.size||''),systemStock:sys,actualStock:actual,diff:actual-sys,category:String(current.category||''),gender:String(current.gender||''),season:String(current.season||'')});
+ saveLocal();render();current=null;$('productCard').style.display='none';$('barcodeInput').value='';$('barcodeInput').focus();toast('Sayım kaydedildi · Fark: '+(actual-sys>0?'+':'')+(actual-sys));
+};
+async function startCamera(){
+ if(!navigator.mediaDevices?.getUserMedia){toast('Bu tarayıcı kamera erişimini desteklemiyor.');return}
+ if(!window.ZXing?.BrowserMultiFormatReader){toast('Barkod kütüphanesi yüklenemedi. İnternet bağlantısını kontrol et.');return}
+ try{
+ reader=new ZXing.BrowserMultiFormatReader();
+ controls=await reader.decodeFromVideoDevice(undefined,$('video'),(result,err)=>{
+  if(result){const text=result.getText();$('barcodeInput').value=text;stopCamera();findNow();navigator.vibrate?.(80)}
+ });
+ $('video').style.display='block';$('cameraHint').style.display='none';$('cameraBtn').disabled=true;$('stopBtn').disabled=false;
+ }catch(e){toast('Kamera açılamadı. Tarayıcı kamera iznini kontrol et.');stopCamera()}
+}
+function stopCamera(){try{controls?.stop()}catch{}try{reader?.reset()}catch{}controls=null;reader=null;$('video').style.display='none';$('cameraHint').style.display='block';$('cameraBtn').disabled=false;$('stopBtn').disabled=true}
+$('cameraBtn').onclick=startCamera;$('stopBtn').onclick=stopCamera;
+function meta(){return {magaza:'BUYAKA PUMA',tarih:$('countDate').value,sayimTipi:$('countType').value,sayimiYapan:$('staffName').value,reyon:$('section').value}}
+function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1200)}
+function exportExcel(){
+ if(!records.length){toast('Önce en az bir ürün say.');return}
+ if(!window.XLSX){toast('Excel aracı yüklenemedi. İnternet bağlantısını kontrol et.');return}
+ const m=meta(),rows=records.map((r,i)=>({NO:i+1,'ÜRÜN KODU':r.productCode,'NUMARA':r.size,'ÜRÜN ADI':r.productName,'BARKOD':r.barcode,'SİSTEM STOK':r.systemStock,'FİİLİ STOK':r.actualStock,'FARK +/-':r.diff,'REYON':r.section,'SAYIMI YAPAN':r.staff}));
+ const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet([['RASTGELE SAYIM FORMU'],['MAĞAZA',m.magaza],['TARİH',m.tarih],['SAYIM TİPİ',m.sayimTipi],['SAYIMI YAPAN',m.sayimiYapan],['REYON',m.reyon],[],Object.keys(rows[0]),...rows.map(o=>Object.values(o))]);
+ ws['!cols']=[{wch:7},{wch:16},{wch:10},{wch:32},{wch:18},{wch:14},{wch:14},{wch:12},{wch:14},{wch:20}];XLSX.utils.book_append_sheet(wb,ws,'Sayım Formu');
+ const sum=[['ÖZET'],['Toplam satır',records.length],['Eksik ürün',records.filter(x=>x.diff<0).length],['Fazla ürün',records.filter(x=>x.diff>0).length],['Fark olmayan',records.filter(x=>x.diff===0).length],['Toplam sistem stok',records.reduce((s,x)=>s+x.systemStock,0)],['Toplam fiili stok',records.reduce((s,x)=>s+x.actualStock,0)],['Net fark',records.reduce((s,x)=>s+x.diff,0)]];
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(sum),'Özet');
+ XLSX.writeFile(wb,'BUYAKA_PUMA_Sayim_'+m.tarih+'.xlsx');toast('Excel raporu hazır');
+}
+function printReport(){
+ if(!records.length){toast('Yazdırmak için sayım listesi boş.');return}
+ const m=meta(),w=window.open('','_blank');if(!w){toast('Açılır pencere izni gerekli.');return}
+ w.document.write('<html lang="tr"><head><meta charset="utf-8"><title>BUYAKA PUMA Sayım</title><style>body{font:12px Arial;padding:24px;color:#111}h1{font-size:20px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #bbb;padding:7px;text-align:left}th{background:#eee}.meta{line-height:1.8;margin-bottom:20px}@media print{button{display:none}}</style></head><body><h1>RASTGELE SAYIM FORMU</h1><div class="meta">MAĞAZA: '+esc(m.magaza)+'<br>TARİH: '+esc(m.tarih)+'<br>SAYIM TİPİ: '+esc(m.sayimTipi)+'<br>SAYIMI YAPAN: '+esc(m.sayimiYapan)+'<br>REYON: '+esc(m.reyon)+'</div><table><thead><tr><th>NO</th><th>ÜRÜN KODU</th><th>NUMARA</th><th>ÜRÜN ADI</th><th>BARKOD</th><th>SİSTEM STOK</th><th>FİİLİ STOK</th><th>FARK +/-</th></tr></thead><tbody>'+records.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(r.productCode)+'</td><td>'+esc(r.size)+'</td><td>'+esc(r.productName)+'</td><td>'+esc(r.barcode)+'</td><td>'+r.systemStock+'</td><td>'+r.actualStock+'</td><td>'+r.diff+'</td></tr>').join('')+'</tbody></table><p>Müdür / Müdür Yardımcısı imza: ____________________</p><p>Sayım yapan kişi imza: ____________________</p><script>window.onload=()=>window.print()<\/script></body></html>');w.document.close()
+}
+function backup(){download('BUYAKA_PUMA_Sayim_Yedek_'+$('countDate').value+'.json',new Blob([JSON.stringify({meta:meta(),records},null,2)],{type:'application/json'}))}
+$('excelBtn').onclick=exportExcel;$('printBtn').onclick=printReport;$('backupBtn').onclick=backup;
+$('clearBtn').onclick=()=>{if(!records.length){toast('Temizlenecek kayıt yok.');return}if(confirm('Bu telefondaki mevcut sayım listesini tamamen silmek istiyor musun?')){records=[];saveLocal();render();toast('Sayım listesi temizlendi')}};
+loadLocal();render();loadStock();
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCamera()});
+</script>
+</body></html>
