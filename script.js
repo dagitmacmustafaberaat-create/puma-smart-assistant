@@ -1264,29 +1264,27 @@ function updateVmProgress() {
     if(reader)return reader;
     if(!libraryPromise){
       libraryPromise=(async()=>{
-        // ZXing'in resmi UMD giriş noktası paket köküdür.
-        // Alt /umd dosya yolu bazı CDN dağıtımlarında bulunmadığından
-        // iki CDN'de de paket girişini kullan.
         const sources=[
-          "https://unpkg.com/@zxing/browser@0.1.5",
-          "https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5"
+          "https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js",
+          "https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"
         ];
         let last;
         for(const src of sources){
           try{
             await new Promise((resolve,reject)=>{
+              if(window.ZXing?.BrowserMultiFormatReader){resolve();return;}
               const script=document.createElement("script");let done=false;
               const finish=err=>{
                 if(done)return;done=true;clearTimeout(timer);
                 if(err){script.remove();reject(err);}
-                else if(window.ZXingBrowser?.BrowserMultiFormatReader)resolve();
+                else if(window.ZXing?.BrowserMultiFormatReader)resolve();
                 else{script.remove();reject(new Error("ZXing modülü yüklenemedi."));}
               };
-              const timer=setTimeout(()=>finish(new Error("Barkod modülü zaman aşımı.")),10000);
+              const timer=setTimeout(()=>finish(new Error("Barkod modülü zaman aşımı.")),12000);
               script.async=true;script.src=src;script.onload=()=>finish();script.onerror=()=>finish(new Error("CDN bağlantısı başarısız."));
               document.head.appendChild(script);
             });
-            return window.ZXingBrowser;
+            return window.ZXing;
           }catch(e){last=e;}
         }
         throw last||new Error("Barkod okuyucu yüklenemedi.");
@@ -1294,16 +1292,14 @@ function updateVmProgress() {
     }
     const ZX=await libraryPromise;
     const hints=new Map();
-    if(ZX.DecodeHintType&&ZX.BarcodeFormat){
-      hints.set(ZX.DecodeHintType.POSSIBLE_FORMATS,[
-        ZX.BarcodeFormat.EAN_13,ZX.BarcodeFormat.EAN_8,
-        ZX.BarcodeFormat.UPC_A,ZX.BarcodeFormat.UPC_E,
-        ZX.BarcodeFormat.CODE_128,ZX.BarcodeFormat.CODE_39,
-        ZX.BarcodeFormat.ITF,ZX.BarcodeFormat.CODABAR
-      ]);
-      hints.set(ZX.DecodeHintType.TRY_HARDER,true);
-    }
-    reader=new ZX.BrowserMultiFormatReader(hints);
+    hints.set(ZX.DecodeHintType.POSSIBLE_FORMATS,[
+      ZX.BarcodeFormat.EAN_13,ZX.BarcodeFormat.EAN_8,
+      ZX.BarcodeFormat.UPC_A,ZX.BarcodeFormat.UPC_E,
+      ZX.BarcodeFormat.CODE_128,ZX.BarcodeFormat.CODE_39,
+      ZX.BarcodeFormat.ITF,ZX.BarcodeFormat.CODABAR
+    ]);
+    hints.set(ZX.DecodeHintType.TRY_HARDER,true);
+    reader=new ZX.BrowserMultiFormatReader(hints,250);
     return reader;
   }
   async function start(){
@@ -1383,35 +1379,34 @@ function updateVmProgress() {
       await video.play();
       if(video.videoWidth===0)throw new Error("Kamera görüntüsü başlatılamadı.");
       if(!starting)return;
-      // Kamera akışı başladıktan sonra barkod motorunu yükle; ikinci kamera isteği yok.
-      const ZX=await loadZXing();
+      // STOK360'da Android ve iPhone'da çalışan tarama akışını aynen kullan:
+      // ZXing BrowserMultiFormatReader + decodeFromConstraints.
+      await loadZXing();
       if(!starting)return;
       scanning=true;starting=false;
-      status("Kamera açık · Barkodu kadrajın ortasına tutun.");
-      // ZXing'in kendi video tarama döngüsünü kullan.
-      // Manuel canvas kırpma yerine kütüphane her kareyi doğrudan video
-      // elementinden işler; iOS Safari'de daha tutarlı davranır.
-      scanning=true;starting=false;
       status("Kamera açık · Barkodu kameraya yaklaştırın.");
-      scannerControls=await reader.decodeFromVideoElement(video,(result,error,controls)=>{
-        if(!scanning||opening)return;
-        if(result){
-          const code=normalize(result.getText?.());
-          if(!code)return;
-          if(inventoryMatch(code).length){
-            controls?.stop?.();
-            openProduct(code);
-          }else{
-            status("Okunan kod: "+code+" · Stokta eşleşme yok. Tarama sürüyor.");
-          }
-        }else if(error){
-          const name=error?.name||"";
-          if(!/NotFound|Checksum|Format/i.test(name)){
-            status("Okuyucu: "+(error?.message||name||"Kare okunamadı")+" · Tekrar deneniyor.");
-          }
+      const cameraConstraints={audio:false,video:{
+        facingMode:{ideal:"environment"},
+        width:{ideal:1280},height:{ideal:720},
+        aspectRatio:{ideal:16/9}
+      }};
+      scannerControls=await reader.decodeFromConstraints(cameraConstraints,video,(result,err)=>{
+        if(!scanning||opening||!result)return;
+        const code=normalize(result.getText?.());
+        if(!code)return;
+        if(inventoryMatch(code).length){
+          scannerControls?.stop?.();
+          openProduct(code);
+        }else{
+          status("Okunan kod: "+code+" · Stokta eşleşme yok. Tarama sürüyor.");
         }
       });
-      if(!scanning)scannerControls?.stop?.();
+      const activeTrack=video.srcObject?.getVideoTracks?.()[0];
+      if(activeTrack?.applyConstraints){
+        try{await activeTrack.applyConstraints({advanced:[{focusMode:"continuous"}]});}catch(e){}
+      }
+      try{await video.play();}catch(e){}
+
 
     }catch(error){
       stop();
