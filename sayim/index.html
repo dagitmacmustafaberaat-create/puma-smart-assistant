@@ -32,7 +32,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:16px;pa
 #clearBtn{color:#ff6573;border-color:#78303a;background:transparent}#clearBtn:hover{background:#301318}
 .btnrow,.scan-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .scanbox{border:1px dashed #555;border-radius:14px;padding:12px;background:#101010;text-align:center}
-.viewfinder{position:relative;max-width:280px;height:118px;margin:0 auto 10px;overflow:hidden;border-radius:10px;display:grid;place-items:center;color:var(--muted)}
+.viewfinder{position:relative;max-width:360px;height:190px;margin:0 auto 10px;overflow:hidden;border-radius:10px;display:grid;place-items:center;color:var(--muted)}
 .viewfinder:before{content:"";position:absolute;inset:3px;pointer-events:none;border:2px solid #666;clip-path:polygon(0 0,20% 0,20% 4%,4% 4%,4% 20%,0 20%,0 0,100% 0,100% 20%,96% 20%,96% 4%,80% 4%,80% 0,100% 0,100% 100%,80% 100%,80% 96%,96% 96%,96% 80%,100% 80%,100% 100%,0 100%,0 80%,4% 80%,4% 96%,20% 96%,20% 100%,0 100%);z-index:2}
 .viewfinder.active:before{border-color:var(--green)}
 .scanbox video{width:100%;height:100%;object-fit:contain;display:none;background:#000}.hint{font-size:12px;color:var(--muted);margin-bottom:10px}
@@ -48,7 +48,7 @@ dialog{background:var(--panel);color:var(--white);border:1px solid var(--line);b
 .date-field{position:relative}.date-field span{position:absolute;left:11px;top:50%;transform:translateY(-50%);pointer-events:none}.date-field input{color:transparent;position:relative}.date-field input::-webkit-datetime-edit{opacity:0}.date-field input::-webkit-calendar-picker-indicator{opacity:1;cursor:pointer}
 @media(min-width:980px){.layout{grid-template-columns:1fr 1.12fr}.results{position:sticky;top:18px}}
 @media(max-width:979px){header{align-items:flex-start;flex-direction:column}.statuses{gap:6px}}
-@media(max-width:520px){.wrap{padding-left:12px;padding-right:12px}.card{padding:12px}.grid{gap:8px}.badge{padding:5px 8px}.stat{padding:8px}.stat strong{font-size:19px}.viewfinder{height:108px;max-width:260px}}
+@media(max-width:520px){.wrap{padding-left:12px;padding-right:12px}.card{padding:12px}.grid{gap:8px}.badge{padding:5px 8px}.stat{padding:8px}.stat strong{font-size:19px}.viewfinder{height:170px;max-width:100%}}
 
 </style>
 <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
@@ -70,7 +70,7 @@ dialog{background:var(--panel);color:var(--white);border:1px solid var(--line);b
 <section class="card">
 <h2><span class="step-num">02</span>Ürün okutma</h2>
 <div class="scanbox">
-<div class="viewfinder" id="viewfinder"><video id="video" playsinline muted></video><span id="scanIcon"><svg class="icon" aria-hidden="true"><use href="#i-barcode"/></svg></span></div>
+<div class="viewfinder" id="viewfinder"><video id="video" autoplay playsinline muted></video><span id="scanIcon"><svg class="icon" aria-hidden="true"><use href="#i-barcode"/></svg></span></div>
 <div class="hint" id="cameraHint">Barkodu okutunca otomatik +1 sayılır ve listeye eklenir. Aynı ürünü tekrar okutabilirsin.</div>
 <div class="scan-actions"><button class="btn" id="cameraBtn"><svg class="icon" aria-hidden="true"><use href="#i-camera"/></svg> Kamerayı aç</button><button class="btn secondary" id="stopBtn" disabled><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg> Kamerayı kapat</button></div>
 </div>
@@ -168,7 +168,7 @@ function showProduct(p){
  if(!p){current=null;$('productControls').style.display='none';$('productEmpty').style.display='block';toast('Bu barkod stok listesinde bulunamadı.');return}
  const existing=records.find(r=>norm(r.barcode)===norm(p.barcode));
  if(existing){toast('Bu ürün bu sayımda zaten kayıtlı. Listeden satırı kontrol edebilirsin.');return}
- current=p;$('productControls').style.display='block';$('productEmpty').style.display='none';$('productInfo').style.display='flex';
+ current=p;$('productControls').style.display='block';$('productEmpty').style.display='none';$('productInfo').style.display='flex';$('actualQty').parentElement.parentElement.style.display='';$('saveBtn').style.display='';
  $('productName').textContent=p.productName||'Ürün adı bulunamadı';
  $('productMeta').textContent='Ürün kodu: '+(p.productCode||'-')+' · Numara: '+(p.size||'-')+' · '+(p.category||'');
  $('systemStock').textContent=p.stock??0;$('productBarcode').textContent=p.barcode||'—';
@@ -207,24 +207,24 @@ async function startCamera(){
  try{
  const hints=new Map();
  hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[
-  ZXing.BarcodeFormat.EAN_13,ZXing.BarcodeFormat.EAN_8,
-  ZXing.BarcodeFormat.UPC_A,ZXing.BarcodeFormat.UPC_E,
-  ZXing.BarcodeFormat.CODE_128,ZXing.BarcodeFormat.CODE_39,
-  ZXing.BarcodeFormat.ITF,ZXing.BarcodeFormat.CODABAR
+  ZXing.BarcodeFormat.EAN_13,ZXing.BarcodeFormat.UPC_A,ZXing.BarcodeFormat.EAN_8,ZXing.BarcodeFormat.UPC_E,
+  ZXing.BarcodeFormat.CODE_128,ZXing.BarcodeFormat.ITF,ZXing.BarcodeFormat.CODE_39
  ]);
- hints.set(ZXing.DecodeHintType.TRY_HARDER,false);
- reader=new ZXing.BrowserMultiFormatReader(hints,120);
- const cameraConstraints={audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}};
- controls=await reader.decodeFromConstraints(cameraConstraints,$('video'),(result,err)=>{
+ hints.set(ZXing.DecodeHintType.TRY_HARDER,true);
+ reader=new ZXing.BrowserMultiFormatReader(hints,250);
+ const cameraConstraints={audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080},aspectRatio:{ideal:1.777},focusMode:{ideal:'continuous'}}};
+ const onDecode=(result,err)=>{
   if(result){
-   const text=result.getText(),now=Date.now();
+   const text=String(result.getText()||'').replace(/[\s-]/g,''),now=Date.now();
    if(text===lastScanValue&&now-lastScanAt<1800){lastScanAt=now;return;}
    lastScanValue=text;lastScanAt=now;$('barcodeInput').value=text;playScanBeep();
    const product=findProduct(text);
-   if(product){autoCountProduct(product);$('productControls').style.display='block';$('productEmpty').style.display='none';$('productInfo').style.display='flex';$('productName').textContent=product.productName||'Ürün adı bulunamadı';$('productMeta').textContent='Ürün kodu: '+(product.productCode||'-')+' · Numara: '+(product.size||'-');$('systemStock').textContent=product.stock??0;$('productBarcode').textContent=product.barcode||'—';$('productImage').src=product.image||'';$('productImage').style.display=product.image?'block':'none';navigator.vibrate?.(80)}
+   if(product){autoCountProduct(product);$('productControls').style.display='block';$('productEmpty').style.display='none';$('productInfo').style.display='flex';$('productName').textContent=product.productName||'Ürün adı bulunamadı';$('productMeta').textContent='Ürün kodu: '+(product.productCode||'-')+' · Numara: '+(product.size||'-');$('systemStock').textContent=product.stock??0;$('productBarcode').textContent=product.barcode||'—';$('productImage').src=product.image||'';$('productImage').style.display=product.image?'block':'none';$('actualQty').parentElement.parentElement.style.display='none';$('saveBtn').style.display='none';navigator.vibrate?.(80)}
    else toast('Barkod stok listesinde bulunamadı: '+text);
   }
- });
+ };
+ try{controls=await reader.decodeFromConstraints(cameraConstraints,$('video'),onDecode)}catch(firstError){controls=await reader.decodeFromVideoDevice(undefined,$('video'),onDecode)}
+ try{await $('video').play()}catch(e){}
  $('viewfinder').classList.add('active');$('scanIcon').style.display='none';$('video').style.display='block';$('cameraHint').style.display='none';$('cameraBtn').disabled=true;$('stopBtn').disabled=false;
  }catch(e){toast('Kamera açılamadı. Tarayıcı kamera iznini kontrol et.');stopCamera()}
 }
