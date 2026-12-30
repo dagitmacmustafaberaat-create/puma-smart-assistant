@@ -21426,23 +21426,19 @@ heroPlayers.forEach((player,index)=>player.addEventListener("pause",()=>{if(inde
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)resumeHeroPlayback()});
 window.addEventListener("pageshow",resumeHeroPlayback);
 
-let zxingReader=null,cameraStarting=false,zxingLoadPromise=null,cameraGeneration=0;
+let zxingReader=null,scannerControls=null,cameraStarting=false,zxingLoadPromise=null,cameraGeneration=0,lastScanValue="",lastScanAt=0;
 function setCameraMessage(message){const node=$("cameraStatus");if(node)node.textContent=message}
-function isAppleMobile(){
- const ua=navigator.userAgent||"";
- return /iPhone|iPad|iPod/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-}
 function loadZXing(){
  if(window.ZXing?.BrowserMultiFormatReader)return Promise.resolve(window.ZXing);
  if(zxingLoadPromise)return zxingLoadPromise;
  zxingLoadPromise=new Promise((resolve,reject)=>{
   let index=0;
   const urls=[
-   "https://unpkg.com/@zxing/library@0.15.2/umd/index.min.js",
-   "https://cdn.jsdelivr.net/npm/@zxing/library@0.15.2/umd/index.min.js"
+   "https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js",
+   "https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"
   ];
   const loadNext=()=>{
-   if(index>=urls.length){reject(new Error("Uyumlu barkod okuyucu yüklenemedi. Lütfen internet bağlantısını kontrol edin."));return}
+   if(index>=urls.length){reject(new Error("Barkod okuyucu yüklenemedi. İnternet bağlantısını kontrol edin."));return}
    const script=document.createElement("script");script.src=urls[index++];script.async=true;
    script.onload=()=>window.ZXing?.BrowserMultiFormatReader?resolve(window.ZXing):loadNext();
    script.onerror=loadNext;document.head.appendChild(script);
@@ -21451,7 +21447,6 @@ function loadZXing(){
  });
  return zxingLoadPromise;
 }
-
 function handleScannedCode(raw){
  const code=String(raw||"").trim();if(!code)return false;
  const match=catalog.find(p=>(p.barcodes||[]).includes(code)||String(p.code)===code);
@@ -21461,47 +21456,56 @@ function handleScannedCode(raw){
  return true;
 }
 async function startCamera(){
- if(cameraStarting||stream)return;
+ if(cameraStarting||scannerControls)return;
  cameraStarting=true;const generation=++cameraGeneration;
  const video=$("video");$("camera").classList.add("open");
  setCameraMessage("Kamera izni bekleniyor…");
+ video.muted=true;video.playsInline=true;video.autoplay=true;
+ video.setAttribute("playsinline","");video.setAttribute("webkit-playsinline","");
+ video.setAttribute("autoplay","");video.setAttribute("muted","");
  try{
   if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia)throw new Error("Kamera için HTTPS ve kamera izni gereklidir.");
-  video.muted=true;video.playsInline=true;video.setAttribute("playsinline","");video.setAttribute("webkit-playsinline","");video.setAttribute("autoplay","");
-  const media=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}}});
-  if(generation!==cameraGeneration){media.getTracks().forEach(t=>t.stop());return}
-  stream=media;video.srcObject=media;await video.play();
-  setCameraMessage("Kamera açık · Okuyucu hazırlanıyor…");
   const ZX=await loadZXing();if(generation!==cameraGeneration)return;
-  if(!ZX?.BrowserMultiFormatReader)throw new Error("iPhone ile uyumlu barkod okuyucu başlatılamadı.");
-  zxingReader=new ZX.BrowserMultiFormatReader();
-  setCameraMessage("Kamera hazır · Barkodu çerçevenin ortasında tutun.");
-  // ZXing'in video-element sürekli tarayıcısını kullan: iOS Safari'de
-  // canvas üzerinden tek kare çözümleme yerine yerleşik video döngüsü daha kararlıdır.
-  const scanPromise=zxingReader.decodeFromVideoElementContinuously(video,(result,error)=>{
-   if(generation!==cameraGeneration)return;
-   if(result){
-    const value=typeof result.getText==="function"?result.getText():result.text;
-    if(value)handleScannedCode(value);
-   }else if(error&&!(ZX.NotFoundException&&error instanceof ZX.NotFoundException)){
-    console.warn("Barkod tarama uyarısı:",error);
-   }
+  const hints=new Map();
+  hints.set(ZX.DecodeHintType.POSSIBLE_FORMATS,[
+   ZX.BarcodeFormat.EAN_13,ZX.BarcodeFormat.EAN_8,
+   ZX.BarcodeFormat.UPC_A,ZX.BarcodeFormat.UPC_E,
+   ZX.BarcodeFormat.CODE_128,ZX.BarcodeFormat.CODE_39,
+   ZX.BarcodeFormat.ITF,ZX.BarcodeFormat.CODABAR
+  ]);
+  hints.set(ZX.DecodeHintType.TRY_HARDER,true);
+  zxingReader=new ZX.BrowserMultiFormatReader(hints,250);
+  const constraints={audio:false,video:{
+   facingMode:{ideal:"environment"},
+   width:{ideal:1280},height:{ideal:720},
+   aspectRatio:{ideal:16/9}
+  }};
+  setCameraMessage("Kamera hazır · Barkodu kameraya doğru tutun.");
+  scannerControls=await zxingReader.decodeFromConstraints(constraints,video,(result,error)=>{
+   if(generation!==cameraGeneration||!result)return;
+   const value=String(result.getText?.()||"").trim(),now=Date.now();
+   if(!value||(value===lastScanValue&&now-lastScanAt<1200))return;
+   lastScanValue=value;lastScanAt=now;
+   handleScannedCode(value);
   });
-  Promise.resolve(scanPromise).catch(error=>{
-   if(generation===cameraGeneration)console.warn("Barkod tarama döngüsü durdu:",error);
-  });
+  if(generation!==cameraGeneration){scannerControls?.stop?.();return}
+  const track=video.srcObject?.getVideoTracks?.()[0];
+  if(track?.applyConstraints){try{await track.applyConstraints({advanced:[{focusMode:"continuous"}]})}catch(e){}}
+  try{await video.play()}catch(e){}
  }catch(error){
   if(generation!==cameraGeneration)return;
   stopCamera();
   const msg=error?.name==="NotAllowedError"?"Kamera izni verilmedi. Safari ayarlarından kamera iznini açın.":(error?.message||"Kamera açılamadı.");
-  alert(msg);
+  setCameraMessage(msg);alert(msg);
  }finally{if(generation===cameraGeneration)cameraStarting=false}
 }
 function stopCamera(){
- ++cameraGeneration;if(scanLoop){clearInterval(scanLoop);scanLoop=null}
- try{zxingReader?.reset()}catch(e){}zxingReader=null;
- if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
- const video=$("video");if(video){try{video.pause()}catch(e){}video.srcObject=null}
+ ++cameraGeneration;
+ try{scannerControls?.stop?.()}catch(e){}
+ try{zxingReader?.reset?.()}catch(e){}
+ scannerControls=null;zxingReader=null;
+ const video=$("video");
+ if(video){try{video.pause()}catch(e){}try{video.srcObject?.getTracks?.().forEach(t=>t.stop())}catch(e){}video.srcObject=null}
  $("camera").classList.remove("open");cameraStarting=false;
 }
 $("scanBtn").onclick=startCamera;$("closeCamera").onclick=stopCamera;$("modalClose").onclick=closeDetail;$("modalBackdrop").onclick=closeDetail;document.addEventListener("keydown",e=>{if(e.key==="Escape"){stopCamera();closeDetail()}});
