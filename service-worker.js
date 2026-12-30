@@ -1,4 +1,4 @@
-const CACHE_NAME = "buyaka-puma-app-v183-stok360-scanner-v7";
+const CACHE_NAME = "buyaka-puma-app-v184-product-camera-fix-v8";
 const APP_SHELL = [
   "./",
   "./index.html",
