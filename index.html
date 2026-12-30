@@ -276,7 +276,7 @@ body.app-module-open #appSideNav.is-hidden{display:flex!important}
     <button id="appMenuToggle" type="button" aria-label="Menüyü aç" aria-expanded="false" onclick="toggleAppMenu()">☰</button>
     <div id="appMenuBackdrop" onclick="closeAppMenu()" aria-hidden="true"></div>
     <aside id="appSideNav" aria-label="Uygulama menüsü">
-      <button type="button" onclick="appNavigateTo(showProductSearch,this)"><span class="app-side-icon">⌕</span><span>Ürün Sorgulama</span></button>
+      <button type="button" onclick="appNavigateTo(function(){if(typeof window.showProductSearch==='function'){window.showProductSearch();}else{console.error('Ürün sorgulama modülü yüklenemedi');alert('Ürün sorgulama şu anda yüklenemedi. Sayfayı yenileyip tekrar deneyin.');}},this)"><span class="app-side-icon">⌕</span><span>Ürün Sorgulama</span></button>
       <button type="button" onclick="appNavigateTo(function(){window.showDataDashboard('kpi');},this)"><span class="app-side-icon">▦</span><span>KPI Dashboard</span></button>
       <button type="button" onclick="appNavigateTo(function(){window.showDataDashboard('coach');},this)"><span class="app-side-icon">✦</span><span>Akıllı Mağaza Koçu</span></button>
       <button type="button" onclick="appNavigateTo(function(){window.showDataDashboard('weekly');},this)"><span class="app-side-icon">▥</span><span>Haftalık Karşılaştırma</span></button>
