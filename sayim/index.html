@@ -160,16 +160,9 @@ async function loadStock(force=false){
  }
 }
 function setStockStatus(a,b){$('stockStatus').textContent=b.split(' · ')[0]+' · '+a;$('warningBtn').hidden=!b.includes('Excel:');$('warningDetail').textContent=b}
-function barcodeKey(value){
- const q=String(value??'').replace(/[^0-9]/g,'');
- return q.length===13&&q.startsWith('0')?q.slice(1):q;
-}
 function findProduct(code){
  const q=norm(code);if(!q)return null;
- const exact=stock.find(p=>norm(p.barcode)===q)||stock.find(p=>norm(p.productCode)===q);
- if(exact)return exact;
- const digits=barcodeKey(code);if(!digits)return null;
- return stock.find(p=>barcodeKey(p.barcode)===digits)||stock.find(p=>barcodeKey(p.productCode)===digits);
+ return stock.find(p=>norm(p.barcode)===q)||stock.find(p=>norm(p.productCode)===q);
 }
 function showProduct(p){
  if(!p){current=null;$('productControls').style.display='none';$('productEmpty').style.display='block';toast('Bu barkod stok listesinde bulunamadı.');return}
@@ -209,75 +202,33 @@ $('saveBtn').onclick=()=>{
 async function startCamera(){
  prepareScanSound();
  if(audioContext?.state==='suspended'){try{await audioContext.resume()}catch(e){}}
- if(!navigator.mediaDevices?.getUserMedia){toast('iPhone: Safari kamera izni veya HTTPS bağlantısını kontrol et.');return}
- if(!window.ZXing?.BrowserMultiFormatReader){toast('Barkod okuyucu yüklenemedi. Sayfayı yenileyip tekrar dene.');return}
- stopCamera();
- const video=$('video');
- video.setAttribute('playsinline','');
- video.setAttribute('autoplay','');
- video.setAttribute('muted','');
- video.playsInline=true;video.muted=true;video.autoplay=true;
- $('viewfinder').classList.add('active');
- $('scanIcon').style.display='none';
- video.style.display='block';
- $('cameraHint').style.display='none';
- $('cameraBtn').disabled=true;
- $('stopBtn').disabled=false;
+ if(!navigator.mediaDevices?.getUserMedia){toast('Bu tarayıcı kamera erişimini desteklemiyor.');return}
+ if(!window.ZXing?.BrowserMultiFormatReader){toast('Barkod kütüphanesi yüklenemedi. İnternet bağlantısını kontrol et.');return}
  try{
-  const hints=new Map();
-  hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[
-   ZXing.BarcodeFormat.EAN_13,ZXing.BarcodeFormat.EAN_8,
-   ZXing.BarcodeFormat.UPC_A,ZXing.BarcodeFormat.UPC_E,
-   ZXing.BarcodeFormat.CODE_128,ZXing.BarcodeFormat.CODE_39,
-   ZXing.BarcodeFormat.ITF,ZXing.BarcodeFormat.CODABAR
-  ]);
-  hints.set(ZXing.DecodeHintType.TRY_HARDER,true);
-  reader=new ZXing.BrowserMultiFormatReader(hints,250);
-  const cameraConstraints={audio:false,video:{
-   facingMode:{ideal:'environment'},
-   width:{ideal:1280},height:{ideal:720},
-   aspectRatio:{ideal:16/9}
-  }};
-  controls=await reader.decodeFromConstraints(cameraConstraints,video,(result,err)=>{
-   if(result){
-    const text=String(result.getText()||'').trim(),now=Date.now();
-    if(!text)return;
-    if(text===lastScanValue&&now-lastScanAt<1200)return;
-    lastScanValue=text;lastScanAt=now;
-    $('barcodeInput').value=text;playScanBeep();
-    const product=findProduct(text);
-    if(product){
-     autoCountProduct(product);
-     $('productControls').style.display='block';$('productEmpty').style.display='none';$('productInfo').style.display='flex';
-     $('productName').textContent=product.productName||'Ürün adı bulunamadı';
-     $('productMeta').textContent='Ürün kodu: '+(product.productCode||'-')+' · Numara: '+(product.size||'-');
-     $('systemStock').textContent=product.stock??0;$('productBarcode').textContent=product.barcode||'—';
-     $('productImage').src=product.image||'';$('productImage').style.display=product.image?'block':'none';
-     navigator.vibrate?.(80);
-    }else toast('Barkod okundu ancak stokta eşleşmedi: '+text);
-   }
-  });
-  const stream=video.srcObject;
-  const track=stream?.getVideoTracks?.()[0];
-  if(track?.applyConstraints){
-   try{await track.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(e){}
+ const hints=new Map();
+ hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[
+  ZXing.BarcodeFormat.EAN_13,ZXing.BarcodeFormat.EAN_8,
+  ZXing.BarcodeFormat.UPC_A,ZXing.BarcodeFormat.UPC_E,
+  ZXing.BarcodeFormat.CODE_128,ZXing.BarcodeFormat.CODE_39,
+  ZXing.BarcodeFormat.ITF,ZXing.BarcodeFormat.CODABAR
+ ]);
+ hints.set(ZXing.DecodeHintType.TRY_HARDER,false);
+ reader=new ZXing.BrowserMultiFormatReader(hints,120);
+ const cameraConstraints={audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}};
+ controls=await reader.decodeFromConstraints(cameraConstraints,$('video'),(result,err)=>{
+  if(result){
+   const text=result.getText(),now=Date.now();
+   if(text===lastScanValue&&now-lastScanAt<1800){lastScanAt=now;return;}
+   lastScanValue=text;lastScanAt=now;$('barcodeInput').value=text;playScanBeep();
+   const product=findProduct(text);
+   if(product){autoCountProduct(product);$('productControls').style.display='block';$('productEmpty').style.display='none';$('productInfo').style.display='flex';$('productName').textContent=product.productName||'Ürün adı bulunamadı';$('productMeta').textContent='Ürün kodu: '+(product.productCode||'-')+' · Numara: '+(product.size||'-');$('systemStock').textContent=product.stock??0;$('productBarcode').textContent=product.barcode||'—';$('productImage').src=product.image||'';$('productImage').style.display=product.image?'block':'none';navigator.vibrate?.(80)}
+   else toast('Barkod stok listesinde bulunamadı: '+text);
   }
-  try{await video.play()}catch(e){}
- }catch(e){
-  console.error('STOK360 camera error',e);
-  toast('Kamera başlatılamadı. Safari kamera iznini kontrol et.');
-  stopCamera();
- }
+ });
+ $('viewfinder').classList.add('active');$('scanIcon').style.display='none';$('video').style.display='block';$('cameraHint').style.display='none';$('cameraBtn').disabled=true;$('stopBtn').disabled=false;
+ }catch(e){toast('Kamera açılamadı. Tarayıcı kamera iznini kontrol et.');stopCamera()}
 }
-function stopCamera(){
- try{controls?.stop()}catch(e){}
- try{reader?.reset()}catch(e){}
- try{$('video').pause();$('video').srcObject?.getTracks?.().forEach(t=>t.stop());$('video').srcObject=null}catch(e){}
- controls=null;reader=null;
- $('viewfinder').classList.remove('active');$('scanIcon').style.display='block';
- $('video').style.display='none';$('cameraHint').style.display='block';
- $('cameraBtn').disabled=false;$('stopBtn').disabled=true;
-}
+function stopCamera(){try{controls?.stop()}catch{}try{reader?.reset()}catch{}controls=null;reader=null;$('viewfinder').classList.remove('active');$('scanIcon').style.display='block';$('video').style.display='none';$('cameraHint').style.display='block';$('cameraBtn').disabled=false;$('stopBtn').disabled=true}
 $('cameraBtn').onclick=startCamera;$('stopBtn').onclick=stopCamera;
 function meta(){return {magaza:'BUYAKA PUMA',tarih:$('countDate').value,sayimTipi:$('countType').value,sayimiYapan:$('staffName').value,reyon:$('section').value}}
 function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1200)}
