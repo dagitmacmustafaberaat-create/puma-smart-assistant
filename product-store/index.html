@@ -112,14 +112,14 @@
 }
 </style></head><body><main class="store" id="listing">
 <section class="hero"><video class="hero-video active" id="heroVideoA" autoplay muted playsinline preload="auto" aria-label="PUMA tanıtım videosu 1"></video><video class="hero-video" id="heroVideoB" muted playsinline preload="auto" aria-label="PUMA tanıtım videosu 2"></video></section>
-<section class="stock-toolbar"><label class="stock-search"><span>⌕</span><input id="q" type="search" placeholder="Model adı, ürün kodu veya renk ara..." autocomplete="off"></label><button class="scan" id="scanBtn" type="button">📷 Kamera ile ürün sorgula</button><label class="sort-wrap"><span>Sırala</span><select id="sort"><option value="stock">Stok: Çok → Az</option><option value="name">Model: A → Z</option><option value="code">Ürün Kodu</option></select></label></section>
+<section class="stock-toolbar"><label class="stock-search"><span>⌕</span><input id="q" type="search" placeholder="Model adı, ürün kodu veya renk ara..." autocomplete="off"></label><label class="sort-wrap"><span>Sırala</span><select id="sort"><option value="stock">Stok: Çok → Az</option><option value="name">Model: A → Z</option><option value="code">Ürün Kodu</option></select></label></section>
 <nav class="nav stock-nav" id="genderNav" aria-label="Cinsiyet ve kategori filtreleri"><div class="filter-group" id="genderTabs"><button class="filter-chip active" data-gender="">Tümü</button><button class="filter-chip" data-gender="Erkek">Erkek</button><button class="filter-chip" data-gender="Kadın">Kadın</button><button class="filter-chip" data-gender="Unisex">Unisex</button></div><span class="filter-divider"></span><div class="filter-group" id="categoryTabs"><button class="filter-chip active" data-category="">Tüm kategoriler</button><button class="filter-chip" data-category="AYAKKABI">Ayakkabı</button><button class="filter-chip" data-category="TEKSTİL">Giyim</button><button class="filter-chip" data-category="AKSESUAR">Aksesuar</button></div></nav>
 <section class="size-filter-section"><div class="size-filter-label">BEDEN HIZLI FİLTRE</div><div class="size-filter-list" id="sizeQuickFilters"></div></section>
 <div class="stock-results-head"><span id="count">Stok yükleniyor…</span><span id="activeFilterSummary">Tüm ürünler</span></div>
 <section class="stock-grid" id="productGrid" aria-live="polite"><div class="stock-loading">Stok verileri yükleniyor…</div></section></main>
 <section class="stock-modal" id="stockModal" aria-hidden="true"><div class="stock-modal-backdrop" id="modalBackdrop"></div><div class="stock-sheet" role="dialog" aria-modal="true" aria-labelledby="modalName"><div class="sheet-handle"></div><button class="sheet-close" id="modalClose" type="button" aria-label="Detayı kapat">×</button><div class="sheet-content">
 <div class="sheet-main"><div class="sheet-image-wrap"><img id="detailImage" alt=""></div><div class="sheet-info"><div class="sheet-eyebrow" id="detailCategory"></div><h2 id="modalName" lang="en"></h2><div class="sheet-code-line"><span id="detailSku"></span><button id="copyCode" type="button" class="copy-button">Kodu Kopyala</button></div><div class="sheet-total" id="detailTotal"></div><div class="detail-shelf-badge" id="detailShelfBadge" aria-live="polite"></div><div class="sheet-location" id="detailLocation"></div></div></div>
-<section class="variant-section"><h3>RENK SEÇENEKLERİ</h3><div class="variant-list" id="detailVariants"></div></section><section class="size-stock-section"><div class="section-title-row"><h3>BEDEN VE STOK TABLOSU</h3><strong id="detailSizeTotal"></strong></div><div class="size-stock-grid" id="detailSizes"></div></section><button class="copy-summary-button" id="copySummary" type="button">Stok Özetini Kopyala</button></div></div></section><div class="camera" id="camera"><div class="camera-box"><video id="video" playsinline autoplay></video><div id="cameraStatus" role="status" aria-live="polite" style="color:#aaa;font-size:12px;margin-top:8px">Barkodu kamera çerçevesine yerleştirin.</div><button id="closeCamera" type="button">KAMERAYI KAPAT</button></div></div>
+<section class="variant-section"><h3>RENK SEÇENEKLERİ</h3><div class="variant-list" id="detailVariants"></div></section><section class="size-stock-section"><div class="section-title-row"><h3>BEDEN VE STOK TABLOSU</h3><strong id="detailSizeTotal"></strong></div><div class="size-stock-grid" id="detailSizes"></div></section><button class="copy-summary-button" id="copySummary" type="button">Stok Özetini Kopyala</button></div></div></section>
 <script type="application/json" id="stockDataFallback">
 [
   {
@@ -21426,89 +21426,7 @@ heroPlayers.forEach((player,index)=>player.addEventListener("pause",()=>{if(inde
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)resumeHeroPlayback()});
 window.addEventListener("pageshow",resumeHeroPlayback);
 
-let zxingReader=null,scannerControls=null,cameraStarting=false,zxingLoadPromise=null,cameraGeneration=0,lastScanValue="",lastScanAt=0;
-function setCameraMessage(message){const node=$("cameraStatus");if(node)node.textContent=message}
-function loadZXing(){
- if(window.ZXing?.BrowserMultiFormatReader)return Promise.resolve(window.ZXing);
- if(zxingLoadPromise)return zxingLoadPromise;
- zxingLoadPromise=new Promise((resolve,reject)=>{
-  let index=0;
-  const urls=[
-   "https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js",
-   "https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"
-  ];
-  const loadNext=()=>{
-   if(index>=urls.length){reject(new Error("Barkod okuyucu yüklenemedi. İnternet bağlantısını kontrol edin."));return}
-   const script=document.createElement("script");script.src=urls[index++];script.async=true;
-   script.onload=()=>window.ZXing?.BrowserMultiFormatReader?resolve(window.ZXing):loadNext();
-   script.onerror=loadNext;document.head.appendChild(script);
-  };
-  loadNext();
- });
- return zxingLoadPromise;
-}
-function handleScannedCode(raw){
- const code=String(raw||"").trim();if(!code)return false;
- const match=catalog.find(p=>(p.barcodes||[]).includes(code)||String(p.code)===code);
- if(!match){setCameraMessage("Stokta eşleşme yok: "+code+" · Tekrar okutun.");return false}
- $("q").value=code;stopCamera();renderProducts();
- const model=models.find(m=>m.key===match.modelKey);if(model)openDetail(model,match);
- return true;
-}
-async function startCamera(){
- if(cameraStarting||scannerControls)return;
- cameraStarting=true;const generation=++cameraGeneration;
- const video=$("video");$("camera").classList.add("open");
- setCameraMessage("Kamera izni bekleniyor…");
- video.muted=true;video.playsInline=true;video.autoplay=true;
- video.setAttribute("playsinline","");video.setAttribute("webkit-playsinline","");
- video.setAttribute("autoplay","");video.setAttribute("muted","");
- try{
-  if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia)throw new Error("Kamera için HTTPS ve kamera izni gereklidir.");
-  const ZX=await loadZXing();if(generation!==cameraGeneration)return;
-  const hints=new Map();
-  hints.set(ZX.DecodeHintType.POSSIBLE_FORMATS,[
-   ZX.BarcodeFormat.EAN_13,ZX.BarcodeFormat.EAN_8,
-   ZX.BarcodeFormat.UPC_A,ZX.BarcodeFormat.UPC_E,
-   ZX.BarcodeFormat.CODE_128,ZX.BarcodeFormat.CODE_39,
-   ZX.BarcodeFormat.ITF,ZX.BarcodeFormat.CODABAR
-  ]);
-  hints.set(ZX.DecodeHintType.TRY_HARDER,true);
-  zxingReader=new ZX.BrowserMultiFormatReader(hints,250);
-  const constraints={audio:false,video:{
-   facingMode:{ideal:"environment"},
-   width:{ideal:1280},height:{ideal:720},
-   aspectRatio:{ideal:16/9}
-  }};
-  setCameraMessage("Kamera hazır · Barkodu kameraya doğru tutun.");
-  scannerControls=await zxingReader.decodeFromConstraints(constraints,video,(result,error)=>{
-   if(generation!==cameraGeneration||!result)return;
-   const value=String(result.getText?.()||"").trim(),now=Date.now();
-   if(!value||(value===lastScanValue&&now-lastScanAt<1200))return;
-   lastScanValue=value;lastScanAt=now;
-   handleScannedCode(value);
-  });
-  if(generation!==cameraGeneration){scannerControls?.stop?.();return}
-  const track=video.srcObject?.getVideoTracks?.()[0];
-  if(track?.applyConstraints){try{await track.applyConstraints({advanced:[{focusMode:"continuous"}]})}catch(e){}}
-  try{await video.play()}catch(e){}
- }catch(error){
-  if(generation!==cameraGeneration)return;
-  stopCamera();
-  const msg=error?.name==="NotAllowedError"?"Kamera izni verilmedi. Safari ayarlarından kamera iznini açın.":(error?.message||"Kamera açılamadı.");
-  setCameraMessage(msg);alert(msg);
- }finally{if(generation===cameraGeneration)cameraStarting=false}
-}
-function stopCamera(){
- ++cameraGeneration;
- try{scannerControls?.stop?.()}catch(e){}
- try{zxingReader?.reset?.()}catch(e){}
- scannerControls=null;zxingReader=null;
- const video=$("video");
- if(video){try{video.pause()}catch(e){}try{video.srcObject?.getTracks?.().forEach(t=>t.stop())}catch(e){}video.srcObject=null}
- $("camera").classList.remove("open");cameraStarting=false;
-}
-$("scanBtn").onclick=startCamera;$("closeCamera").onclick=stopCamera;$("modalClose").onclick=closeDetail;$("modalBackdrop").onclick=closeDetail;document.addEventListener("keydown",e=>{if(e.key==="Escape"){stopCamera();closeDetail()}});
+$("modalClose").onclick=closeDetail;$("modalBackdrop").onclick=closeDetail;document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDetail()});
 async function fetchFirstOk(paths){
  let lastError;
  for(const path of paths){
