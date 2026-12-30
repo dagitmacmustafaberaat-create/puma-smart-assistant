@@ -1264,9 +1264,12 @@ function updateVmProgress() {
     if(reader)return reader;
     if(!libraryPromise){
       libraryPromise=(async()=>{
+        // ZXing'in resmi UMD giriş noktası paket köküdür.
+        // Alt /umd dosya yolu bazı CDN dağıtımlarında bulunmadığından
+        // iki CDN'de de paket girişini kullan.
         const sources=[
-          "https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/umd/zxing-browser.min.js",
-          "https://unpkg.com/@zxing/browser@0.1.5/umd/zxing-browser.min.js"
+          "https://unpkg.com/@zxing/browser@0.1.5",
+          "https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5"
         ];
         let last;
         for(const src of sources){
@@ -1385,47 +1388,30 @@ function updateVmProgress() {
       if(!starting)return;
       scanning=true;starting=false;
       status("Kamera açık · Barkodu kadrajın ortasına tutun.");
-      // iOS Safari: canlı videoyu küçük bir canvas'a çizerek çöz.
-      // Video elementini doğrudan çözümlemek yerine her kareyi ayrı oku.
-      const canvas=document.createElement("canvas");
-      const ctx=canvas.getContext("2d",{willReadFrequently:true});
-      if(!ctx)throw new Error("Barkod görüntüsü hazırlanamadı.");
-      let misses=0;
-      const scanFrames=async()=>{
-        while(scanning&&!opening){
-          try{
-            if(video.readyState>=2&&video.videoWidth&&video.videoHeight){
-              // Barkod alanını merkezden kırpıp büyüt: iPhone'un geniş kamera
-              // görüntüsünde küçük kalan EAN barkodlarını daha kolay algılar.
-              const cropW=Math.round(video.videoWidth*.90);
-              const cropH=Math.round(video.videoHeight*.76);
-              const sx=Math.round((video.videoWidth-cropW)/2);
-              const sy=Math.round((video.videoHeight-cropH)/2);
-              const scale=Math.min(1.5,1280/cropW);
-              const w=Math.max(1,Math.round(cropW*scale)),h=Math.max(1,Math.round(cropH*scale));
-              if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
-              ctx.drawImage(video,sx,sy,cropW,cropH,0,0,w,h);
-              const result=reader.decodeFromCanvas(canvas);
-              const code=normalize(result?.getText?.());
-              if(code&&scanning&&!opening){
-                if(inventoryMatch(code).length){await openProduct(code);break;}
-                status("Okunan kod: "+code+" · Stokta eşleşme yok. Tarama sürüyor.");
-              }
-              misses=0;
-            }
-          }catch(err){
-            const name=err?.name||"";
-            if(!/NotFound|Checksum|Format/i.test(name)){
-              misses++;
-              if(misses===1||misses%20===0)status("Okuyucu: "+(err?.message||name||"Kare okunamadı")+" · Tekrar deneniyor.");
-            }
+      // ZXing'in kendi video tarama döngüsünü kullan.
+      // Manuel canvas kırpma yerine kütüphane her kareyi doğrudan video
+      // elementinden işler; iOS Safari'de daha tutarlı davranır.
+      scanning=true;starting=false;
+      status("Kamera açık · Barkodu kameraya yaklaştırın.");
+      scannerControls=await reader.decodeFromVideoElement(video,(result,error,controls)=>{
+        if(!scanning||opening)return;
+        if(result){
+          const code=normalize(result.getText?.());
+          if(!code)return;
+          if(inventoryMatch(code).length){
+            controls?.stop?.();
+            openProduct(code);
+          }else{
+            status("Okunan kod: "+code+" · Stokta eşleşme yok. Tarama sürüyor.");
           }
-          if(scanning&&!opening)await new Promise(resolve=>setTimeout(resolve,150));
+        }else if(error){
+          const name=error?.name||"";
+          if(!/NotFound|Checksum|Format/i.test(name)){
+            status("Okuyucu: "+(error?.message||name||"Kare okunamadı")+" · Tekrar deneniyor.");
+          }
         }
-      };
-      scannerControls={stop:()=>{scanning=false;}};
-      status("Kamera açık · Barkodu düz ve net tutun.");
-      scanFrames().catch(err=>{status("Tarama hatası: "+(err?.message||"Tekrar deneyin."));});
+      });
+      if(!scanning)scannerControls?.stop?.();
 
     }catch(error){
       stop();
