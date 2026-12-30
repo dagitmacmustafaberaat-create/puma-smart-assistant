@@ -1365,35 +1365,42 @@ function updateVmProgress() {
       if(!starting)return;
       scanning=true;starting=false;
       status("Kamera açık · Barkodu kadrajın ortasına tutun.");
-      // decodeFromVideoElement, açılmış MediaStream'i yeniden istemeden kullanır.
-      const onDecode=(result,err)=>{
-        if(!scanning||opening||!result)return;
-        const code=normalize(result.getText?.());
-        if(!code)return;
-        status("Okunan kod: "+code+" · Ürün eşleşmesi kontrol ediliyor…");
-        if(inventoryMatch(code).length)openProduct(code);
-        else status("Kod algılandı: "+code+" · Ürün kodu/barkod stok listesinde bulunamadı. Tarama sürüyor…");
-      };
-      // @zxing/browser 0.1.5 decodeFromVideoElement tek kare/tek sonuç döndürür;
-      // callback kabul etmez. Bu nedenle aynı canlı video üzerinde tekrar tekrar çözümle.
-      // Önceki sürüm callback'i ikinci parametre olarak verdiği için iPhone'da hiç sonuç üretmiyordu.
-      status("Barkod taraması aktif. Ürünün barkodunu gösterin.");
+      // iOS Safari: canlı videoyu küçük bir canvas'a çizerek çöz.
+      // Video elementini doğrudan çözümlemek yerine her kareyi ayrı oku.
+      const canvas=document.createElement("canvas");
+      const ctx=canvas.getContext("2d",{willReadFrequently:true});
+      if(!ctx)throw new Error("Barkod görüntüsü hazırlanamadı.");
+      let misses=0;
       const scanFrames=async()=>{
         while(scanning&&!opening){
           try{
-            const result=await reader.decodeFromVideoElement(video);
-            if(result)onDecode(result,null);
+            if(video.readyState>=2&&video.videoWidth&&video.videoHeight){
+              const scale=Math.min(1,1280/video.videoWidth);
+              const w=Math.round(video.videoWidth*scale),h=Math.round(video.videoHeight*scale);
+              if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+              ctx.drawImage(video,0,0,w,h);
+              const result=reader.decodeFromCanvas(canvas);
+              const code=normalize(result?.getText?.());
+              if(code&&scanning&&!opening){
+                if(inventoryMatch(code).length){await openProduct(code);break;}
+                status("Okunan kod: "+code+" · Stokta eşleşme yok. Tarama sürüyor.");
+              }
+              misses=0;
+            }
           }catch(err){
-            // Karede barkod bulunmaması normaldir; sonraki kareyi dene.
-            if(err?.name!=="NotFoundException"&&err?.name!=="ChecksumException"&&err?.name!=="FormatException"){
-              console.warn("Barkod kare çözümleme uyarısı:",err);
+            const name=err?.name||"";
+            if(!/NotFound|Checksum|Format/i.test(name)){
+              misses++;
+              if(misses===1||misses%20===0)status("Okuyucu: "+(err?.message||name||"Kare okunamadı")+" · Tekrar deneniyor.");
             }
           }
-          if(scanning&&!opening)await new Promise(resolve=>setTimeout(resolve,120));
+          if(scanning&&!opening)await new Promise(resolve=>setTimeout(resolve,150));
         }
       };
       scannerControls={stop:()=>{scanning=false;}};
-      scanFrames().catch(err=>{console.error("Barkod tarama döngüsü durdu:",err);status("Tarama hatası: "+(err?.message||"Kamerayı kapatıp yeniden açın."));});
+      status("Kamera açık · Barkodu düz ve net tutun.");
+      scanFrames().catch(err=>{status("Tarama hatası: "+(err?.message||"Tekrar deneyin."));});
+
     }catch(error){
       stop();
       const message=error?.name==="NotAllowedError"?"Kamera izni reddedildi. iPhone Ayarlar > Safari > Kamera bölümünden izin verin.":error?.name==="NotReadableError"?"Kamera başka bir uygulama tarafından kullanılıyor.":error?.name==="NotFoundError"?"Cihazda kamera bulunamadı.":(error?.message||"Bilinmeyen kamera hatası");
