@@ -1,9 +1,9 @@
-const CACHE_NAME = "buyaka-puma-app-v185-manual-product-search-v9";
+const CACHE_NAME = "buyaka-puma-app-v186-manual-search-v10";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./style.css?v=20261223-standalone-portal",
-  "./script.js?v=20261230-stok360-scanner-v7",
+  "./script.js?v=20261230-manual-search-v2",
   "./weekly-champions.js?v=20261106-californian-champion-v5",
   "./store-management.js?v=20261109-period-aware-comment-v3",
   "./store-tracking.js?v=20261126-dashboard-v12",
