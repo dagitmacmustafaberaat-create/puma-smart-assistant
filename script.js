@@ -384,7 +384,7 @@ function showProductSearch() {
     area.style.minHeight = "100vh";
     area.style.background = "#090909";
     let storeFrame = area.querySelector("#pumaStandaloneStore");
-    const storeUrl = "./product-store/index.html?v=20261230-manual-search-1";
+    const storeUrl = window.location.origin + "/product-store/index.html?v=20261230-manual-search-2";
     if (!storeFrame) {
         area.innerHTML = '<iframe id="pumaStandaloneStore" title="PUMA Buyaka Ürün Mağazası" style="display:block;width:100%;height:100vh;min-height:100vh;border:0;background:#090909" loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe>';
         storeFrame = area.querySelector("#pumaStandaloneStore");
@@ -1438,3 +1438,6 @@ function updateVmProgress() {
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount,{once:true});else mount();
 })();
+
+// Menü onclick erişimi için açık global dışa aktarım.
+window.showProductSearch = showProductSearch;
