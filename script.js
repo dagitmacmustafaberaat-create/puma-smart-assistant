@@ -1290,7 +1290,17 @@ function updateVmProgress() {
       })().catch(e=>{libraryPromise=null;throw e;});
     }
     const ZX=await libraryPromise;
-    reader=new ZX.BrowserMultiFormatReader();
+    const hints=new Map();
+    if(ZX.DecodeHintType&&ZX.BarcodeFormat){
+      hints.set(ZX.DecodeHintType.POSSIBLE_FORMATS,[
+        ZX.BarcodeFormat.EAN_13,ZX.BarcodeFormat.EAN_8,
+        ZX.BarcodeFormat.UPC_A,ZX.BarcodeFormat.UPC_E,
+        ZX.BarcodeFormat.CODE_128,ZX.BarcodeFormat.CODE_39,
+        ZX.BarcodeFormat.ITF,ZX.BarcodeFormat.CODABAR
+      ]);
+      hints.set(ZX.DecodeHintType.TRY_HARDER,true);
+    }
+    reader=new ZX.BrowserMultiFormatReader(hints);
     return reader;
   }
   async function start(){
@@ -1349,6 +1359,16 @@ function updateVmProgress() {
       video.setAttribute("webkit-playsinline","");
       video.autoplay=true;video.muted=true;video.defaultMuted=true;video.playsInline=true;video.controls=false;
       video.srcObject=stream;
+      const activeTrack=stream.getVideoTracks?.()[0];
+      if(activeTrack?.applyConstraints){
+        try{
+          const caps=activeTrack.getCapabilities?.()||{};
+          const advanced=[];
+          if(Array.isArray(caps.focusMode)&&caps.focusMode.includes("continuous"))advanced.push({focusMode:"continuous"});
+          if(caps.zoom&&typeof caps.zoom.max==="number")advanced.push({zoom:Math.min(caps.zoom.max,Math.max(caps.zoom.min||1,1.35))});
+          if(advanced.length)await activeTrack.applyConstraints({advanced});
+        }catch(e){}
+      }
       await new Promise((resolve,reject)=>{
         let settled=false;
         const finish=err=>{if(settled)return;settled=true;clearTimeout(timer);video.removeEventListener("loadedmetadata",ready);if(err)reject(err);else resolve();};
@@ -1375,10 +1395,16 @@ function updateVmProgress() {
         while(scanning&&!opening){
           try{
             if(video.readyState>=2&&video.videoWidth&&video.videoHeight){
-              const scale=Math.min(1,1280/video.videoWidth);
-              const w=Math.round(video.videoWidth*scale),h=Math.round(video.videoHeight*scale);
+              // Barkod alanını merkezden kırpıp büyüt: iPhone'un geniş kamera
+              // görüntüsünde küçük kalan EAN barkodlarını daha kolay algılar.
+              const cropW=Math.round(video.videoWidth*.90);
+              const cropH=Math.round(video.videoHeight*.76);
+              const sx=Math.round((video.videoWidth-cropW)/2);
+              const sy=Math.round((video.videoHeight-cropH)/2);
+              const scale=Math.min(1.5,1280/cropW);
+              const w=Math.max(1,Math.round(cropW*scale)),h=Math.max(1,Math.round(cropH*scale));
               if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
-              ctx.drawImage(video,0,0,w,h);
+              ctx.drawImage(video,sx,sy,cropW,cropH,0,0,w,h);
               const result=reader.decodeFromCanvas(canvas);
               const code=normalize(result?.getText?.());
               if(code&&scanning&&!opening){
