@@ -120,8 +120,8 @@ function render(){
  body.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{records.splice(+b.dataset.del,1);saveLocal();render();toast('Satır silindi')});
 }
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function headerKey(s){return String(s??'').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]/g,'')}
-function cellText(v){return v===null||v===undefined?'':String(v).trim().replace(/\\.0$/,'')}
+function headerKey(s){return String(s??'').toLowerCase().replace(/ı/g,'i').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'')}
+function cellText(v){return v===null||v===undefined?'':String(v).trim().replace(/\.0$/,'')}
 async function loadStock(force=false){
  const cached=localStorage.getItem(STOCK_KEY);
  if(cached&&!force){try{stock=JSON.parse(cached);setStockStatus('Stok hazır',stock.length.toLocaleString('tr-TR')+' ürün · cihaz önbelleği');}catch{}}
@@ -134,9 +134,9 @@ async function loadStock(force=false){
   for(const sheetName of book.SheetNames){
    const matrix=XLSX.utils.sheet_to_json(book.Sheets[sheetName],{header:1,defval:'',raw:true});
    let headerAt=-1,ix={};
-   for(let i=0;i<Math.min(matrix.length,30);i++){
+   for(let i=0;i<Math.min(matrix.length,100);i++){
     const keys=matrix[i].map(headerKey),find=(...names)=>keys.findIndex(k=>names.some(n=>k.includes(n)));
-    const candidate={barcode:find('barkod'),code:find('urunkodu'),name:find('urunadi'),size:find('bedenno','numara'),stock:find('stokadedi','sistemstok','stok')};
+    const candidate={barcode:find('barkod','barcode','ean'),code:find('urunkodu','malzemekodu','article','productcode'),name:find('urunadi','productname','malzemeadi'),size:find('bedenno','numara','beden','size'),stock:find('stokadedi','sistemstok','stokmiktari','stock','stok')};
     if(candidate.barcode>=0&&candidate.code>=0&&candidate.stock>=0&&(candidate.name>=0||candidate.size>=0)){headerAt=i;ix=candidate;break}
    }
    if(headerAt<0)continue;
