@@ -1,5 +1,5 @@
-const CACHE='stok360-shell-v23';
-const SHELL=['./','./index.html','./manifest.json','./icon.svg'];
+const CACHE='stok360-shell-v24';
+const SHELL=['./','./index.html','./manifest.json','./icon.svg','./labels.html'];
 const REMOTE=[
  'https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js',
  'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'
