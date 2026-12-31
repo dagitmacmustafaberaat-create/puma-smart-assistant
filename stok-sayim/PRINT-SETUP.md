@@ -1,13 +1,19 @@
 # Stok360 etiket yazdırma
 Bu proje bir web/PWA uygulamasıdır. Safari ve Android tarayıcıları ham TCP 9100 soketi açamaz. Yazdırma, mağaza ağında çalışan ayrı HTTPS köprüsü üzerinden yapılır. Vercel sunucusu mağaza LAN'ına doğrudan erişemez. Köprü olmadan baskı çalışmaz. Yerel iOS/Android uygulaması istenirse ayrıca native TCP modülü ve uygulama paketleme gerekir.
 
+## Yazıcı ağı
+
+- Yazıcı: PalmX DXP-400 (Windows bağlantı noktası ekranında görülen IP: `10.34.2.9`).
+- Baskı hedefi: TCP `9100`; TSPL komut profili uygulamadaki varsayılan profildir. Yazıcı modelinin TSPL uyumluluğu ve 50×30 mm etiket ölçüsü fiziksel test etiketiyle doğrulanmalıdır.
+- Köprünün `PRINT_SUBNET` değeri, yazıcı IP'sine göre `10.34.2` olmalıdır.
+
 ## Kurulum
 Mağaza ağında sürekli açık, yazıcıya erişebilen bir bilgisayarda Node.js 18+ ile çalıştırın. Yazıcıyı Ethernet ile bağlayıp DHCP rezervasyonu yapın. Telefon ve köprü aynı güvenilir ağda olmalıdır. Yazıcı ve köprü için güvenlik duvarını yalnızca mağaza ağına açın; internete port yönlendirmeyin. HTTPS sertifikası telefonun güvendiği ve köprü adresiyle eşleşen bir sertifika olmalıdır. Kurumsal ağ/sertifika ve tarayıcı yerel ağ erişimi politikalarını BT ile doğrulayın.
  
 Ortam değişkenleri:
 - PRINT_TOKEN: en az 24 karakter rastgele gizli anahtar (paylaşmayın)
 - PRINT_ORIGIN: tam PWA origin, ör. https://stok360-mbd2.vercel.app
-- PRINT_SUBNET: köprünün yazıcıya eriştiği /24 ağın ilk üç okteti, ör. 192.168.1
+- PRINT_SUBNET: köprünün yazıcıya eriştiği /24 ağın ilk üç okteti, ör. 10.34.2
 - PRINT_CERT ve PRINT_KEY: PEM sertifika ve özel anahtar dosya yolları
 - PRINT_PORT: isteğe bağlı HTTPS portu (varsayılan 8443)
 Çalıştırma: node stok-sayim/print-bridge.mjs
