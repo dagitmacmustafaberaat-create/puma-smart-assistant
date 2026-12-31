@@ -1,6 +1,6 @@
 (()=>{
 const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const defaults={url:'',token:'',ip:'192.168.1.50',name:'Depo PalmX',width:50,height:30,gap:2,sensor:'GAP',density:8,speed:4,direction:0};
+const defaults={url:'',token:'',ip:'10.34.2.9',name:'Depo PalmX',width:50,height:30,gap:2,sensor:'GAP',density:8,speed:4,direction:0};
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 let cfg={...defaults,...get('label-config-v1',{})},history=get('label-history-v1',[]),job={},auto=false;
 const save=()=>localStorage.setItem('label-config-v1',JSON.stringify(cfg));
